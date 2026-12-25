@@ -355,6 +355,8 @@ export default function BlogDetailClient({
                 <img
                   src={getImageUrl(post.featuredImage)}
                   alt={post.title}
+                  width={1260}
+                  height={540}
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"

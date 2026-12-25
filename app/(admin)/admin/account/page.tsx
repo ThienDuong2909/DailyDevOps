@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiClient } from "@/lib/api";
 import { getAccessToken } from "@/lib/auth";
+import { optimizeImageForUpload } from "@/lib/media/image-optimizer";
 import { useAuthStore } from "@/hooks/use-auth";
 import { formatDate, getImageUrl } from "@/lib/utils";
 
@@ -94,8 +95,12 @@ export default function AdminAccountPage() {
 
       if (pendingAvatarFile) {
         setIsUploadingAvatar(true);
+        const optimizedAvatar = await optimizeImageForUpload(
+          pendingAvatarFile,
+          "avatar",
+        );
         const formData = new FormData();
-        formData.append("file", pendingAvatarFile);
+        formData.append("file", optimizedAvatar);
         formData.append("purpose", "avatar");
 
         const apiBase = process.env.NEXT_PUBLIC_API_URL || "";

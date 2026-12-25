@@ -6,6 +6,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { apiClient } from "@/lib/api";
 import { getAccessToken } from "@/lib/auth";
+import { optimizeImageForUpload } from "@/lib/media/image-optimizer";
 import { useAuthStore } from "@/hooks/use-auth";
 import { formatDate, formatNumber, getImageUrl } from "@/lib/utils";
 import { DataRightsPanel } from "@/components/privacy/data-rights-panel";
@@ -329,8 +330,9 @@ export default function AccountPage() {
 
     try {
       setIsUploadingAvatar(true);
+      const optimizedAvatar = await optimizeImageForUpload(file, "avatar");
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", optimizedAvatar);
 
       const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
       const response = await fetch(`${apiBase}/api/v1/media/upload`, {
