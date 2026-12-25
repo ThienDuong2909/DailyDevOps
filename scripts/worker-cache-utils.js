@@ -185,10 +185,47 @@ function withVaryCookie(headers) {
     headers.set("Vary", parts.join(", "));
 }
 
-function canUseEdgePageCache(request, pathname, edgeCache) {
+function isNextRscOrPrefetchRequest(request, parsedUrl) {
+    if (!request) return false;
+    const headers = request.headers;
+    if (
+        headers.get("rsc") === "1" ||
+        headers.get("next-router-prefetch") === "1" ||
+        Boolean(headers.get("next-router-segment-prefetch")) ||
+        Boolean(headers.get("next-router-state-tree"))
+    ) {
+        return true;
+    }
+    try {
+        const url =
+            parsedUrl instanceof URL
+                ? parsedUrl
+                : new URL(request.url);
+        if (url.searchParams.has("_rsc")) {
+            return true;
+        }
+    } catch {
+        // Ignore malformed URL
+    }
+    return false;
+}
+
+function isCacheableDocumentResponse(response) {
+    if (!response || response.status !== 200) return false;
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    if (contentType.includes("text/x-component")) {
+        return false;
+    }
+    return true;
+}
+
+function canUseEdgePageCache(request, pathnameOrUrl, edgeCache) {
     if (!edgeCache) return false;
     if (request.method !== "GET" && request.method !== "HEAD") return false;
     if (request.headers.get("authorization")) return false;
+    const parsedUrl = pathnameOrUrl instanceof URL ? pathnameOrUrl : null;
+    const pathname = parsedUrl ? parsedUrl.pathname : pathnameOrUrl;
+    if (isNextRscOrPrefetchRequest(request, parsedUrl)) return false;
     return isCacheablePublicWebPage(pathname);
 }
 
@@ -373,6 +410,8 @@ if (typeof module !== "undefined" && module.exports) {
         getRouteCodeHash,
         getCookieLocale,
         withVaryCookie,
+        isNextRscOrPrefetchRequest,
+        isCacheableDocumentResponse,
         canUseEdgePageCache,
         createCacheVersionResolver,
         buildEdgeHitResponse,
