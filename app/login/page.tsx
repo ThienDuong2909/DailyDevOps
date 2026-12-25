@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, Eye, EyeOff, Terminal } from "lucide-react";
 import toast from "react-hot-toast";
 import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -130,9 +131,7 @@ export default function LoginPage() {
           {/* Header Section */}
           <div className="flex flex-col items-center pt-10 pb-4 px-8 text-center">
             <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <span className="material-symbols-outlined text-primary text-4xl">
-                terminal
-              </span>
+              <Terminal className="size-9 text-primary" aria-hidden="true" />
             </div>
             <h1 className="text-[#111418] dark:text-white tracking-tight text-[28px] font-bold leading-tight">
               Sign in to DevOps Blog
@@ -194,9 +193,11 @@ export default function LoginPage() {
                         className="absolute right-0 top-0 bottom-0 flex items-center justify-center pr-4 cursor-pointer text-[#617589] hover:text-primary transition-colors"
                         onClick={() => setShowPassword(!showPassword)}
                       >
-                        <span className="material-symbols-outlined text-[20px]">
-                          {showPassword ? "visibility_off" : "visibility"}
-                        </span>
+                        {showPassword ? (
+                          <EyeOff className="size-5" aria-hidden="true" />
+                        ) : (
+                          <Eye className="size-5" aria-hidden="true" />
+                        )}
                       </div>
                     </div>
                     <div className="flex justify-end">
@@ -300,9 +301,7 @@ export default function LoginPage() {
             className="text-sm text-[#617589] hover:text-[#111418] dark:text-gray-400 dark:hover:text-white transition-colors flex items-center gap-1"
             href="/"
           >
-            <span className="material-symbols-outlined text-[16px]">
-              arrow_back
-            </span>
+            <ArrowLeft className="size-4" aria-hidden="true" />
             <span>Return to Blog</span>
           </Link>
         </div>

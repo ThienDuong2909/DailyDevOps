@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { withLocale } from "@/lib/i18n/config";
 
@@ -21,10 +22,8 @@ export function NewsletterSection() {
         className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full opacity-30 blur-3xl"
         style={{ background: "var(--primary-glow-theme)" }}
       />
-      <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-        <span className="material-symbols-outlined mr-1.5 !text-[16px] align-middle">
-          mail
-        </span>
+      <p className="relative inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+        <Mail className="size-4 shrink-0" aria-hidden="true" />
         <span>Continue learning</span>
       </p>
       <h2 className="relative mt-3 text-xl font-bold text-[color:var(--text-main-theme)] sm:text-2xl">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Cloud, Globe, Heart, Mail, Rss } from "lucide-react";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { withLocale } from "@/lib/i18n/config";
 import { useSiteSettings } from "@/hooks/use-site-settings";
@@ -17,13 +18,8 @@ export function BlogFooter() {
           <div className="flex flex-col items-start justify-between gap-10 md:flex-row">
             <div className="flex max-w-xs flex-col gap-4">
               <div className="flex items-center gap-2 text-[color:var(--text-main-theme)]">
-                <div className="size-6 text-primary">
-                  <span
-                    className="material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    cloud_circle
-                  </span>
+                <div className="flex size-6 items-center justify-center text-primary">
+                  <Cloud className="size-5" aria-hidden="true" />
                 </div>
                 <h3 className="text-lg font-bold">
                   {settings.general.siteName}
@@ -38,36 +34,21 @@ export function BlogFooter() {
                   aria-label="About"
                   className="theme-muted transition-colors hover:text-primary"
                 >
-                  <span
-                    className="material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    public
-                  </span>
+                  <Globe className="size-5" aria-hidden="true" />
                 </Link>
                 <Link
                   href={withLocale("/newsletter", locale)}
                   aria-label="Newsletter"
                   className="theme-muted transition-colors hover:text-primary"
                 >
-                  <span
-                    className="material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    alternate_email
-                  </span>
+                  <Mail className="size-5" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/rss.xml"
                   aria-label="RSS Feed"
                   className="theme-muted transition-colors hover:text-primary"
                 >
-                  <span
-                    className="material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    rss_feed
-                  </span>
+                  <Rss className="size-5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -110,12 +91,7 @@ export function BlogFooter() {
             <p>© 2024 DevOps Daily. {dictionary.footer.allRightsReserved}</p>
             <p className="flex items-center gap-1">
               {dictionary.footer.madeForCommunity}
-              <span
-                className="material-symbols-outlined !text-[16px] text-red-500"
-                aria-hidden="true"
-              >
-                favorite
-              </span>
+              <Heart className="size-4 text-red-500" aria-hidden="true" />
             </p>
           </div>
         </div>

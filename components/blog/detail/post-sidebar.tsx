@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { List, TrendingUp } from "lucide-react";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { withLocale } from "@/lib/i18n/config";
 import { useScrollSpy } from "@/hooks/use-scroll-spy";
@@ -30,16 +31,16 @@ export function SidebarCard({
   children,
 }: Readonly<{
   title: string;
-  icon?: string;
+  icon?: "toc" | "trending_up";
   children: React.ReactNode;
 }>) {
   return (
     <div className="theme-surface rounded-2xl p-5">
       <h3 className="mb-4 flex items-center gap-2 text-base font-bold text-[color:var(--text-main-theme)]">
-        {icon ? (
-          <span className="material-symbols-outlined !text-[18px] text-primary">
-            {icon}
-          </span>
+        {icon === "toc" ? (
+          <List className="size-[18px] text-primary" aria-hidden="true" />
+        ) : icon === "trending_up" ? (
+          <TrendingUp className="size-[18px] text-primary" aria-hidden="true" />
         ) : null}
         {title}
       </h3>

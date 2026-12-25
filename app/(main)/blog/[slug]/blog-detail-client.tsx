@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { ChevronRight, Folder, SearchX } from "lucide-react";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { withLocale } from "@/lib/i18n/config";
 import {
@@ -206,9 +207,10 @@ export default function BlogDetailClient({
     return (
       <div className="theme-shell flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <span className="material-symbols-outlined mb-4 !text-[56px] theme-soft">
-            search_off
-          </span>
+          <SearchX
+            className="mx-auto mb-4 size-14 theme-soft"
+            aria-hidden="true"
+          />
           <h1 className="mb-3 text-3xl font-bold text-[color:var(--text-main-theme)]">
             {translationNotice
               ? dictionary.common.translationMissing
@@ -263,15 +265,11 @@ export default function BlogDetailClient({
           >
             {dictionary.common.blog}
           </Link>
-          <span className="material-symbols-outlined shrink-0 text-sm">
-            chevron_right
-          </span>
+          <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
           {post.category ? (
             <>
               <span className="shrink-0">{post.category.name}</span>
-              <span className="material-symbols-outlined shrink-0 text-sm">
-                chevron_right
-              </span>
+              <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
             </>
           ) : null}
           <span className="text-[color:var(--text-main-theme)] break-words">
@@ -332,9 +330,7 @@ export default function BlogDetailClient({
                     color: post.category.color || "var(--primary-theme)",
                   }}
                 >
-                  <span className="material-symbols-outlined !text-[14px]">
-                    folder
-                  </span>
+                  <Folder className="size-3.5 shrink-0" aria-hidden="true" />
                   {post.category.name}
                 </Link>
               ) : null}
@@ -538,7 +534,7 @@ export default function BlogDetailClient({
             color-mix(in srgb, var(--primary-theme) 14%, transparent);
           border-radius: 0.5rem;
           padding: 0.15rem 0.4rem;
-          font-family: "JetBrains Mono", monospace;
+          font-family: var(--font-mono);
           font-size: 0.9em;
           font-weight: 600;
         }
@@ -571,7 +567,7 @@ export default function BlogDetailClient({
           box-shadow:
             0 18px 42px rgba(15, 23, 42, 0.12),
             0 1px 0 rgba(255, 255, 255, 0.04) inset;
-          font-family: "JetBrains Mono", monospace;
+          font-family: var(--font-mono);
           overflow-wrap: normal;
           word-break: normal;
         }
@@ -644,7 +640,7 @@ export default function BlogDetailClient({
           background: var(--code-window-button);
           color: #d8e4f2;
           cursor: pointer;
-          font-family: var(--font-inter), "Inter", sans-serif;
+          font-family: var(--font-sans);
           font-size: 0.75rem;
           font-weight: 700;
           line-height: 1;
