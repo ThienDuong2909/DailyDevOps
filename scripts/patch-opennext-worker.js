@@ -196,7 +196,7 @@ export default {
             const isHead = request.method === "HEAD";
             const edgeCache =
                 typeof caches !== "undefined" && caches.default ? caches.default : null;
-            const canCachePage = canUseEdgePageCache(request, url.pathname, edgeCache);
+            const canCachePage = canUseEdgePageCache(request, url, edgeCache);
 
             let pageCacheKey = null;
             let currentVersion = "v1";
@@ -208,14 +208,13 @@ export default {
                 );
                 routeHash = getRouteCodeHash(url.pathname, ROUTE_CODE_HASHES);
                 const locale = getCookieLocale(request);
-                const isRsc = request.headers.get("rsc") === "1";
 
                 pageCacheKey = buildPageCacheKey(url, {
                     buildId: BUILD_ID,
                     cacheVersion: currentVersion,
                     routeHash,
                     locale,
-                    isRsc,
+                    isRsc: false,
                 });
 
                 const cachedPage = await edgeCache.match(pageCacheKey);
@@ -261,7 +260,7 @@ export default {
             const { handler } = await import("./server-functions/default/handler.mjs");
             const ssrResp = await handler(reqOrResp, env, ctx, request.signal);
 
-            if (pageCacheKey && edgeCache && ssrResp.status === 200) {
+            if (pageCacheKey && edgeCache && isCacheableDocumentResponse(ssrResp)) {
                 return buildEdgeMissResponse(
                     ssrResp,
                     pageCacheKey,

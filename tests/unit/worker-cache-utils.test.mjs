@@ -189,6 +189,99 @@ describe("worker-cache-utils — public vs private route eligibility", () => {
       false,
     );
   });
+
+  it("bypasses edge page cache for all Next.js RSC, prefetch, state-tree, and _rsc requests", () => {
+    const rscCases = [
+      {
+        label: "RSC nav header",
+        req: new Request("https://dailydevops.blog/prometheus-grafana-monitoring", {
+          method: "GET",
+          headers: { RSC: "1" },
+        }),
+      },
+      {
+        label: "RSC prefetch header",
+        req: new Request("https://dailydevops.blog/prometheus-grafana-monitoring", {
+          method: "GET",
+          headers: { RSC: "1", "Next-Router-Prefetch": "1" },
+        }),
+      },
+      {
+        label: "Next-Router-Segment-Prefetch header",
+        req: new Request("https://dailydevops.blog/", {
+          method: "GET",
+          headers: { "Next-Router-Segment-Prefetch": "/_tree" },
+        }),
+      },
+      {
+        label: "Next-Router-State-Tree header",
+        req: new Request("https://dailydevops.blog/category/devops", {
+          method: "GET",
+          headers: { "Next-Router-State-Tree": "%5B%22%22%5D" },
+        }),
+      },
+      {
+        label: "_rsc query param without RSC header",
+        req: new Request("https://dailydevops.blog/tim-hieu-ve-ansible?_rsc=abc123", {
+          method: "GET",
+        }),
+      },
+    ];
+
+    for (const tc of rscCases) {
+      const parsed = new URL(tc.req.url);
+      assert.equal(
+        utils.isNextRscOrPrefetchRequest(tc.req, parsed),
+        true,
+        `${tc.label} must be detected as RSC/prefetch`,
+      );
+      assert.equal(
+        utils.canUseEdgePageCache(tc.req, parsed, fakeCache),
+        false,
+        `${tc.label} must bypass edge page cache`,
+      );
+    }
+
+    assert.equal(
+      utils.isCacheableDocumentResponse(
+        new Response("0:{}", {
+          status: 200,
+          headers: { "Content-Type": "text/x-component" },
+        }),
+      ),
+      false,
+      "text/x-component flight response must never be cached as document",
+    );
+    assert.equal(
+      utils.isCacheableDocumentResponse(
+        new Response("<!doctype html>", {
+          status: 200,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }),
+      ),
+      true,
+    );
+  });
+
+  it("separates cache keys cleanly by normalized locale (vi vs en)", () => {
+    const viKey = utils.buildNormalizedPageCacheUrl("https://dailydevops.blog/", {
+      buildId: "b1",
+      cacheVersion: "v1",
+      routeHash: "h1",
+      locale: "vi",
+      isRsc: false,
+    });
+    const enKey = utils.buildNormalizedPageCacheUrl("https://dailydevops.blog/", {
+      buildId: "b1",
+      cacheVersion: "v1",
+      routeHash: "h1",
+      locale: "en",
+      isRsc: false,
+    });
+    assert.notEqual(viKey, enKey);
+    assert.equal(new URL(viKey).searchParams.get("__loc"), "vi");
+    assert.equal(new URL(enKey).searchParams.get("__loc"), "en");
+  });
 });
 
 describe("worker-cache-utils — HEAD/GET response consistency & cache warming", () => {
