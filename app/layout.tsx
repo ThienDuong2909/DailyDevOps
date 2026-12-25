@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { SentryProvider } from "@/components/observability/sentry-provider";
 import { SITE_URL } from "@/lib/constants/site";
+import { getRequestLocale } from "@/lib/i18n/server";
 import "./globals.css";
 
 const siteUrl = SITE_URL;
@@ -98,13 +99,15 @@ const websiteJsonLd = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         {/* Anti-FOUC: apply saved theme immediately before external stylesheets block; default to light */}
         <script

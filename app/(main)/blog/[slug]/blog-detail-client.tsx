@@ -108,7 +108,7 @@ export default function BlogDetailClient({
   const slug = slugOverride || routeSlug;
   const locale = useLocale();
   const dictionary = useDictionary();
-  const { user, isAuthenticated, initializeAuth } = useAuthStore();
+  const { user, isAuthenticated, isInitialized } = useAuthStore();
   const {
     post,
     setPost,
@@ -158,10 +158,6 @@ export default function BlogDetailClient({
     },
     [],
   );
-
-  useEffect(() => {
-    initializeAuth();
-  }, [initializeAuth]);
 
   useEffect(() => {
     if (post?.slug) {
@@ -374,7 +370,7 @@ export default function BlogDetailClient({
             <NewsletterSection />
             <PostComments
               post={post}
-              isAuthenticated={isAuthenticated}
+              isAuthenticated={isInitialized && isAuthenticated}
               user={user}
               form={form}
               setForm={setForm}
