@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { NewsletterSignupForm } from "@/components/blog/newsletter-signup-form";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { withLocale } from "@/lib/i18n/config";
@@ -30,10 +31,8 @@ export function NewsletterCta() {
       />
       <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(420px,540px)] lg:items-center">
         <div className="max-w-2xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            <span className="material-symbols-outlined mr-1.5 !text-[16px] align-middle">
-              mail
-            </span>
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+            <Mail className="size-4 shrink-0" aria-hidden="true" />
             <span>{dictionary.blog.newsletterCtaTitle}</span>
           </p>
           <h2 className="text-2xl font-black tracking-tight text-[color:var(--text-main-theme)] md:text-3xl">

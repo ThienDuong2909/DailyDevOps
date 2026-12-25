@@ -2,63 +2,133 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Base Styles */
+/* Base Styles — DESIGN.md Minimalism tokens (single source of truth) */
 :root {
   color-scheme: light;
-  --page-bg: #eef3f8;
-  --page-bg-accent:
-    radial-gradient(
-      circle at top left,
-      rgba(19, 127, 236, 0.14),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at top right,
-      rgba(56, 189, 248, 0.1),
-      transparent 22%
-    );
-  --surface-base: rgba(255, 255, 255, 0.6);
-  --surface-elevated: rgba(255, 255, 255, 0.8);
-  --surface-muted: rgba(243, 246, 250, 0.6);
-  --surface-strong: #e8eef6;
-  --text-main-theme: #172033;
-  --text-muted-theme: #61738a;
-  --text-soft-theme: #8b9ab0;
-  --border-soft-theme: rgba(151, 168, 190, 0.22);
-  --border-ghost-theme: rgba(151, 168, 190, 0.12);
-  --shadow-theme: 0 24px 60px rgba(20, 35, 57, 0.08);
-  --primary-theme: #0f6fdc;
-  --primary-strong-theme: #0b58b0;
-  --primary-glow-theme: linear-gradient(135deg, #0f6fdc 0%, #2aa8f2 100%);
+
+  /* DESIGN.md — màu light */
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f2;
+  --text: #1c1c1a;
+  --text-muted: #5f5f5a;
+  --text-faint: #8a8a84;
+  --border: #e5e5e0;
+  --border-strong: #d4d4ce;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff4ff;
+  --code-bg: #f4f4f2;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+
+  /* Companion RGB channels for Tailwind opacity utilities (e.g. bg-primary/10) */
+  --bg-rgb: 251 251 250;
+  --surface-rgb: 255 255 255;
+  --surface-muted-rgb: 244 244 242;
+  --text-rgb: 28 28 26;
+  --text-muted-rgb: 95 95 90;
+  --text-faint-rgb: 138 138 132;
+  --border-rgb: 229 229 224;
+  --border-strong-rgb: 212 212 206;
+  --accent-rgb: 29 78 216;
+  --accent-hover-rgb: 30 64 175;
+  --accent-soft-rgb: 239 244 255;
+  --code-bg-rgb: 244 244 242;
+  --success-rgb: 21 128 61;
+  --warning-rgb: 180 83 9;
+  --danger-rgb: 185 28 28;
+
+  /* Chữ — system font stack (DESIGN.md §2–3) */
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Liberation Mono",
+    monospace;
+
+  /* Khoảng cách — thang 4/8px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Khung nội dung */
+  --width-page: 1120px;
+  --width-article: 720px;
+  --width-wide: 880px;
+  --gutter: 20px;
+
+  /* Bo góc */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Transition aliases cho component cũ / admin (Phase 1 compatibility) */
+  --page-bg: var(--bg);
+  --page-bg-accent: none;
+  --surface-main: var(--surface);
+  --surface-base: var(--surface);
+  --surface-elevated: var(--surface);
+  --surface-strong: var(--surface-muted);
+  --text-main-theme: var(--text);
+  --text-muted-theme: var(--text-muted);
+  --text-soft-theme: var(--text-faint);
+  --border-soft-theme: var(--border);
+  --border-ghost-theme: var(--border);
+  --shadow-theme: 0 1px 2px rgba(28, 28, 26, 0.04);
+  --primary-theme: var(--accent);
+  --primary-strong-theme: var(--accent-hover);
+  --primary-glow-theme: var(--accent);
+  --font-inter: var(--font-sans);
+  --font-manrope: var(--font-sans);
 }
 
 .dark {
   color-scheme: dark;
-  --page-bg: #07111f;
-  --page-bg-accent:
-    radial-gradient(
-      circle at top left,
-      rgba(37, 99, 235, 0.18),
-      transparent 26%
-    ),
-    radial-gradient(
-      circle at top right,
-      rgba(14, 165, 233, 0.14),
-      transparent 22%
-    );
-  --surface-base: rgba(12, 21, 39, 0.72);
-  --surface-elevated: rgba(12, 21, 39, 0.72);
-  --surface-muted: rgba(10, 18, 35, 0.6);
-  --surface-strong: #131f35;
-  --text-main-theme: #f3f7fb;
-  --text-muted-theme: #99abc4;
-  --text-soft-theme: #6f84a1;
-  --border-soft-theme: rgba(148, 163, 184, 0.14);
-  --border-ghost-theme: rgba(148, 163, 184, 0.08);
-  --shadow-theme: 0 28px 80px rgba(2, 6, 23, 0.42);
-  --primary-theme: #3b82f6;
-  --primary-strong-theme: #2563eb;
-  --primary-glow-theme: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+
+  /* DESIGN.md — màu dark */
+  --bg: #111110;
+  --surface: #171716;
+  --surface-muted: #1e1e1c;
+  --text: #ececea;
+  --text-muted: #a8a8a2;
+  --text-faint: #7c7c76;
+  --border: #2a2a27;
+  --border-strong: #3a3a36;
+  --accent: #7aa7ff;
+  --accent-hover: #a8c2ff;
+  --accent-soft: #1a2438;
+  --code-bg: #1e1e1c;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+
+  /* Companion RGB channels — dark */
+  --bg-rgb: 17 17 16;
+  --surface-rgb: 23 23 22;
+  --surface-muted-rgb: 30 30 28;
+  --text-rgb: 236 236 234;
+  --text-muted-rgb: 168 168 162;
+  --text-faint-rgb: 124 124 118;
+  --border-rgb: 42 42 39;
+  --border-strong-rgb: 58 58 54;
+  --accent-rgb: 122 167 255;
+  --accent-hover-rgb: 168 194 255;
+  --accent-soft-rgb: 26 36 56;
+  --code-bg-rgb: 30 30 28;
+  --success-rgb: 74 222 128;
+  --warning-rgb: 251 191 36;
+  --danger-rgb: 248 113 113;
+
+  --shadow-theme: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --primary-glow-theme: #1d4ed8;
 }
 
 html {
@@ -67,9 +137,9 @@ html {
 }
 
 body {
-  font-family: var(--font-inter), "Inter", sans-serif;
-  background: var(--page-bg-accent), var(--page-bg);
-  color: var(--text-main-theme);
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--text);
   overflow-x: clip;
 }
 
@@ -78,40 +148,18 @@ body {
   overflow-x: clip;
 }
 
-@keyframes particlesFadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-#particles-js canvas.particles-js-canvas-el {
-  opacity: 0;
-  animation: particlesFadeIn 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #particles-js canvas.particles-js-canvas-el {
-    opacity: 1;
-    animation: none;
-  }
-}
-
-/* Glassmorphism card utilities */
+/* Solid minimalist surface overrides during Phase 1 transition */
 .bg-surface-light\/80 {
-  background-color: rgb(255 255 255 / 0.6);
+  background-color: var(--surface);
 }
 .border-gray-200\/80 {
-  border-color: rgb(229 231 235 / 0.8);
+  border-color: var(--border);
 }
 .dark .bg-surface-light\/80 {
-  background-color: rgba(12, 21, 39, 0.72);
+  background-color: var(--surface);
 }
 .dark .border-gray-200\/80 {
-  border-color: rgba(40, 48, 57, 0.8);
+  border-color: var(--border);
 }
 
 h1,
@@ -120,12 +168,28 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-manrope), "Inter", sans-serif;
+  font-family: var(--font-sans);
 }
 
 ::selection {
-  background: rgba(19, 127, 236, 0.2);
-  color: var(--text-main-theme);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* Global reduced-motion support (DESIGN.md §7) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Material Symbols - Proper styling */
@@ -302,7 +366,7 @@ h6 {
 .rich-editor h3,
 .rich-editor h4 {
   color: var(--text-main-theme);
-  font-family: var(--font-manrope), "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 800;
   line-height: 1.2;
 }
@@ -356,7 +420,7 @@ h6 {
   );
   border-radius: 0.5rem;
   color: var(--text-main-theme);
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.9em;
   padding: 0.15rem 0.35rem;
 }
@@ -569,8 +633,8 @@ h6 {
 
 @layer components {
   .theme-shell {
-    background: var(--page-bg-accent), var(--page-bg);
-    color: var(--text-main-theme);
+    background-color: var(--bg);
+    color: var(--text);
   }
 
   .theme-surface {

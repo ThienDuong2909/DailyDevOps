@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<"light" | "dark" | null>(null);
@@ -37,9 +38,11 @@ export function ThemeToggle() {
         nextTheme === "light" ? "Switch to Light Mode" : "Switch to Dark Mode"
       }
     >
-      <span className="material-symbols-outlined !text-[20px]">
-        {nextTheme === "light" ? "light_mode" : "dark_mode"}
-      </span>
+      {nextTheme === "light" ? (
+        <Sun className="size-5" aria-hidden="true" />
+      ) : (
+        <Moon className="size-5" aria-hidden="true" />
+      )}
     </button>
   );
 }

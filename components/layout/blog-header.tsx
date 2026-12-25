@@ -242,10 +242,14 @@ export function BlogHeader() {
             href={withLocale("/", locale)}
             className="group flex min-w-0 items-center gap-3 text-text-main transition-opacity hover:opacity-90 dark:text-white"
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo.png"
+              src="/logo.webp"
               alt="Daily DevOps Logo"
-              className="h-9 w-9 shrink-0 object-contain drop-shadow-sm md:h-10 md:w-10"
+              width={40}
+              height={40}
+              decoding="async"
+              className="h-9 w-9 shrink-0 object-contain md:h-10 md:w-10"
             />
             <h2 className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
               <span className="text-slate-800 dark:text-slate-100 transition-colors">

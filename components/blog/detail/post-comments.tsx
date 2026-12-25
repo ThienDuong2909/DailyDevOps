@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  MessageCircle,
+  MessageSquare,
+  Send,
+  Share2,
+  UserCircle2,
+} from "lucide-react";
 import { formatDate, getInitials } from "@/lib/utils";
 
 /**
@@ -20,9 +27,7 @@ export function PostComments({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-[22px] font-bold text-[color:var(--text-main-theme)]">
-            <span className="material-symbols-outlined !text-[22px] text-primary">
-              forum
-            </span>
+            <MessageSquare className="size-5 text-primary" aria-hidden="true" />
             <span>Discussion</span>
           </h3>
           <p className="theme-muted mt-1 text-sm">
@@ -40,16 +45,17 @@ export function PostComments({
           className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-[color:var(--text-main-theme)] transition-colors hover:text-primary"
           style={{ border: "1px solid var(--border-soft-theme)" }}
         >
-          <span className="material-symbols-outlined !text-[18px]">share</span>
+          <Share2 className="size-[18px]" aria-hidden="true" />
           <span>Share</span>
         </button>
       </div>
       <div className="theme-surface mb-8 rounded-2xl p-6">
         {isAuthenticated ? (
           <div className="mb-4 flex items-center gap-2 text-sm">
-            <span className="material-symbols-outlined !text-[18px] text-primary">
-              account_circle
-            </span>
+            <UserCircle2
+              className="size-[18px] text-primary"
+              aria-hidden="true"
+            />
             <span className="theme-muted">Commenting as</span>
             <span className="font-semibold text-[color:var(--text-main-theme)]">
               {user?.firstName} {user?.lastName}
@@ -93,7 +99,7 @@ export function PostComments({
             disabled={submitting}
             className="theme-glow-button inline-flex h-10 items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            <span className="material-symbols-outlined !text-[18px]">send</span>
+            <Send className="size-[18px]" aria-hidden="true" />
             {submitting ? "Sending..." : "Post Comment"}
           </button>
           <p className="theme-muted hidden text-xs sm:block">
@@ -142,9 +148,10 @@ export function PostComments({
             className="flex flex-col items-center rounded-2xl py-10"
             style={{ background: "var(--surface-muted)" }}
           >
-            <span className="material-symbols-outlined mb-3 !text-[36px] theme-soft">
-              chat_bubble_outline
-            </span>
+            <MessageCircle
+              className="mb-3 size-9 theme-soft"
+              aria-hidden="true"
+            />
             <p className="theme-muted text-sm">
               No comments yet. Be the first to share your thoughts.
             </p>
