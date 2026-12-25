@@ -55,48 +55,94 @@ export function slugifyHeading(value: string) {
   return slug;
 }
 
+const HEADING_TAG_REGEX = /<h([1-3])(\b[^>]*)>([\s\S]*?)<\/h\1>/gi;
+const HTML_TAG_STRIP_REGEX = /<[^>]+>/g;
+const ID_ATTR_REGEX = /\bid\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i;
+
+const NAMED_HTML_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+function decodeHtmlEntities(value: string): string {
+  return value.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    (match, entity: string) => {
+      const lower = entity.toLowerCase();
+      if (lower.startsWith("#x")) {
+        const code = Number.parseInt(lower.slice(2), 16);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : match;
+      }
+      if (lower.startsWith("#")) {
+        const code = Number.parseInt(lower.slice(1), 10);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : match;
+      }
+      return NAMED_HTML_ENTITIES[lower] ?? match;
+    },
+  );
+}
+
+function escapeHtmlAttribute(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function stripHtmlTags(value: string): string {
+  return decodeHtmlEntities(value.replaceAll(HTML_TAG_STRIP_REGEX, ""));
+}
+
+/**
+ * Isomorphic heading normalization: runs identically on SSR (Node / Workers)
+ * and client hydration without relying on DOMParser/window, eliminating
+ * React hydration error #418 on article pages while also SSR-rendering TOC & anchors.
+ */
 export function normalizeContentHeadings(
   html: string,
 ): HeadingNormalizationResult {
-  if (globalThis.window === undefined || !html.trim()) {
+  if (!html || !html.trim()) {
     return { html, toc: [] };
   }
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
   const toc: TocItem[] = [];
+  let headingIndex = 0;
 
-  Array.from(doc.querySelectorAll("h1, h2, h3")).forEach((node, index) => {
-    const text = (node.textContent || "").trim();
-    if (!text) return;
+  const normalizedHtml = html.replace(
+    HEADING_TAG_REGEX,
+    (fullMatch, levelStr: string, rawAttrs: string, innerHtml: string) => {
+      const currentIndex = headingIndex;
+      headingIndex += 1;
 
-    const id = `${slugifyHeading(text) || "heading"}-${index}`;
-    const level = node.tagName === "H3" ? 3 : 2;
-    node.setAttribute("id", id);
+      const text = stripHtmlTags(innerHtml).trim();
+      if (!text) {
+        return fullMatch;
+      }
 
-    if (node.tagName !== "H1") {
-      const anchor = doc.createElement("a");
-      anchor.setAttribute("href", `#${id}`);
-      anchor.setAttribute("class", "heading-anchor-link");
-      anchor.setAttribute("aria-label", `Jump to ${text}`);
-      anchor.textContent = "#";
-      node.appendChild(anchor);
+      const numericLevel = Number(levelStr);
+      const id = `${slugifyHeading(text) || "heading"}-${currentIndex}`;
+      const attrsWithId = ID_ATTR_REGEX.test(rawAttrs)
+        ? rawAttrs.replace(ID_ATTR_REGEX, `id="${id}"`)
+        : `${rawAttrs} id="${id}"`;
 
+      if (numericLevel === 1) {
+        return `<h1${attrsWithId}>${innerHtml}</h1>`;
+      }
+
+      const level = numericLevel === 3 ? 3 : 2;
       toc.push({ id, text, level });
-    }
-  });
-
-  Array.from(doc.querySelectorAll("img")).forEach((img, index) => {
-    if (!img.getAttribute("loading")) {
-      img.setAttribute("loading", index === 0 ? "eager" : "lazy");
-    }
-    if (!img.getAttribute("decoding")) {
-      img.setAttribute("decoding", "async");
-    }
-  });
+      const anchorHtml = `<a href="#${id}" class="heading-anchor-link" aria-label="Jump to ${escapeHtmlAttribute(text)}">#</a>`;
+      return `<h${numericLevel}${attrsWithId}>${innerHtml}${anchorHtml}</h${numericLevel}>`;
+    },
+  );
 
   return {
-    html: doc.body.innerHTML,
+    html: normalizedHtml,
     toc,
   };
 }

@@ -3,6 +3,10 @@ import { persist } from "zustand/middleware";
 
 import { apiClient } from "@/lib/api/client";
 import { getAccessToken, setAccessToken } from "@/lib/auth";
+import {
+  readPersistedSessionHint,
+  shouldAttemptSilentRefresh,
+} from "@/lib/auth/session-hint";
 import type {
   AuthResponse,
   LoginForm,
@@ -26,6 +30,7 @@ function unwrapApiData<T>(payload: unknown): T | null {
 interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
+  hasSessionHint: boolean;
   isInitialized: boolean;
   isLoading: boolean;
   error: string | null;
@@ -38,11 +43,16 @@ interface AuthState {
   clearError: () => void;
 }
 
+// Single-flight promise so concurrent mount effects (AuthBootstrap, RouteGuard,
+// DataRightsPanel, LoginPage) never fire duplicate /api/v1/auth/refresh requests.
+let inFlightInitializeAuth: Promise<void> | null = null;
+
 export const authStore = create<AuthState>()(
   persist(
     (set, get) => ({
       user: null,
       isAuthenticated: false,
+      hasSessionHint: false,
       isInitialized: false,
       isLoading: false,
       error: null,
@@ -51,56 +61,80 @@ export const authStore = create<AuthState>()(
         if (get().isInitialized) {
           return;
         }
+        if (inFlightInitializeAuth) {
+          return inFlightInitializeAuth;
+        }
 
-        let token = getAccessToken();
+        const run = async () => {
+          let token = getAccessToken();
+          const state = get();
+          const shouldRefresh = shouldAttemptSilentRefresh({
+            accessToken: token,
+            isAuthenticated: state.isAuthenticated,
+            hasSessionHint: state.hasSessionHint,
+            persistedHint: readPersistedSessionHint(),
+          });
 
-        // If no token in memory, attempt silent refresh via HttpOnly refresh cookie
-        if (!token) {
+          // Only attempt silent refresh via HttpOnly cookie when a prior session
+          // hint exists; guests without a session skip /auth/refresh (0x 401).
+          if (shouldRefresh) {
+            try {
+              const refreshRes = await apiClient.post<unknown>(
+                "/api/v1/auth/refresh",
+              );
+              const refreshData = unwrapApiData<{ accessToken?: string }>(
+                refreshRes,
+              );
+              const resolvedToken =
+                typeof refreshData === "string"
+                  ? refreshData
+                  : refreshData?.accessToken;
+
+              if (resolvedToken) {
+                setAccessToken(resolvedToken);
+                token = resolvedToken;
+              }
+            } catch {
+              // Refresh cookie expired or revoked — clear hint below to avoid loops
+            }
+          }
+
+          if (!token) {
+            setAccessToken(null);
+            set({
+              user: null,
+              isAuthenticated: false,
+              hasSessionHint: false,
+              isInitialized: true,
+              isLoading: false,
+            });
+            return;
+          }
+
           try {
-            const refreshRes = await apiClient.post<unknown>(
-              "/api/v1/auth/refresh",
-            );
-            const refreshData = unwrapApiData<{ accessToken?: string }>(
-              refreshRes,
-            );
-            const resolvedToken =
-              typeof refreshData === "string"
-                ? refreshData
-                : refreshData?.accessToken;
-
-            if (resolvedToken) {
-              setAccessToken(resolvedToken);
-              token = resolvedToken;
+            await get().fetchProfile();
+            if (getAccessToken()) {
+              set({
+                isAuthenticated: true,
+                hasSessionHint: true,
+              });
             }
           } catch {
-            // Guest mode / no refresh cookie present
+            setAccessToken(null);
+            set({
+              user: null,
+              isAuthenticated: false,
+              hasSessionHint: false,
+            });
+          } finally {
+            set({ isInitialized: true, isLoading: false });
           }
-        }
+        };
 
-        if (!token) {
-          set({
-            user: null,
-            isAuthenticated: false,
-            isInitialized: true,
-            isLoading: false,
-          });
-          return;
-        }
-
-        try {
-          await get().fetchProfile();
-          set({
-            isAuthenticated: true,
-          });
-        } catch {
-          setAccessToken(null);
-          set({
-            user: null,
-            isAuthenticated: false,
-          });
-        } finally {
-          set({ isInitialized: true, isLoading: false });
-        }
+        inFlightInitializeAuth = run().finally(() => {
+          inFlightInitializeAuth = null;
+        });
+        return inFlightInitializeAuth;
       },
 
       login: async (data: LoginForm) => {
@@ -117,6 +151,7 @@ export const authStore = create<AuthState>()(
             set({
               user: null,
               isAuthenticated: false,
+              hasSessionHint: false,
               isInitialized: true,
               isLoading: false,
             });
@@ -127,6 +162,7 @@ export const authStore = create<AuthState>()(
           await get().fetchProfile();
           set({
             isAuthenticated: true,
+            hasSessionHint: true,
             isInitialized: true,
             isLoading: false,
           });
@@ -157,6 +193,7 @@ export const authStore = create<AuthState>()(
           await get().fetchProfile();
           set({
             isAuthenticated: true,
+            hasSessionHint: true,
             isInitialized: true,
             isLoading: false,
           });
@@ -187,6 +224,7 @@ export const authStore = create<AuthState>()(
           await get().fetchProfile();
           set({
             isAuthenticated: true,
+            hasSessionHint: true,
             isInitialized: true,
             isLoading: false,
           });
@@ -210,6 +248,7 @@ export const authStore = create<AuthState>()(
           set({
             user: null,
             isAuthenticated: false,
+            hasSessionHint: false,
             isInitialized: true,
             error: null,
           });
@@ -223,6 +262,7 @@ export const authStore = create<AuthState>()(
           set({
             user: null,
             isAuthenticated: false,
+            hasSessionHint: false,
             isInitialized: true,
           });
           return;
@@ -236,12 +276,18 @@ export const authStore = create<AuthState>()(
             throw new Error("Profile payload missing");
           }
 
-          set({ user, isAuthenticated: true, isInitialized: true });
+          set({
+            user,
+            isAuthenticated: true,
+            hasSessionHint: true,
+            isInitialized: true,
+          });
         } catch (err) {
           setAccessToken(null);
           set({
             user: null,
             isAuthenticated: false,
+            hasSessionHint: false,
             isInitialized: true,
           });
         }
@@ -253,6 +299,7 @@ export const authStore = create<AuthState>()(
       name: "auth-storage",
       partialize: (state) => ({
         isAuthenticated: state.isAuthenticated,
+        hasSessionHint: state.hasSessionHint,
       }),
     },
   ),
