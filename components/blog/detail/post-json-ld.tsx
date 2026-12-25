@@ -2,6 +2,7 @@
 
 import type { PostWithComments } from "@/types";
 import { withLocale } from "@/lib/i18n/config";
+import { computeWordCount } from "@/lib/post-payload";
 
 /**
  * Generates JSON-LD structured data for a blog post.
@@ -43,7 +44,10 @@ export function BlogPostJsonLd({
       articleSection: post.category.name,
     }),
     keywords: post.tags?.map((t) => t.name).join(", "),
-    wordCount: post.content ? post.content.split(/\s+/).length : undefined,
+    wordCount:
+      typeof post.wordCount === "number" && post.wordCount > 0
+        ? post.wordCount
+        : computeWordCount(post.content || post.contentHtml) || undefined,
     ...(post.readingTime && {
       timeRequired: `PT${post.readingTime}M`,
     }),

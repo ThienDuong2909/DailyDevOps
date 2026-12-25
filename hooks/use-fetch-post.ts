@@ -6,6 +6,7 @@ import { useLocale } from "@/components/i18n/locale-provider";
 import { apiClient } from "@/lib/api";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { normalizeLocale } from "@/lib/i18n/config";
+import { sanitizePublicArticlePost } from "@/lib/post-payload";
 import { unwrap } from "@/lib/utils";
 import type { Post, PostWithComments } from "@/types";
 
@@ -91,7 +92,7 @@ export function useFetchPostData(
         const postData = unwrap<PostWithComments | null>(postRes, null);
         if (!postData) throw new Error("missing post");
         if (!active) return;
-        setPost(postData);
+        setPost(sanitizePublicArticlePost(postData));
         const [relatedRes, popularRes] = await Promise.all([
           apiClient.get(
             `/api/v1/posts/${postData.id}/related?limit=3&locale=${locale}`,

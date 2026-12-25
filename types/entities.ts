@@ -68,6 +68,7 @@ export interface Post {
   status: PostStatus;
   viewCount: number;
   readingTime?: number;
+  wordCount?: number;
   rejectionReason?: string;
   reviewedAt?: string;
   publishedAt?: string;

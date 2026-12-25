@@ -3,6 +3,10 @@
  * These use `fetch()` with ISR revalidation — NOT axios (which is client-only).
  */
 import { API_BASE_URL } from "@/lib/constants/site";
+import {
+  sanitizePublicArticlePost,
+  sanitizeSummaryPost,
+} from "@/lib/post-payload";
 import type { Category, Post, Tag } from "@/types";
 
 /**
@@ -21,20 +25,14 @@ export async function fetchPostBySlug(slug: string, locale: string) {
     }
 
     const json = await res.json();
-    return json.data || null;
+    return json.data ? sanitizePublicArticlePost(json.data) : null;
   } catch {
     return null;
   }
 }
 
 function stripSummaryPost<T>(post: T): T {
-  if (!post || typeof post !== "object") return post;
-  return {
-    ...post,
-    content: "",
-    contentHtml: "",
-    contentJson: null,
-  };
+  return sanitizeSummaryPost(post);
 }
 
 /**
