@@ -37,7 +37,19 @@ next-env.d.ts
 jenkin_log.txt
 text.txt
 skills-lock.json
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/README.md
+!.agents/skills/ui-ux-pro-max/
+!.agents/skills/workers-best-practices/
+!.agents/skills/web-perf/
+!.agents/skills/wrangler/
+!.agents/skills/codebase-design/
+!.agents/skills/improve-codebase-architecture/
+!.agents/skills/tdd/
+!.agents/skills/code-review/
+!.agents/skills/diagnosing-bugs/
 .claude/
 .kilocode/
 
