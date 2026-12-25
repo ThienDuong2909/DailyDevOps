@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Cloud, Globe, Heart, Mail, Rss } from "lucide-react";
+import { Globe, Mail, Rss } from "lucide-react";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
-import { withLocale } from "@/lib/i18n/config";
+import { Container } from "@/components/ui/container";
+import { Divider } from "@/components/ui/divider";
 import { useSiteSettings } from "@/hooks/use-site-settings";
+import { withLocale } from "@/lib/i18n/config";
+
+// Fixed constant avoids timezone/year-boundary SSR-to-client hydration drift
+const COPYRIGHT_YEAR = 2026;
 
 export function BlogFooter() {
   const locale = useLocale();
@@ -12,90 +17,126 @@ export function BlogFooter() {
   const { settings } = useSiteSettings();
 
   return (
-    <footer className="theme-surface mt-10 w-full border-t">
-      <div className="layout-container flex w-full justify-center">
-        <div className="flex w-full max-w-[1280px] flex-col px-4 py-10 md:px-10">
-          <div className="flex flex-col items-start justify-between gap-10 md:flex-row">
-            <div className="flex max-w-xs flex-col gap-4">
-              <div className="flex items-center gap-2 text-[color:var(--text-main-theme)]">
-                <div className="flex size-6 items-center justify-center text-primary">
-                  <Cloud className="size-5" aria-hidden="true" />
-                </div>
-                <h3 className="text-lg font-bold">
-                  {settings.general.siteName}
-                </h3>
-              </div>
-              <p className="theme-muted text-sm">
-                {settings.content.footerDescription}
-              </p>
-              <div className="mt-2 flex gap-4">
-                <Link
-                  href={withLocale("/about", locale)}
-                  aria-label="About"
-                  className="theme-muted transition-colors hover:text-primary"
-                >
-                  <Globe className="size-5" aria-hidden="true" />
-                </Link>
-                <Link
-                  href={withLocale("/newsletter", locale)}
-                  aria-label="Newsletter"
-                  className="theme-muted transition-colors hover:text-primary"
-                >
-                  <Mail className="size-5" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/rss.xml"
-                  aria-label="RSS Feed"
-                  className="theme-muted transition-colors hover:text-primary"
-                >
-                  <Rss className="size-5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+    <footer className="mt-16 w-full border-t border-border bg-bg">
+      <Container className="py-12 md:py-14">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+          {/* Site identity & utility links */}
+          <div className="flex max-w-sm flex-col gap-4">
+            <Link
+              href={withLocale("/", locale)}
+              className="inline-flex w-fit items-center gap-2.5 rounded text-text transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.webp"
+                alt=""
+                width={24}
+                height={24}
+                decoding="async"
+                className="size-6 shrink-0 object-contain"
+              />
+              <span className="text-base font-bold tracking-tight text-text">
+                Daily <span className="text-accent">DevOps</span>
+              </span>
+            </Link>
 
-            <div className="grid grid-cols-2 gap-8 md:flex md:gap-20">
-              <div className="flex flex-col gap-3">
-                <h4 className="text-sm font-bold text-[color:var(--text-main-theme)]">
-                  {dictionary.footer.content}
-                </h4>
-                {settings.content.footerContentLinks.map((item) => (
-                  <Link
-                    key={`${item.href}-${item.label}`}
-                    href={withLocale(item.href, locale)}
-                    className="theme-muted text-sm transition-colors hover:text-primary"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-              <div className="flex flex-col gap-3">
-                <h4 className="text-sm font-bold text-[color:var(--text-main-theme)]">
-                  {dictionary.footer.company}
-                </h4>
-                {settings.content.footerCompanyLinks.map((item) => (
-                  <Link
-                    key={`${item.href}-${item.label}`}
-                    href={withLocale(item.href, locale)}
-                    className="theme-muted text-sm transition-colors hover:text-primary"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="theme-border my-8 h-px w-full bg-transparent" />
-
-          <div className="theme-muted flex flex-col items-center justify-between gap-4 text-sm sm:flex-row">
-            <p>© 2024 DevOps Daily. {dictionary.footer.allRightsReserved}</p>
-            <p className="flex items-center gap-1">
-              {dictionary.footer.madeForCommunity}
-              <Heart className="size-4 text-red-500" aria-hidden="true" />
+            <p className="text-sm leading-relaxed text-text-muted">
+              {settings.content.footerDescription}
             </p>
+
+            <div className="flex items-center gap-2 pt-1">
+              <Link
+                href={withLocale("/about", locale)}
+                aria-label={dictionary.common.about}
+                title={dictionary.common.about}
+                className="inline-flex size-10 items-center justify-center rounded border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              >
+                <Globe
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href={withLocale("/newsletter", locale)}
+                aria-label={dictionary.common.newsletter}
+                title={dictionary.common.newsletter}
+                className="inline-flex size-10 items-center justify-center rounded border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              >
+                <Mail
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href="/rss.xml"
+                aria-label="RSS Feed"
+                title="RSS Feed"
+                className="inline-flex size-10 items-center justify-center rounded border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              >
+                <Rss className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
+
+          {/* Content links */}
+          <nav
+            aria-label={dictionary.footer.content}
+            className="flex flex-col gap-3"
+          >
+            <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+              {dictionary.footer.content}
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {settings.content.footerContentLinks.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <Link
+                    href={withLocale(item.href, locale)}
+                    className="inline-flex min-h-[32px] items-center rounded text-sm text-text-muted transition-colors duration-150 hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Info & legal links */}
+          <nav
+            aria-label={dictionary.footer.company}
+            className="flex flex-col gap-3"
+          >
+            <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+              {dictionary.footer.company}
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {settings.content.footerCompanyLinks.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <Link
+                    href={withLocale(item.href, locale)}
+                    className="inline-flex min-h-[32px] items-center rounded text-sm text-text-muted transition-colors duration-150 hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-      </div>
+
+        <Divider className="my-8" />
+
+        <div className="flex flex-col items-start justify-between gap-3 text-sm text-text-muted sm:flex-row sm:items-center">
+          <p>
+            © {COPYRIGHT_YEAR} Daily DevOps.{" "}
+            {dictionary.footer.allRightsReserved}
+          </p>
+          <p className="text-text-faint">
+            {dictionary.footer.madeForCommunity}
+          </p>
+        </div>
+      </Container>
     </footer>
   );
 }

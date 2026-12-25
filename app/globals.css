@@ -64,6 +64,7 @@
   --width-article: 720px;
   --width-wide: 880px;
   --gutter: 20px;
+  --header-height: 64px;
 
   /* Bo góc */
   --radius-sm: 6px;
@@ -133,6 +134,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 16px);
   overflow-x: clip;
 }
 
@@ -641,7 +643,6 @@ h6 {
     background: var(--surface-base);
     border: 1px solid var(--border-soft-theme);
     box-shadow: var(--shadow-theme);
-    backdrop-filter: blur(18px);
   }
 
   .theme-panel {

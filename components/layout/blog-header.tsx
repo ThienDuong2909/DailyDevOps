@@ -1,21 +1,38 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, Search } from "lucide-react";
+import { Check, Globe, Menu, Search, X } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { HeaderAuthButton } from "@/components/auth/header-auth-button";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
-import type { SiteLocale } from "@/lib/i18n/config";
-import { withLocale } from "@/lib/i18n/config";
-import { useSiteSettings } from "@/hooks/use-site-settings";
 import { CommandPaletteModal } from "@/components/search/command-palette-modal";
+import { Container } from "@/components/ui/container";
+import { Divider } from "@/components/ui/divider";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { useSiteSettings } from "@/hooks/use-site-settings";
+import type { SiteLocale } from "@/lib/i18n/config";
+import { stripLocaleFromPath, withLocale } from "@/lib/i18n/config";
 import { loadSearchIndex } from "@/lib/search/search-engine";
+import { cn } from "@/lib/utils";
 
 type HeaderDictionary = ReturnType<typeof useDictionary>;
+
+function isNavItemActive(currentPath: string, itemHref: string): boolean {
+  const normalizedCurrent = stripLocaleFromPath(currentPath || "/");
+  const normalizedHref = stripLocaleFromPath(itemHref || "/");
+
+  if (normalizedHref === "/") {
+    return normalizedCurrent === "/";
+  }
+
+  return (
+    normalizedCurrent === normalizedHref ||
+    normalizedCurrent.startsWith(`${normalizedHref}/`)
+  );
+}
 
 function LocaleSwitch({
   locale,
@@ -30,43 +47,69 @@ function LocaleSwitch({
 }>) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (!open) return;
+
     const handleClickOutside = (event: MouseEvent) => {
       if (!dropdownRef.current?.contains(event.target as Node)) {
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
-  const locales: { code: SiteLocale; flag: string; label: string }[] = [
-    { code: "vi", flag: "🇻🇳", label: "Tiếng Việt" },
-    { code: "en", flag: "🇺🇸", label: "English" },
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const locales: { code: SiteLocale; shortCode: string; label: string }[] = [
+    { code: "vi", shortCode: "VI", label: "Tiếng Việt" },
+    { code: "en", shortCode: "EN", label: "English" },
   ];
 
   const currentLocale = locales.find((l) => l.code === locale) || locales[0];
-  const otherLocale = locales.find((l) => l.code !== locale) || locales[1];
 
   if (mobile) {
     return (
-      <div className="mb-2 flex items-center gap-2 rounded-xl border border-gray-200 p-1 dark:border-gray-700">
-        {locales.map((l) => (
-          <button
-            key={l.code}
-            type="button"
-            disabled={isSwitchingLocale}
-            aria-busy={isSwitchingLocale || undefined}
-            onClick={() => switchLocale(l.code)}
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-opacity disabled:cursor-wait disabled:opacity-60 ${
-              locale === l.code ? "bg-primary text-white" : "text-text-sub"
-            }`}
-            aria-label={`Switch to ${l.label}`}
-          >
-            {l.flag} {l.label}
-          </button>
-        ))}
+      <div
+        role="group"
+        aria-label="Language"
+        className="grid grid-cols-2 gap-1 rounded border border-border bg-surface-muted p-1"
+      >
+        {locales.map((l) => {
+          const active = locale === l.code;
+          return (
+            <button
+              key={l.code}
+              type="button"
+              disabled={isSwitchingLocale}
+              aria-pressed={active}
+              aria-busy={isSwitchingLocale || undefined}
+              onClick={() => switchLocale(l.code)}
+              className={cn(
+                "min-h-[40px] rounded px-3 py-2 text-sm transition-colors duration-150 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                active
+                  ? "border border-border-strong bg-surface font-semibold text-text"
+                  : "text-text-muted hover:text-text",
+              )}
+              aria-label={`Switch to ${l.label}`}
+            >
+              {l.label}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -74,51 +117,92 @@ function LocaleSwitch({
   return (
     <div ref={dropdownRef} className="relative hidden sm:block">
       <button
+        ref={triggerRef}
         type="button"
         disabled={isSwitchingLocale}
+        aria-expanded={open}
+        aria-haspopup="menu"
         aria-busy={isSwitchingLocale || undefined}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-lg transition-colors hover:border-primary hover:text-primary disabled:cursor-wait disabled:opacity-60 dark:border-gray-700 dark:hover:border-primary"
+        className="inline-flex h-10 min-w-[56px] shrink-0 items-center justify-center gap-1.5 rounded border border-border bg-surface px-2.5 text-xs font-semibold text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         aria-label="Switch language"
         title={`Language: ${currentLocale.label}`}
       >
-        {currentLocale.flag}
+        <Globe
+          className="size-4 shrink-0"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+        <span className="font-mono tracking-wide">
+          {currentLocale.shortCode}
+        </span>
       </button>
 
-      {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border shadow-xl theme-panel theme-border animate-in fade-in slide-in-from-top-1 duration-150">
-          <button
-            type="button"
-            disabled={isSwitchingLocale}
-            aria-busy={isSwitchingLocale || undefined}
-            onClick={() => {
-              setOpen(false);
-              switchLocale(otherLocale.code);
-            }}
-            className="flex w-full items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-[color:var(--text-main-theme)] transition-colors hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
-          >
-            <span className="text-base">{otherLocale.flag}</span>
-            <span>{otherLocale.label}</span>
-          </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-12 z-50 w-40 overflow-hidden rounded-md border border-border bg-surface p-1 shadow-sm"
+        >
+          {locales.map((item) => {
+            const active = item.code === locale;
+            return (
+              <button
+                key={item.code}
+                role="menuitemradio"
+                aria-checked={active}
+                type="button"
+                disabled={isSwitchingLocale}
+                aria-busy={isSwitchingLocale || undefined}
+                onClick={() => {
+                  setOpen(false);
+                  if (!active) {
+                    switchLocale(item.code);
+                  }
+                }}
+                className={cn(
+                  "flex min-h-[38px] w-full items-center justify-between gap-2 rounded px-2.5 py-2 text-left text-sm transition-colors duration-150 disabled:cursor-wait disabled:opacity-60 focus-visible:bg-surface-muted focus-visible:outline-none",
+                  active
+                    ? "bg-surface-muted font-semibold text-text"
+                    : "text-text-muted hover:bg-surface-muted hover:text-text",
+                )}
+              >
+                <span>{item.label}</span>
+                {active ? (
+                  <Check
+                    className="size-3.5 shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span className="font-mono text-[11px] text-text-faint">
+                    {item.shortCode}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
 
 function MobileHeaderMenu({
   mobileMenuOpen,
+  onClose,
   onOpenSearch,
   dictionary,
   locale,
+  pathname,
   switchLocale,
   isSwitchingLocale,
   navigation,
 }: Readonly<{
   mobileMenuOpen: boolean;
+  onClose: () => void;
   onOpenSearch: () => void;
   dictionary: HeaderDictionary;
   locale: SiteLocale;
+  pathname: string;
   switchLocale: (nextLocale: SiteLocale) => void;
   isSwitchingLocale: boolean;
   navigation: Array<{ href: string; label: string }>;
@@ -128,51 +212,98 @@ function MobileHeaderMenu({
   }
 
   return (
-    <div className="absolute left-0 right-0 top-full animate-in slide-in-from-top-2 border-b border-gray-200 bg-surface-light/95 px-4 py-4 shadow-lg backdrop-blur-md dark:border-gray-800 dark:bg-surface-dark/95 md:hidden">
-      <button
-        type="button"
-        onClick={onOpenSearch}
-        className="mb-4 flex h-11 w-full items-center gap-2.5 rounded-xl border border-[var(--border-soft-theme)] bg-[var(--surface-muted)] px-3 text-left text-sm text-[var(--text-soft-theme)]"
+    <>
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-x-0 bottom-0 top-16 z-30 bg-black/25 dark:bg-black/50 lg:hidden"
+      />
+      <div
+        id="mobile-nav-menu"
+        className="absolute left-0 right-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface shadow-sm lg:hidden"
       >
-        <Search className="size-4 shrink-0 text-[var(--primary-theme)]" />
-        <span className="flex-1 truncate">
-          {dictionary.blog.searchPlaceholder || "Tìm kiếm bài viết..."}
-        </span>
-        <kbd className="rounded border border-[var(--border-soft-theme)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted-theme)]">
-          Ctrl K
-        </kbd>
-      </button>
-
-      <nav className="flex flex-col gap-2">
-        <LocaleSwitch
-          locale={locale}
-          switchLocale={switchLocale}
-          isSwitchingLocale={isSwitchingLocale}
-          mobile
-        />
-        {navigation.map((item) => (
-          <Link
-            key={`mobile-${item.href}-${item.label}`}
-            href={withLocale(item.href, locale)}
-            className="rounded-xl px-3 py-3 text-sm font-medium text-text-main transition-colors hover:bg-primary/10 hover:text-primary dark:text-white"
+        <Container className="flex flex-col gap-4 py-4">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="flex min-h-[44px] w-full items-center gap-2.5 rounded border border-border-strong bg-surface-muted px-3 text-left text-sm text-text-muted transition-colors duration-150 hover:border-text-faint hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            {item.label}
-          </Link>
-        ))}
-        <Link
-          href={withLocale("/category", locale)}
-          className="rounded-xl px-3 py-3 text-sm font-medium text-text-main transition-colors hover:bg-primary/10 hover:text-primary dark:text-white"
-        >
-          {dictionary.common.allArticles}
-        </Link>
-      </nav>
-    </div>
+            <Search
+              className="size-4 shrink-0 text-text-muted"
+              aria-hidden="true"
+            />
+            <span className="flex-1 truncate">
+              {dictionary.blog.searchPlaceholder || "Tìm kiếm bài viết..."}
+            </span>
+            <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-text-faint">
+              Ctrl K
+            </kbd>
+          </button>
+
+          <nav
+            aria-label={
+              locale === "vi" ? "Điều hướng di động" : "Mobile navigation"
+            }
+            className="flex flex-col gap-1"
+          >
+            {navigation.map((item) => {
+              const active = isNavItemActive(pathname, item.href);
+              return (
+                <Link
+                  key={`mobile-${item.href}-${item.label}`}
+                  href={withLocale(item.href, locale)}
+                  aria-current={active ? "page" : undefined}
+                  onClick={onClose}
+                  className={cn(
+                    "flex min-h-[44px] items-center rounded px-3 py-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    active
+                      ? "border-l-2 border-accent bg-surface-muted font-semibold text-text"
+                      : "font-medium text-text-muted hover:bg-surface-muted hover:text-text",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href={withLocale("/category", locale)}
+              aria-current={
+                isNavItemActive(pathname, "/category") ? "page" : undefined
+              }
+              onClick={onClose}
+              className={cn(
+                "flex min-h-[44px] items-center rounded px-3 py-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                isNavItemActive(pathname, "/category")
+                  ? "border-l-2 border-accent bg-surface-muted font-semibold text-text"
+                  : "font-medium text-text-muted hover:bg-surface-muted hover:text-text",
+              )}
+            >
+              {dictionary.common.allArticles}
+            </Link>
+          </nav>
+
+          <Divider />
+
+          <div className="flex flex-col gap-3">
+            <LocaleSwitch
+              locale={locale}
+              switchLocale={switchLocale}
+              isSwitchingLocale={isSwitchingLocale}
+              mobile
+            />
+            <div className="sm:hidden">
+              <HeaderAuthButton fullWidth onNavigate={onClose} />
+            </div>
+          </div>
+        </Container>
+      </div>
+    </>
   );
 }
 
 export function BlogHeader() {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const locale = useLocale();
   const dictionary = useDictionary();
   const { settings } = useSiteSettings();
@@ -181,11 +312,22 @@ export function BlogHeader() {
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isSwitchingLocale, setIsSwitchingLocale] = useState(false);
 
-  // Global Ctrl+K / Cmd+K keyboard listener
+  const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const searchTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeMobileMenu = useCallback((returnFocus = false) => {
+    setMobileMenuOpen(false);
+    if (returnFocus) {
+      mobileMenuButtonRef.current?.focus();
+    }
+  }, []);
+
+  // Global Ctrl+K / Cmd+K shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setMobileMenuOpen(false);
         setIsPaletteOpen((prev) => !prev);
       }
     };
@@ -193,6 +335,21 @@ export function BlogHeader() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Close mobile menu on Escape and return focus to toggle button
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMobileMenu(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen, closeMobileMenu]);
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -234,80 +391,80 @@ export function BlogHeader() {
     setIsPaletteOpen(true);
   };
 
+  const searchAriaLabel =
+    locale === "vi" ? "Tìm kiếm (Ctrl + K)" : "Search (Ctrl + K)";
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-gray-200/80 bg-surface-light/80 backdrop-blur-md dark:border-gray-800/80 dark:bg-surface-dark/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-8">
+    <header className="sticky top-0 z-40 h-16 w-full border-b border-border bg-bg">
+      <Container className="flex h-full items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-6 lg:gap-8">
           <Link
             href={withLocale("/", locale)}
-            className="group flex min-w-0 items-center gap-3 text-text-main transition-opacity hover:opacity-90 dark:text-white"
+            className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded py-1 text-text transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.webp"
-              alt="Daily DevOps Logo"
-              width={40}
-              height={40}
+              alt=""
+              width={32}
+              height={32}
               decoding="async"
-              className="h-9 w-9 shrink-0 object-contain md:h-10 md:w-10"
+              className="size-8 shrink-0 object-contain"
             />
-            <h2 className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
-              <span className="text-slate-800 dark:text-slate-100 transition-colors">
-                Daily
-              </span>{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-cyan-400 dark:to-blue-500">
-                DevOps
-              </span>
-            </h2>
+            <span className="truncate text-base font-bold tracking-tight text-text sm:text-[1.0625rem]">
+              Daily <span className="text-accent">DevOps</span>
+            </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8">
-            {settings.content.headerNavigation.map((item) => (
-              <Link
-                key={`${item.href}-${item.label}`}
-                href={withLocale(item.href, locale)}
-                className="text-sm font-medium hover:text-primary transition-colors dark:text-gray-300"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav
+            aria-label={
+              locale === "vi" ? "Điều hướng chính" : "Main navigation"
+            }
+            className="hidden items-center gap-0.5 lg:flex xl:gap-1"
+          >
+            {settings.content.headerNavigation.map((item) => {
+              const active = isNavItemActive(pathname, item.href);
+              return (
+                <Link
+                  key={`${item.href}-${item.label}`}
+                  href={withLocale(item.href, locale)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative inline-flex h-10 items-center whitespace-nowrap rounded px-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg xl:px-2.5",
+                    active
+                      ? "font-semibold text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-accent xl:after:inset-x-2.5"
+                      : "font-medium text-text-muted hover:text-text",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
-        <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-3 md:gap-4">
-          {/* Command Palette Trigger Button (Desktop & Tablet) */}
+        <div className="flex shrink-0 items-center justify-end gap-2">
+          {/* Search Trigger: compact 40x40 icon on <640px, input-like trigger on >=640px */}
           <button
+            ref={searchTriggerRef}
             type="button"
             onClick={handleOpenPalette}
             onMouseEnter={() => loadSearchIndex(locale)}
-            className="group relative flex h-10 items-center gap-2 rounded-xl border border-[var(--border-soft-theme)] bg-[var(--surface-muted)] px-3 text-left transition-all hover:border-[var(--primary-theme)] hover:bg-[var(--surface-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--primary-theme)]/20 sm:w-44 md:w-56"
-            aria-label="Tìm kiếm (Ctrl + K)"
+            aria-haspopup="dialog"
+            aria-label={searchAriaLabel}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded border border-border bg-surface text-left text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:w-44 sm:justify-start sm:px-3 lg:w-40 xl:w-52"
           >
-            <Search className="size-4 shrink-0 text-[var(--text-soft-theme)] transition-colors group-hover:text-[var(--primary-theme)]" />
-            <span className="flex-1 truncate text-xs font-normal text-[var(--text-soft-theme)] group-hover:text-[var(--text-main-theme)]">
+            <Search
+              className="size-[18px] shrink-0 sm:size-4"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span className="hidden flex-1 truncate text-xs font-normal sm:inline">
               {locale === "vi" ? "Tìm kiếm..." : "Search..."}
             </span>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-[var(--border-soft-theme)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted-theme)] shadow-xs">
-              <span className="text-[10px]">⌘</span>K
+            <kbd className="hidden items-center rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-text-faint sm:inline-flex">
+              ⌘K
             </kbd>
-          </button>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((value) => !value)}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-text-main transition-colors hover:border-primary hover:text-primary dark:border-gray-700 dark:text-white md:hidden"
-            aria-label={
-              mobileMenuOpen
-                ? dictionary.header.closeMenu
-                : dictionary.header.openMenu
-            }
-          >
-            {mobileMenuOpen ? (
-              <X className="size-5" />
-            ) : (
-              <Menu className="size-5" />
-            )}
           </button>
 
           <LocaleSwitch
@@ -316,15 +473,41 @@ export function BlogHeader() {
             isSwitchingLocale={isSwitchingLocale}
           />
           <ThemeToggle />
-          <HeaderAuthButton />
+
+          <div className="hidden sm:block">
+            <HeaderAuthButton />
+          </div>
+
+          {/* Mobile Menu Toggle Button */}
+          <button
+            ref={mobileMenuButtonRef}
+            type="button"
+            onClick={() => setMobileMenuOpen((value) => !value)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={
+              mobileMenuOpen
+                ? dictionary.header.closeMenu
+                : dictionary.header.openMenu
+            }
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded border border-border bg-surface text-text transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            )}
+          </button>
         </div>
-      </div>
+      </Container>
 
       <MobileHeaderMenu
         mobileMenuOpen={mobileMenuOpen}
+        onClose={() => closeMobileMenu(false)}
         onOpenSearch={handleOpenPalette}
         dictionary={dictionary}
         locale={locale}
+        pathname={pathname}
         switchLocale={switchLocale}
         isSwitchingLocale={isSwitchingLocale}
         navigation={settings.content.headerNavigation}
@@ -335,6 +518,7 @@ export function BlogHeader() {
         isOpen={isPaletteOpen}
         onClose={() => setIsPaletteOpen(false)}
         locale={locale}
+        returnFocusRef={searchTriggerRef}
       />
     </header>
   );
