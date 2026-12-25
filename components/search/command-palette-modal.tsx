@@ -11,30 +11,29 @@ import React, {
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
-  Search,
-  X,
+  ArrowRight,
+  FileText,
   Folder,
   Hash,
-  FileText,
-  CornerDownLeft,
-  ArrowRight,
-  Sparkles,
   Loader2,
-  Calendar,
+  Search,
+  X,
 } from "lucide-react";
 import {
   getSearchEngine,
-  loadSearchIndex,
   highlightText,
+  loadSearchIndex,
   type GroupedSearchResults,
 } from "@/lib/search/search-engine";
 import { withLocale } from "@/lib/i18n/config";
 import type { SiteLocale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
   onClose: () => void;
   locale: SiteLocale;
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 interface SelectableItem {
@@ -48,14 +47,15 @@ export function CommandPaletteModal({
   isOpen,
   onClose,
   locale,
+  returnFocusRef,
 }: CommandPaletteModalProps) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const modalRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const previousActiveRef = useRef<HTMLElement | null>(null);
 
-  // Smooth macOS-style motion lifecycle
   const [isMounted, setIsMounted] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -69,20 +69,34 @@ export function CommandPaletteModal({
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  // Close handler with smooth exit motion
-  const handleClose = useCallback(() => {
-    setIsAnimating(false);
-    setTimeout(() => {
-      setIsMounted(false);
-      setQuery("");
-      setSelectedIndex(0);
-      onClose();
-    }, 220);
-  }, [onClose]);
+  const restoreFocus = useCallback(() => {
+    const target = returnFocusRef?.current ?? previousActiveRef.current;
+    if (target && typeof target.focus === "function") {
+      requestAnimationFrame(() => target.focus());
+    }
+  }, [returnFocusRef]);
 
-  // Motion lifecycle: trigger animation when isOpen changes
+  const handleClose = useCallback(
+    (shouldRestoreFocus = true) => {
+      setIsAnimating(false);
+      setTimeout(() => {
+        setIsMounted(false);
+        setQuery("");
+        setSelectedIndex(0);
+        onClose();
+        if (shouldRestoreFocus) {
+          restoreFocus();
+        }
+      }, 150);
+    },
+    [onClose, restoreFocus],
+  );
+
   useEffect(() => {
     if (isOpen) {
+      if (document.activeElement instanceof HTMLElement) {
+        previousActiveRef.current = document.activeElement;
+      }
       setIsMounted(true);
       const frame1 = requestAnimationFrame(() => {
         const frame2 = requestAnimationFrame(() => {
@@ -97,7 +111,7 @@ export function CommandPaletteModal({
         setIsMounted(false);
         setQuery("");
         setSelectedIndex(0);
-      }, 220);
+      }, 150);
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
@@ -107,18 +121,18 @@ export function CommandPaletteModal({
     if (isAnimating) {
       const timer = setTimeout(() => {
         inputRef.current?.focus();
-      }, 50);
+      }, 30);
       return () => clearTimeout(timer);
     }
   }, [isAnimating]);
 
-  // Click outside detection: Closes modal if clicking outside without blocking page scroll
+  // Click outside detection
   useEffect(() => {
     if (!isOpen) return;
 
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
-        handleClose();
+        handleClose(true);
       }
     };
 
@@ -131,14 +145,33 @@ export function CommandPaletteModal({
     };
   }, [isOpen, handleClose]);
 
-  // Global ESC key listener
+  // Global Escape + Tab focus trap while dialog is open
   useEffect(() => {
     if (!isOpen) return;
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        handleClose();
+        handleClose(true);
+        return;
+      }
+
+      if (e.key === "Tab" && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -174,7 +207,7 @@ export function CommandPaletteModal({
     };
   }, [isOpen, locale, query]);
 
-  // Execute in-memory search on query change (0ms latency)
+  // Execute in-memory search on query change
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed) {
@@ -191,11 +224,9 @@ export function CommandPaletteModal({
     }
   }, [query]);
 
-  // Build a flat list of selectable items for keyboard navigation
   const selectableItems = useMemo<SelectableItem[]>(() => {
     const items: SelectableItem[] = [];
 
-    // Categories
     for (const cat of results.categories) {
       items.push({
         id: `cat-${cat.slug}`,
@@ -205,7 +236,6 @@ export function CommandPaletteModal({
       });
     }
 
-    // Tags
     for (const tag of results.tags) {
       items.push({
         id: `tag-${tag.slug}`,
@@ -215,7 +245,6 @@ export function CommandPaletteModal({
       });
     }
 
-    // Posts
     for (const post of results.posts) {
       items.push({
         id: `post-${post.id}`,
@@ -225,12 +254,14 @@ export function CommandPaletteModal({
       });
     }
 
-    // "View all" action
     if (query.trim()) {
       items.push({
         id: "action-view-all",
         type: "view-all",
-        title: `Xem tất cả kết quả cho "${query.trim()}"`,
+        title:
+          locale === "vi"
+            ? `Xem tất cả kết quả cho "${query.trim()}"`
+            : `View all results for "${query.trim()}"`,
         href: withLocale(
           `/search?q=${encodeURIComponent(query.trim())}`,
           locale,
@@ -241,10 +272,9 @@ export function CommandPaletteModal({
     return items;
   }, [results, query, locale]);
 
-  // Navigate to selected item
   const handleSelectItem = useCallback(
     (item: SelectableItem) => {
-      handleClose();
+      handleClose(false);
       startTransition(() => {
         router.push(item.href);
       });
@@ -252,12 +282,11 @@ export function CommandPaletteModal({
     [handleClose, router],
   );
 
-  // Keyboard navigation inside modal
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        handleClose();
+        handleClose(true);
         return;
       }
 
@@ -284,7 +313,6 @@ export function CommandPaletteModal({
     [selectableItems, selectedIndex, handleSelectItem, handleClose],
   );
 
-  // Trending / Suggestion quick-search keywords
   const popularKeywords = [
     "Docker",
     "Kubernetes",
@@ -298,49 +326,49 @@ export function CommandPaletteModal({
 
   return createPortal(
     <>
-      {/* 
-        Full-Screen Soft Dimmed & Gently Blurred Backdrop:
-        Rendered via React Portal directly into document.body to break out of <header>'s backdrop-filter stacking context.
-        Covers the entire 100vw x 100vh viewport with soft dimming and gentle blur.
-      */}
       <div
-        className={`fixed inset-0 z-[9998] bg-slate-900/35 dark:bg-black/60 backdrop-blur-[3px] transition-opacity duration-200 ${
+        className={cn(
+          "fixed inset-0 z-[9998] bg-black/40 transition-opacity duration-150 dark:bg-black/60",
           isAnimating
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
-        onClick={handleClose}
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0",
+        )}
+        onClick={() => handleClose(true)}
         aria-hidden="true"
       />
 
       <div
-        className="fixed inset-x-0 top-0 z-[9999] pointer-events-none flex justify-center px-3 pt-14 sm:px-6 sm:pt-20"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[9999] flex justify-center px-4 pt-14 sm:px-6 sm:pt-20"
         role="dialog"
         aria-modal="true"
+        aria-label={locale === "vi" ? "Tìm kiếm bài viết" : "Search articles"}
       >
-        {/* 
-          Modal Box with 100% Solid Background (Opacity 1.0) & macOS Spring Morph Motion:
-          - Originates from header position (-translate-y-6 scale-95 opacity-0 blur-sm)
-          - Morphs smoothly into center window (translate-y-0 scale-100 opacity-100 blur-0)
-          - Background is 100% solid, fully opaque (Opacity 1.0)
-        */}
         <div
           ref={modalRef}
           onClick={(e) => e.stopPropagation()}
-          className={`pointer-events-auto relative z-[10000] flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-cyan-500/20 dark:border-cyan-400/25 bg-[var(--surface-elevated)] shadow-[0_24px_70px_-10px_rgba(15,23,42,0.25),0_0_0_1px_rgba(6,182,212,0.1),0_0_40px_rgba(6,182,212,0.15)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={cn(
+            "pointer-events-auto relative z-[10000] flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-border-strong bg-surface shadow-sm transition-all duration-150 ease-out",
             isAnimating
-              ? "translate-y-0 scale-100 opacity-100 blur-0"
-              : "-translate-y-6 scale-95 opacity-0 blur-sm pointer-events-none"
-          }`}
+              ? "translate-y-0 opacity-100"
+              : "-translate-y-2 opacity-0 pointer-events-none",
+          )}
           onKeyDown={handleKeyDown}
         >
           {/* Search Input Bar */}
-          <div className="relative flex items-center border-b border-cyan-500/15 dark:border-cyan-500/20 px-4 py-3.5 sm:px-5">
-            <Search className="size-5 shrink-0 text-cyan-500" />
+          <div className="relative flex items-center border-b border-border px-4 py-3 sm:px-5">
+            <Search
+              className="size-[18px] shrink-0 text-text-muted"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <label htmlFor="command-palette-input" className="sr-only">
+              {locale === "vi" ? "Tìm kiếm bài viết" : "Search articles"}
+            </label>
             <input
+              id="command-palette-input"
               ref={inputRef}
               type="text"
-              className="flex-1 border-none bg-transparent px-3 text-base font-medium text-[var(--text-main-theme)] placeholder:text-[var(--text-soft-theme)] focus:outline-none focus:ring-0 sm:text-lg"
+              className="flex-1 border-none bg-transparent px-3 text-base font-normal text-text placeholder:text-text-faint focus:outline-none focus:ring-0"
               placeholder={
                 locale === "vi"
                   ? "Tìm kiếm bài viết, chuyên mục, công nghệ..."
@@ -350,47 +378,52 @@ export function CommandPaletteModal({
               onChange={(e) => setQuery(e.target.value)}
             />
 
-            {isLoading && (
-              <Loader2 className="size-4 animate-spin text-cyan-500 mr-2" />
-            )}
+            {isLoading ? (
+              <Loader2
+                className="mr-2 size-4 animate-spin text-text-muted"
+                aria-hidden="true"
+              />
+            ) : null}
 
-            {query && (
+            {query ? (
               <button
                 type="button"
                 onClick={() => {
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                className="mr-2 rounded-lg p-1 text-[var(--text-soft-theme)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text-main-theme)]"
-                aria-label="Xóa tìm kiếm"
+                className="mr-2 inline-flex size-8 items-center justify-center rounded text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label={locale === "vi" ? "Xóa tìm kiếm" : "Clear search"}
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />
               </button>
-            )}
+            ) : null}
 
-            <kbd
-              onClick={handleClose}
-              className="hidden sm:inline-flex cursor-pointer items-center rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 transition-colors hover:bg-cyan-500/20"
-              title="Đóng tìm kiếm (Escape)"
+            <button
+              type="button"
+              onClick={() => handleClose(true)}
+              className="hidden items-center rounded border border-border bg-surface-muted px-2 py-1 font-mono text-[11px] font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:inline-flex"
+              aria-label={
+                locale === "vi"
+                  ? "Đóng tìm kiếm (Escape)"
+                  : "Close search (Escape)"
+              }
             >
               ESC
-            </kbd>
+            </button>
           </div>
 
           {/* Scrollable Results Area */}
           <div
             ref={listRef}
-            className="flex-1 overflow-y-auto p-2 sm:p-3 scrollbar-thin scrollbar-thumb-[var(--border-soft-theme)]"
+            className="custom-scrollbar flex-1 overflow-y-auto p-2 sm:p-3"
           >
             {/* Default State: Popular Keywords */}
-            {!query.trim() && (
+            {!query.trim() ? (
               <div className="p-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-muted-theme)]">
-                  <Sparkles className="size-3.5 text-cyan-500" />
-                  <span>
-                    {locale === "vi" ? "Chủ đề phổ biến" : "Popular Topics"}
-                  </span>
-                </div>
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+                  {locale === "vi" ? "Chủ đề phổ biến" : "Popular Topics"}
+                </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {popularKeywords.map((keyword) => (
                     <button
@@ -400,30 +433,31 @@ export function CommandPaletteModal({
                         setQuery(keyword);
                         inputRef.current?.focus();
                       }}
-                      className="inline-flex items-center gap-1 rounded-full border border-cyan-500/15 bg-cyan-500/5 px-3 py-1.5 text-xs font-medium text-[var(--text-main-theme)] transition-all hover:border-cyan-500/40 hover:bg-cyan-500/15 hover:text-cyan-600 dark:hover:text-cyan-400"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-text transition-colors duration-150 hover:border-border-strong hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                      <span className="text-cyan-500">#</span>
+                      <span className="text-text-faint" aria-hidden="true">
+                        #
+                      </span>
                       <span>{keyword}</span>
                     </button>
                   ))}
                 </div>
 
-                <div className="mt-6 text-center text-xs text-[var(--text-soft-theme)]">
+                <p className="mt-5 text-xs text-text-faint">
                   {locale === "vi"
-                    ? "Gõ từ khóa bất kỳ để tìm kiếm tức thì với độ trễ 0ms"
-                    : "Type any term to search technical posts with 0ms latency"}
-                </div>
+                    ? "Gõ từ khóa để tìm bài viết, chuyên mục hoặc công cụ DevOps."
+                    : "Type a keyword to search articles, categories, or DevOps tools."}
+                </p>
               </div>
-            )}
+            ) : null}
 
             {/* Group 1: Categories */}
-            {results.categories.length > 0 && (
+            {results.categories.length > 0 ? (
               <div className="mb-3">
-                <div className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted-theme)]">
-                  <Folder className="size-3 text-cyan-500" />
-                  <span>{locale === "vi" ? "Chuyên mục" : "Categories"}</span>
-                </div>
-                <div className="mt-1 flex flex-col gap-1">
+                <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+                  {locale === "vi" ? "Chuyên mục" : "Categories"}
+                </p>
+                <div className="flex flex-col gap-0.5">
                   {results.categories.map((category) => {
                     const itemIndex = selectableItems.findIndex(
                       (i) => i.id === `cat-${category.slug}`,
@@ -446,20 +480,24 @@ export function CommandPaletteModal({
                             ),
                           })
                         }
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-all ${
+                        className={cn(
+                          "flex min-h-[40px] w-full items-center justify-between rounded px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                           isSelected
-                            ? "bg-gradient-to-r from-primary/10 via-cyan-500/10 to-transparent border-l-2 border-primary text-primary font-medium"
-                            : "text-[var(--text-main-theme)] hover:bg-cyan-500/5"
-                        }`}
+                            ? "border-l-2 border-accent bg-surface-muted font-medium text-text"
+                            : "text-text hover:bg-surface-muted",
+                        )}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Folder className="size-4 shrink-0 text-cyan-500" />
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <Folder
+                            className="size-4 shrink-0 text-text-muted"
+                            aria-hidden="true"
+                          />
                           <span className="truncate">
                             {nameParts.map((part, idx) =>
                               part.match ? (
                                 <mark
                                   key={idx}
-                                  className="rounded bg-cyan-500/20 px-0.5 text-cyan-600 dark:text-cyan-400 font-semibold"
+                                  className="rounded bg-accent-soft px-0.5 font-semibold text-accent"
                                 >
                                   {part.text}
                                 </mark>
@@ -469,23 +507,22 @@ export function CommandPaletteModal({
                             )}
                           </span>
                         </div>
-                        <span className="text-xs text-[var(--text-soft-theme)] shrink-0">
-                          {locale === "vi" ? "Xem chuyên mục" : "View category"}
+                        <span className="shrink-0 text-xs text-text-faint">
+                          {locale === "vi" ? "Chuyên mục" : "Category"}
                         </span>
                       </button>
                     );
                   })}
                 </div>
               </div>
-            )}
+            ) : null}
 
             {/* Group 2: Tags */}
-            {results.tags.length > 0 && (
+            {results.tags.length > 0 ? (
               <div className="mb-3">
-                <div className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted-theme)]">
-                  <Hash className="size-3 text-cyan-500" />
-                  <span>{locale === "vi" ? "Thẻ bài viết" : "Tags"}</span>
-                </div>
+                <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+                  {locale === "vi" ? "Thẻ bài viết" : "Tags"}
+                </p>
                 <div className="mt-1 flex flex-wrap gap-1.5 px-2">
                   {results.tags.map((tag) => {
                     const itemIndex = selectableItems.findIndex(
@@ -509,19 +546,20 @@ export function CommandPaletteModal({
                             ),
                           })
                         }
-                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-all ${
+                        className={cn(
+                          "inline-flex min-h-[34px] items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                           isSelected
-                            ? "border-cyan-500 bg-cyan-500 text-white font-semibold shadow-xs"
-                            : "border-cyan-500/15 bg-cyan-500/5 text-[var(--text-main-theme)] hover:border-cyan-500/40 hover:bg-cyan-500/10"
-                        }`}
+                            ? "border-accent bg-accent-soft font-semibold text-accent"
+                            : "border-border bg-surface-muted text-text hover:border-border-strong",
+                        )}
                       >
-                        <span>#</span>
+                        <Hash className="size-3 shrink-0" aria-hidden="true" />
                         <span>
                           {nameParts.map((part, idx) =>
                             part.match ? (
                               <mark
                                 key={idx}
-                                className="rounded bg-cyan-500/25 px-0.5 text-cyan-700 dark:text-cyan-300 font-bold"
+                                className="rounded bg-accent-soft px-0.5 font-semibold text-accent"
                               >
                                 {part.text}
                               </mark>
@@ -535,18 +573,15 @@ export function CommandPaletteModal({
                   })}
                 </div>
               </div>
-            )}
+            ) : null}
 
             {/* Group 3: Posts */}
-            {results.posts.length > 0 && (
+            {results.posts.length > 0 ? (
               <div>
-                <div className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted-theme)]">
-                  <FileText className="size-3 text-cyan-500" />
-                  <span>
-                    {locale === "vi" ? "Bài viết liên quan" : "Articles"}
-                  </span>
-                </div>
-                <div className="mt-1 flex flex-col gap-1">
+                <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+                  {locale === "vi" ? "Bài viết liên quan" : "Articles"}
+                </p>
+                <div className="flex flex-col gap-0.5">
                   {results.posts.map((post) => {
                     const itemIndex = selectableItems.findIndex(
                       (i) => i.id === `post-${post.id}`,
@@ -570,21 +605,25 @@ export function CommandPaletteModal({
                             href: withLocale(`/${post.slug}`, locale),
                           })
                         }
-                        className={`flex w-full flex-col rounded-xl px-3 py-2.5 text-left transition-all ${
+                        className={cn(
+                          "flex w-full flex-col rounded px-3 py-2.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                           isSelected
-                            ? "bg-gradient-to-r from-primary/10 via-cyan-500/10 to-transparent border-l-2 border-primary"
-                            : "hover:bg-cyan-500/5"
-                        }`}
+                            ? "border-l-2 border-accent bg-surface-muted"
+                            : "hover:bg-surface-muted",
+                        )}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <FileText className="size-4 shrink-0 text-cyan-500" />
-                            <span className="truncate text-sm font-semibold text-[var(--text-main-theme)]">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <FileText
+                              className="size-4 shrink-0 text-text-muted"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate text-sm font-medium text-text">
                               {titleParts.map((part, idx) =>
                                 part.match ? (
                                   <mark
                                     key={`t-${idx}`}
-                                    className="rounded bg-cyan-500/20 px-0.5 text-cyan-600 dark:text-cyan-400 font-bold"
+                                    className="rounded bg-accent-soft px-0.5 font-semibold text-accent"
                                   >
                                     {part.text}
                                   </mark>
@@ -595,20 +634,20 @@ export function CommandPaletteModal({
                             </span>
                           </div>
 
-                          {post.category && (
-                            <span className="shrink-0 rounded-md bg-cyan-500/10 border border-cyan-500/15 px-1.5 py-0.5 text-[10px] font-medium text-cyan-700 dark:text-cyan-300">
+                          {post.category ? (
+                            <span className="shrink-0 rounded border border-border bg-surface px-1.5 py-0.5 text-[11px] font-medium text-text-muted">
                               {post.category.name}
                             </span>
-                          )}
+                          ) : null}
                         </div>
 
-                        {post.excerpt && (
-                          <p className="mt-1 pl-6 text-xs text-[var(--text-muted-theme)] line-clamp-1">
+                        {post.excerpt ? (
+                          <p className="mt-1 line-clamp-1 pl-6 text-xs text-text-muted">
                             {excerptParts.map((part, idx) =>
                               part.match ? (
                                 <mark
                                   key={`e-${idx}`}
-                                  className="rounded bg-cyan-500/20 px-0.5 text-cyan-600 dark:text-cyan-400 font-medium"
+                                  className="rounded bg-accent-soft px-0.5 font-medium text-accent"
                                 >
                                   {part.text}
                                 </mark>
@@ -617,48 +656,45 @@ export function CommandPaletteModal({
                               ),
                             )}
                           </p>
-                        )}
+                        ) : null}
                       </button>
                     );
                   })}
                 </div>
               </div>
-            )}
+            ) : null}
 
             {/* Empty Search Results */}
-            {query.trim() && results.totalMatches === 0 && !isLoading && (
-              <div className="py-10 text-center">
-                <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
-                  <Search className="size-6" />
-                </div>
-                <p className="text-sm font-semibold text-[var(--text-main-theme)]">
+            {query.trim() && results.totalMatches === 0 && !isLoading ? (
+              <div className="px-4 py-10 text-center">
+                <p className="text-sm font-semibold text-text">
                   {locale === "vi"
                     ? `Không tìm thấy kết quả nào cho "${query}"`
                     : `No results found for "${query}"`}
                 </p>
-                <p className="mt-1 text-xs text-[var(--text-soft-theme)]">
+                <p className="mt-1 text-xs text-text-muted">
                   {locale === "vi"
-                    ? "Hãy thử tìm bằng từ khóa ngắn hơn, tên công cụ hoặc thuật ngữ DevOps khác"
-                    : "Try searching with broader terms or common DevOps keywords"}
+                    ? "Thử từ khóa ngắn hơn hoặc thuật ngữ DevOps khác."
+                    : "Try a shorter term or a different DevOps keyword."}
                 </p>
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* Modal Footer */}
-          <div className="flex items-center justify-between border-t border-cyan-500/15 dark:border-cyan-500/20 bg-[var(--surface-muted)] px-4 py-2.5 text-xs text-[var(--text-muted-theme)]">
-            <div className="hidden sm:flex items-center gap-4">
+          <div className="flex items-center justify-between border-t border-border bg-surface-muted px-4 py-2.5 text-xs text-text-muted">
+            <div className="hidden items-center gap-4 sm:flex">
               <span className="flex items-center gap-1">
-                <kbd className="rounded border border-cyan-500/20 bg-[var(--surface-elevated)] px-1 py-0.5 text-[10px]">
+                <kbd className="rounded border border-border bg-surface px-1 py-0.5 font-mono text-[10px] text-text-faint">
                   ↑
                 </kbd>
-                <kbd className="rounded border border-cyan-500/20 bg-[var(--surface-elevated)] px-1 py-0.5 text-[10px]">
+                <kbd className="rounded border border-border bg-surface px-1 py-0.5 font-mono text-[10px] text-text-faint">
                   ↓
                 </kbd>
                 <span>{locale === "vi" ? "Di chuyển" : "Navigate"}</span>
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="rounded border border-cyan-500/20 bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[10px]">
+                <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-text-faint">
                   ↵
                 </kbd>
                 <span>{locale === "vi" ? "Mở" : "Select"}</span>
@@ -669,7 +705,7 @@ export function CommandPaletteModal({
               <button
                 type="button"
                 onClick={() => {
-                  handleClose();
+                  handleClose(false);
                   router.push(
                     withLocale(
                       `/search?q=${encodeURIComponent(query.trim())}`,
@@ -677,19 +713,17 @@ export function CommandPaletteModal({
                     ),
                   );
                 }}
-                className="ml-auto inline-flex items-center gap-1.5 font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                className="ml-auto inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <span>
-                  {locale === "vi"
-                    ? "Xem tất cả kết quả chi tiết"
-                    : "View all detailed results"}
+                  {locale === "vi" ? "Xem tất cả kết quả" : "View all results"}
                 </span>
-                <ArrowRight className="size-3.5" />
+                <ArrowRight className="size-3.5" aria-hidden="true" />
               </button>
             ) : (
-              <div className="ml-auto flex items-center gap-1 text-[11px] text-[var(--text-soft-theme)]">
-                <span>DevOps Daily Smart Search</span>
-              </div>
+              <span className="ml-auto text-[11px] text-text-faint">
+                DailyDevOps Search
+              </span>
             )}
           </div>
         </div>

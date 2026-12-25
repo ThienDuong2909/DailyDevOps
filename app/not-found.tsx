@@ -1,143 +1,155 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Link from "next/link";
-import { FileText, Home } from "lucide-react";
+import { ArrowLeft, FolderOpen, Search } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { Divider } from "@/components/ui/divider";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { cn } from "@/lib/utils";
 
-const commands = [
-  { prompt: "$ curl -I https://dailydevops.blog/unknown-page", delay: 0 },
-  { output: "HTTP/1.1 404 Not Found", delay: 800, class: "text-[#fa6238]" },
-  {
-    output: "Content-Type: text/html; charset=UTF-8",
-    delay: 1000,
-    class: "text-[#586069]",
-  },
-  {
-    output: "X-Powered-By: DevOps Blog v2.4.0",
-    delay: 1200,
-    class: "text-[#586069]",
-  },
-  { output: "", delay: 1400, class: "" },
-  {
-    output: "Error: The requested resource was not found on this server.",
-    delay: 1600,
-    class: "text-yellow-400",
-  },
-  {
-    output: "Suggestion: Check the URL or navigate to the homepage.",
-    delay: 2000,
-    class: "text-[#0bda5b]",
-  },
-];
-
-export default function NotFoundPage() {
-  const [visibleLines, setVisibleLines] = useState(0);
-  const [showCursor, setShowCursor] = useState(true);
-
-  useEffect(() => {
-    commands.forEach((cmd, i) => {
-      setTimeout(() => setVisibleLines(i + 1), cmd.delay);
-    });
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => setShowCursor((prev) => !prev), 530);
-    return () => clearInterval(interval);
-  }, []);
+export default async function NotFoundPage() {
+  const locale = await getRequestLocale();
+  const isVi = locale === "vi";
 
   return (
-    <div className="min-h-screen bg-[#0d1117] flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl">
-        {/* Terminal Window */}
-        <div className="rounded-xl overflow-hidden shadow-2xl border border-[#30363d]">
-          {/* Title Bar */}
-          <div className="bg-[#161b22] px-4 py-3 flex items-center gap-2">
-            <div className="flex items-center gap-2">
-              <div className="size-3 rounded-full bg-[#ff5f56]" />
-              <div className="size-3 rounded-full bg-[#ffbd2e]" />
-              <div className="size-3 rounded-full bg-[#27c93f]" />
-            </div>
-            <span className="ml-4 text-[#8b949e] text-xs font-mono">
-              bash — 404: page not found
+    <div className="flex min-h-screen w-full flex-col bg-bg text-text">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:h-10 focus:items-center focus:rounded focus:bg-accent focus:px-4 focus:text-sm focus:font-semibold focus:text-white dark:focus:text-bg focus:outline-none focus:ring-2 focus:ring-accent"
+      >
+        {isVi ? "Chuyển đến nội dung chính" : "Skip to main content"}
+      </a>
+
+      <header className="h-16 w-full border-b border-border bg-bg">
+        <Container className="flex h-full items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 rounded py-1 text-text transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.webp"
+              alt=""
+              width={32}
+              height={32}
+              decoding="async"
+              className="size-8 shrink-0 object-contain"
+            />
+            <span className="text-base font-bold tracking-tight text-text">
+              Daily <span className="text-accent">DevOps</span>
             </span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/search"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded px-3 text-sm font-medium text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Search
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{isVi ? "Tìm kiếm" : "Search"}</span>
+            </Link>
+            <ThemeToggle locale={locale} />
+          </div>
+        </Container>
+      </header>
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex flex-1 items-center py-16 focus:outline-none md:py-24"
+      >
+        <Container size="article">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+            HTTP 404
+          </p>
+
+          <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-text sm:text-4xl">
+            {isVi ? "Không tìm thấy trang" : "Page not found"}
+          </h1>
+
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted">
+            {isVi
+              ? "Đường dẫn bạn truy cập không tồn tại, đã được di chuyển hoặc bài viết không còn công khai. Hãy quay về trang chủ hoặc tìm theo từ khóa."
+              : "The page you requested does not exist, was moved, or is no longer publicly available. Return to the homepage or search the archive."}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href="/"
+              className={cn(buttonVariants({ variant: "default" }))}
+            >
+              <ArrowLeft
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{isVi ? "Về trang chủ" : "Back to home"}</span>
+            </Link>
+
+            <Link
+              href="/search"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              <Search
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{isVi ? "Tìm kiếm bài viết" : "Search articles"}</span>
+            </Link>
+
+            <Link
+              href="/category"
+              className={cn(buttonVariants({ variant: "ghost" }))}
+            >
+              <FolderOpen
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{isVi ? "Tất cả bài viết" : "Browse all articles"}</span>
+            </Link>
           </div>
 
-          {/* Terminal Body */}
-          <div className="bg-[#0d1117] p-6 font-mono text-sm leading-relaxed min-h-[320px]">
-            {/* ASCII Art */}
-            <pre className="text-[#137fec] text-xs mb-6 select-none">
-              {`  _  _    ___  _  _   
- | || |  / _ \\| || |  
- | || |_| | | | || |_ 
- |__   _| | | |__   _|
-    | | | |_| |  | |  
-    |_|  \\___/   |_|  `}
-            </pre>
+          <Divider className="my-10" />
 
-            {/* Command Output */}
-            {commands.slice(0, visibleLines).map((line, i) => (
-              <div
-                key={i}
-                className={`${line.class || "text-[#e6edf3]"} ${line.output === "" ? "h-4" : ""}`}
-              >
-                {line.prompt && (
-                  <span>
-                    <span className="text-[#0bda5b]">devops</span>
-                    <span className="text-[#8b949e]">@</span>
-                    <span className="text-[#137fec]">blog</span>
-                    <span className="text-[#8b949e]">:</span>
-                    <span className="text-[#c9d1d9]">~</span>
-                    <span className="text-[#8b949e]">$ </span>
-                    <span className="text-white">
-                      {line.prompt.replace("$ ", "")}
-                    </span>
-                  </span>
-                )}
-                {line.output !== undefined && !line.prompt && (
-                  <span>{line.output}</span>
-                )}
-              </div>
-            ))}
+          <p className="font-mono text-xs text-text-faint">
+            {isVi
+              ? "Mã trạng thái: 404 Not Found · dailydevops.blog"
+              : "Status: 404 Not Found · dailydevops.blog"}
+          </p>
+        </Container>
+      </main>
 
-            {/* Blinking cursor */}
-            {visibleLines >= commands.length && (
-              <div className="mt-2">
-                <span className="text-[#0bda5b]">devops</span>
-                <span className="text-[#8b949e]">@</span>
-                <span className="text-[#137fec]">blog</span>
-                <span className="text-[#8b949e]">:</span>
-                <span className="text-[#c9d1d9]">~</span>
-                <span className="text-[#8b949e]">$ </span>
-                <span
-                  className={`inline-block w-2 h-4 bg-[#0bda5b] align-middle ${showCursor ? "opacity-100" : "opacity-0"} transition-opacity`}
-                />
-              </div>
-            )}
+      <footer className="border-t border-border bg-bg py-6">
+        <Container className="flex flex-col items-start justify-between gap-2 text-xs text-text-faint sm:flex-row sm:items-center">
+          <span>© 2026 Daily DevOps</span>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/category"
+              className="transition-colors hover:text-text hover:underline hover:underline-offset-4"
+            >
+              {isVi ? "Bài viết" : "Articles"}
+            </Link>
+            <Link
+              href="/search"
+              className="transition-colors hover:text-text hover:underline hover:underline-offset-4"
+            >
+              {isVi ? "Tìm kiếm" : "Search"}
+            </Link>
+            <Link
+              href="/about"
+              className="transition-colors hover:text-text hover:underline hover:underline-offset-4"
+            >
+              {isVi ? "Giới thiệu" : "About"}
+            </Link>
           </div>
-        </div>
-
-        {/* Navigation Buttons */}
-        <div className="flex items-center justify-center gap-4 mt-8">
-          <Link
-            href="/"
-            className="flex items-center gap-2 px-6 py-3 bg-[#137fec] hover:bg-[#137fec]/90 text-white font-bold rounded-lg transition-colors shadow-lg shadow-[#137fec]/20"
-          >
-            <Home className="size-[18px]" aria-hidden="true" />
-            Go Home
-          </Link>
-          <Link
-            href="/"
-            className="flex items-center gap-2 px-6 py-3 bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] font-bold rounded-lg border border-[#30363d] transition-colors"
-          >
-            <FileText className="size-[18px]" aria-hidden="true" />
-            Read Blog
-          </Link>
-        </div>
-
-        <p className="text-center text-[#484f58] text-xs font-mono mt-6">
-          exit code: 404 | process exited with error
-        </p>
-      </div>
+        </Container>
+      </footer>
     </div>
   );
 }
