@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api";
 import { AI_TIMEOUT } from "@/lib/api/client";
 import { getAccessToken } from "@/lib/auth";
+import { optimizeImageForUpload } from "@/lib/media/image-optimizer";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import type {
   Category,
@@ -1015,8 +1016,9 @@ export default function ArticleEditPage() {
 
   const uploadMediaFile = useCallback(
     async (file: File, purpose = "post-media") => {
+      const optimizedFile = await optimizeImageForUpload(file, purpose);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", optimizedFile);
       formData.append("purpose", purpose);
       const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
 

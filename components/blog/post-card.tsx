@@ -68,6 +68,8 @@ export function PostCard({ post, imageClassName }: PostCardProps) {
           <img
             src={imageUrl}
             alt={post.title}
+            width={640}
+            height={360}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

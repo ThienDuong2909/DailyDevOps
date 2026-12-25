@@ -114,6 +114,8 @@ export function BlogHero({ post, isLoading }: BlogHeroProps) {
           <img
             src={getImageUrl(post.featuredImage)}
             alt={post.title}
+            width={1200}
+            height={675}
             loading="eager"
             decoding="async"
             fetchPriority="high"
