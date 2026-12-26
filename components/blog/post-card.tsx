@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { withLocale } from "@/lib/i18n/config";
@@ -10,6 +11,114 @@ export interface PostCardProps {
   post: Post;
   imageClassName?: string;
   variant?: "card" | "row";
+  highlightQuery?: string;
+}
+
+function normalizeForMatch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+}
+
+function renderHighlightedText(text: string, query?: string): ReactNode {
+  const trimmed = query?.trim();
+  if (!trimmed || !text) {
+    return text;
+  }
+
+  const tokens = Array.from(
+    new Set(
+      normalizeForMatch(trimmed)
+        .split(/\s+/)
+        .filter((token) => token.length >= 2),
+    ),
+  );
+
+  if (tokens.length === 0) {
+    return text;
+  }
+
+  // Map each character index of the original string to its normalized form
+  // while tracking original string offsets so Vietnamese diacritics stay intact.
+  const chars = Array.from(text);
+  const normChars: string[] = [];
+  const origIndices: number[] = [];
+
+  let offset = 0;
+  for (const ch of chars) {
+    const norm = normalizeForMatch(ch);
+    for (let i = 0; i < norm.length; i += 1) {
+      normChars.push(norm[i]);
+      origIndices.push(offset);
+    }
+    offset += ch.length;
+  }
+  const normalizedText = normChars.join("");
+
+  const ranges: Array<[number, number]> = [];
+  for (const token of tokens) {
+    let startIdx = 0;
+    while (startIdx < normalizedText.length) {
+      const found = normalizedText.indexOf(token, startIdx);
+      if (found === -1) break;
+      const origStart = origIndices[found];
+      const lastNormIdx = found + token.length - 1;
+      const origEndCharStart = origIndices[lastNormIdx];
+      // Find the full UTF-16 length of the ending character
+      let origEnd = origEndCharStart + 1;
+      while (
+        origEnd < text.length &&
+        origIndices.indexOf(origEnd) === -1 &&
+        origEnd - origEndCharStart < 4
+      ) {
+        origEnd += 1;
+      }
+      ranges.push([origStart, Math.min(origEnd, text.length)]);
+      startIdx = found + token.length;
+    }
+  }
+
+  if (ranges.length === 0) {
+    return text;
+  }
+
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [ranges[0]];
+  for (let i = 1; i < ranges.length; i += 1) {
+    const prev = merged[merged.length - 1];
+    const curr = ranges[i];
+    if (curr[0] <= prev[1]) {
+      prev[1] = Math.max(prev[1], curr[1]);
+    } else {
+      merged.push(curr);
+    }
+  }
+
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  merged.forEach(([start, end], idx) => {
+    if (start > cursor) {
+      nodes.push(text.slice(cursor, start));
+    }
+    nodes.push(
+      <mark
+        key={`${start}-${end}-${idx}`}
+        className="rounded-sm bg-accent-soft px-0.5 text-text"
+      >
+        {text.slice(start, end)}
+      </mark>,
+    );
+    cursor = end;
+  });
+
+  if (cursor < text.length) {
+    nodes.push(text.slice(cursor));
+  }
+
+  return nodes;
 }
 
 function formatPublishedLabel(post: Post, locale: string) {
@@ -37,6 +146,7 @@ export function PostCard({
   post,
   imageClassName,
   variant = "card",
+  highlightQuery,
 }: PostCardProps) {
   const locale = useLocale();
   const dictionary = useDictionary();
@@ -68,13 +178,13 @@ export function PostCard({
                 href={articleHref}
                 className="rounded transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               >
-                {post.title}
+                {renderHighlightedText(post.title, highlightQuery)}
               </Link>
             </h3>
 
             {post.excerpt ? (
               <p className="line-clamp-2 max-w-[65ch] text-sm leading-relaxed text-text-muted">
-                {post.excerpt}
+                {renderHighlightedText(post.excerpt, highlightQuery)}
               </p>
             ) : null}
 
@@ -92,7 +202,7 @@ export function PostCard({
           {imageUrl ? (
             <div
               className={cn(
-                "aspect-[16/9] w-full shrink-0 overflow-hidden rounded-md border border-border bg-surface-muted sm:w-44 md:w-48",
+                "relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-md border border-border bg-surface-muted sm:w-44 md:w-48",
                 imageClassName,
               )}
             >
@@ -104,7 +214,7 @@ export function PostCard({
                 height={180}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
           ) : null}
@@ -118,7 +228,7 @@ export function PostCard({
       {imageUrl ? (
         <div
           className={cn(
-            "aspect-[16/9] w-full overflow-hidden border-b border-border bg-surface-muted",
+            "relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-surface-muted",
             imageClassName,
           )}
         >
@@ -130,7 +240,7 @@ export function PostCard({
             height={360}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         </div>
       ) : null}
@@ -150,13 +260,13 @@ export function PostCard({
             href={articleHref}
             className="rounded transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
-            {post.title}
+            {renderHighlightedText(post.title, highlightQuery)}
           </Link>
         </h3>
 
         {post.excerpt ? (
           <p className="line-clamp-2 text-sm leading-relaxed text-text-muted">
-            {post.excerpt}
+            {renderHighlightedText(post.excerpt, highlightQuery)}
           </p>
         ) : null}
 

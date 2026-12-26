@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function SearchPage() {
   return (
-    <div className="w-full max-w-[1280px]">
+    <div className="w-full max-w-[1056px]">
       <SearchPageClient />
     </div>
   );
