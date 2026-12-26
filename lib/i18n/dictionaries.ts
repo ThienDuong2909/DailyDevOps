@@ -83,7 +83,7 @@ export const dictionaries = {
       visitNewsletterPage: "Xem trang newsletter",
     },
     newsletterForm: {
-      namePlaceholder: "Tên của bạn (không bắt buộc)",
+      namePlaceholder: "Tên (không bắt buộc)",
       emailPlaceholder: "Nhập email của bạn",
       defaultHelper: "Không spam, có thể hủy bất cứ lúc nào.",
       missingEmail: "Vui lòng nhập email trước khi đăng ký.",
@@ -189,7 +189,7 @@ export const dictionaries = {
       visitNewsletterPage: "Visit the newsletter page",
     },
     newsletterForm: {
-      namePlaceholder: "Your name (optional)",
+      namePlaceholder: "Name (optional)",
       emailPlaceholder: "Enter your email",
       defaultHelper: "No spam, unsubscribe anytime.",
       missingEmail: "Please enter your email before subscribing.",

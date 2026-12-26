@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
 import { NewsletterSignupForm } from "@/components/blog/newsletter-signup-form";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { withLocale } from "@/lib/i18n/config";
@@ -16,50 +15,40 @@ export function NewsletterCta() {
 
   return (
     <section
-      className="relative mt-8 w-full overflow-hidden rounded-[28px] border border-gray-200/80 bg-surface-light/80 px-6 py-8 shadow-sm backdrop-blur-md dark:border-gray-800/80 dark:bg-surface-dark/80 sm:px-8"
-      style={{
-        boxShadow: "var(--shadow-theme)",
-      }}
+      aria-label={dictionary.blog.newsletterCtaTitle}
+      className="w-full rounded-md border border-border bg-surface p-6 sm:p-8"
     >
-      <div
-        className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full opacity-30 blur-3xl"
-        style={{ background: "var(--primary-glow-theme)" }}
-      />
-      <div
-        className="pointer-events-none absolute -bottom-24 left-10 size-56 rounded-full opacity-15 blur-3xl"
-        style={{ background: "var(--primary-glow-theme)" }}
-      />
-      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(420px,540px)] lg:items-center">
-        <div className="max-w-2xl space-y-3">
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            <Mail className="size-4 shrink-0" aria-hidden="true" />
-            <span>{dictionary.blog.newsletterCtaTitle}</span>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(440px,540px)] lg:items-center lg:gap-10">
+        <div className="max-w-xl space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+            {dictionary.blog.newsletterCtaTitle}
           </p>
-          <h2 className="text-2xl font-black tracking-tight text-[color:var(--text-main-theme)] md:text-3xl">
+          <h2 className="text-xl font-bold tracking-tight text-text sm:text-2xl">
             {dictionary.blog.stayInLoopTitle}
           </h2>
-          <p className="theme-muted text-sm leading-7 md:text-base">
+          <p className="text-sm leading-relaxed text-text-muted">
             {dictionary.blog.stayInLoopBody}
           </p>
         </div>
+
         <div className="min-w-0">
           <NewsletterSignupForm
-            buttonClassName="h-12 rounded-xl px-5 sm:col-span-2 xl:col-span-1"
+            buttonClassName="h-10 min-h-[40px] rounded px-5 sm:col-span-2 xl:col-span-1"
             buttonLabel={dictionary.blog.subscribe}
-            formClassName="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+            formClassName="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
             helperText={dictionary.blog.weeklyNotes}
-            inputClassName="theme-input h-12 w-full"
+            inputClassName="h-10 min-h-[40px] w-full rounded border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
             tone="surface"
           />
-          <div className="theme-muted mt-3 text-xs">
+          <p className="mt-3 text-xs text-text-muted">
             {dictionary.blog.fullArchivePrompt}{" "}
             <Link
-              className="font-semibold text-primary underline underline-offset-4"
+              className="rounded font-medium text-accent underline underline-offset-4 transition-colors duration-150 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               href={withLocale("/newsletter", locale)}
             >
               {dictionary.blog.visitNewsletterPage}
             </Link>
-          </div>
+          </p>
         </div>
       </div>
     </section>
