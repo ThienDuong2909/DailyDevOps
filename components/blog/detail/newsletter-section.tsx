@@ -1,51 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import { Mail } from "lucide-react";
-import { useLocale } from "@/components/i18n/locale-provider";
+import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
+import { buttonVariants } from "@/components/ui/button";
 import { withLocale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
 
 /**
- * Newsletter CTA section displayed at the bottom of blog posts.
+ * Quiet editorial newsletter CTA section displayed at the bottom of articles.
  */
 export function NewsletterSection() {
   const locale = useLocale();
+  const dictionary = useDictionary();
+  const isVi = locale === "vi";
 
   return (
     <section
-      className="relative mt-12 overflow-hidden rounded-[28px] border border-gray-200/80 bg-surface-light/80 px-6 py-8 shadow-sm backdrop-blur-md dark:border-gray-800/80 dark:bg-surface-dark/80 sm:px-8"
-      style={{
-        boxShadow: "var(--shadow-theme)",
-      }}
+      aria-label={dictionary.blog.newsletterCtaTitle}
+      className="mt-12 rounded-md border border-border bg-surface p-6 sm:p-8"
     >
-      <div
-        className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full opacity-30 blur-3xl"
-        style={{ background: "var(--primary-glow-theme)" }}
-      />
-      <p className="relative inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-        <Mail className="size-4 shrink-0" aria-hidden="true" />
-        <span>Continue learning</span>
+      <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+        {isVi ? "Tiếp tục cập nhật" : "Continue learning"}
       </p>
-      <h2 className="relative mt-3 text-xl font-bold text-[color:var(--text-main-theme)] sm:text-2xl">
-        Get the next production-ready note in your inbox
+      <h2 className="mt-2 text-xl font-bold tracking-tight text-text sm:text-2xl">
+        {isVi
+          ? "Nhận ghi chú kỹ thuật mới qua email"
+          : "Get the next production-ready note in your inbox"}
       </h2>
-      <p className="theme-muted relative mt-3 max-w-2xl text-sm leading-7">
-        Subscribe to DevOps Daily for practical writeups on Kubernetes, CI/CD,
-        observability, and operating real systems without the fluff.
+      <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-text-muted">
+        {isVi
+          ? "Đăng ký nhận bản tin hằng tuần về Kubernetes, CI/CD, observability và vận hành hệ thống thực tế, ngắn gọn và không spam."
+          : "Subscribe to Daily DevOps for practical writeups on Kubernetes, CI/CD, observability, and operating real systems without noise."}
       </p>
-      <div className="relative mt-5 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         <Link
           href={withLocale("/newsletter", locale)}
-          className="theme-glow-button inline-flex h-11 items-center rounded-xl px-5 text-sm font-semibold transition-opacity hover:opacity-90"
+          className={cn(buttonVariants({ variant: "default" }))}
         >
-          <span>Join the newsletter</span>
+          {isVi ? "Đăng ký bản tin" : "Join the newsletter"}
         </Link>
         <Link
           href={withLocale("/category", locale)}
-          className="inline-flex h-11 items-center rounded-xl px-5 text-sm font-semibold text-[color:var(--text-main-theme)] transition-colors hover:text-primary"
-          style={{ border: "1px solid var(--border-soft-theme)" }}
+          className={cn(buttonVariants({ variant: "outline" }))}
         >
-          Browse all articles
+          {dictionary.common.browseArticles}
         </Link>
       </div>
     </section>

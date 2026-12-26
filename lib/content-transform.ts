@@ -209,7 +209,7 @@ export function transformPostContent(primaryContent: string): string {
             'class="$1 macos-code-content"',
           )
         : `${codeAttrs} class="macos-code-content"`;
-      return `<div class="macos-mockup" data-language="${language}"><div class="macos-titlebar"><div class="macos-window-dots" aria-hidden="true"><span class="macos-dot macos-dot-red"></span><span class="macos-dot macos-dot-yellow"></span><span class="macos-dot macos-dot-green"></span></div><div class="macos-window-actions"><span class="macos-language">${language}</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div></div><div class="code-wrapper-scroll"><pre><code${withClass}>${content}</code></pre></div></div>`;
+      return `<div class="macos-mockup" data-language="${language}"><div class="macos-titlebar"><span class="macos-language">${language}</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><div class="code-wrapper-scroll"><pre><code${withClass}>${content}</code></pre></div></div>`;
     },
   );
 }
