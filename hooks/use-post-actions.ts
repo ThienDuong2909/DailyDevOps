@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
+import { useLocale } from "@/components/i18n/locale-provider";
 
 /**
  * Tracks page reading progress (scroll percentage).
@@ -42,6 +43,9 @@ export function usePostActions(
   postTitle?: string,
   postExcerpt?: string,
 ) {
+  const locale = useLocale();
+  const isEn = locale === "en";
+
   const handleContentClick = useCallback(
     (event: MouseEvent | React.MouseEvent) => {
       const target = event.target as HTMLElement | null;
@@ -75,9 +79,15 @@ export function usePostActions(
     }
     try {
       await navigator.clipboard.writeText(postUrl);
-      toast.success("Da copy link bai viet");
+      toast.success(
+        isEn ? "Article link copied." : "Đã sao chép liên kết bài viết.",
+      );
     } catch {
-      toast.error("Khong the copy link bai viet");
+      toast.error(
+        isEn
+          ? "Could not copy article link."
+          : "Không thể sao chép liên kết bài viết.",
+      );
     }
   };
 

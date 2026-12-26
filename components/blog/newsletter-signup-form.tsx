@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import Link from "next/link";
-import { useDictionary } from "@/components/i18n/locale-provider";
+import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api";
 import { trackNewsletterSubscribe } from "@/lib/analytics";
+import { withLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 type NewsletterSignupFormProps = {
@@ -16,6 +17,7 @@ type NewsletterSignupFormProps = {
   inputClassName?: string;
   buttonClassName?: string;
   stacked?: boolean;
+  showLabels?: boolean;
   tone?: "gradient" | "surface";
 };
 
@@ -37,7 +39,16 @@ function getErrorMessage(error: unknown, fallbackMessage: string) {
     return fallbackMessage;
   }
 
-  return error.response.data.message;
+  const raw = error.response.data.message.trim();
+  if (
+    !raw ||
+    raw.length > 240 ||
+    /prisma|sql|stack|econnrefused|typeerror/i.test(raw)
+  ) {
+    return fallbackMessage;
+  }
+
+  return raw;
 }
 
 function getHelperColorClassName(
@@ -45,14 +56,14 @@ function getHelperColorClassName(
   tone: NewsletterSignupFormProps["tone"],
 ) {
   if (status === "success") {
-    return tone === "surface" ? "text-emerald-600" : "text-emerald-100";
+    return tone === "gradient" ? "text-emerald-100" : "text-success";
   }
 
   if (status === "error") {
-    return tone === "surface" ? "text-red-600" : "text-red-100";
+    return tone === "gradient" ? "text-red-100" : "text-danger";
   }
 
-  return tone === "surface" ? "theme-muted" : "text-cyan-50/90";
+  return tone === "gradient" ? "text-white/85" : "text-text-muted";
 }
 
 export function NewsletterSignupForm({
@@ -63,9 +74,14 @@ export function NewsletterSignupForm({
   inputClassName = "",
   buttonClassName = "",
   stacked = false,
-  tone = "gradient",
+  showLabels = false,
+  tone = "surface",
 }: Readonly<NewsletterSignupFormProps>) {
+  const locale = useLocale();
   const dictionary = useDictionary();
+  const nameId = useId();
+  const emailId = useId();
+
   const initialHelperText =
     helperText ?? dictionary.newsletterForm.defaultHelper;
   const [email, setEmail] = useState("");
@@ -74,6 +90,17 @@ export function NewsletterSignupForm({
   const [status, setStatus] = useState<NewsletterStatus>("idle");
   const [message, setMessage] = useState(initialHelperText);
   const [confirmationUrl, setConfirmationUrl] = useState("");
+
+  const labels =
+    locale === "en"
+      ? {
+          name: "Name (optional)",
+          email: "Email address",
+        }
+      : {
+          name: "Tên (không bắt buộc)",
+          email: "Địa chỉ email",
+        };
 
   const resolvedFormClassName = useMemo(() => {
     if (formClassName) {
@@ -84,7 +111,7 @@ export function NewsletterSignupForm({
       return "flex flex-col gap-3";
     }
 
-    return "flex flex-col gap-2 sm:flex-row";
+    return "flex flex-col gap-2.5 sm:flex-row";
   }, [formClassName, stacked]);
 
   const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
@@ -112,7 +139,10 @@ export function NewsletterSignupForm({
       });
 
       const nextConfirmationUrl = response?.data?.confirmationToken
-        ? `/newsletter/confirm?token=${encodeURIComponent(response.data.confirmationToken)}`
+        ? withLocale(
+            `/newsletter/confirm?token=${encodeURIComponent(response.data.confirmationToken)}`,
+            locale,
+          )
         : "";
 
       setStatus("success");
@@ -134,33 +164,70 @@ export function NewsletterSignupForm({
   };
 
   const helperColorClassName = getHelperColorClassName(status, tone);
+  const baseInputClass =
+    "min-h-[40px] w-full min-w-0 rounded-sm border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
 
   return (
     <div className={className}>
-      <form className={resolvedFormClassName} onSubmit={handleSubmit}>
-        <input
-          className={cn(
-            "min-w-0 rounded-xl border border-transparent bg-white px-4 py-3 text-sm text-text-main outline-none ring-0 transition-colors placeholder:text-text-sub focus:border-primary/40",
-            inputClassName,
-          )}
-          onChange={(event) => setName(event.target.value)}
-          placeholder={dictionary.newsletterForm.namePlaceholder}
-          type="text"
-          value={name}
-        />
-        <input
-          className={cn(
-            "min-w-0 rounded-xl border border-transparent bg-white px-4 py-3 text-sm text-text-main outline-none ring-0 transition-colors placeholder:text-text-sub focus:border-primary/40",
-            inputClassName,
-          )}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder={dictionary.newsletterForm.emailPlaceholder}
-          required
-          type="email"
-          value={email}
-        />
+      <form
+        className={resolvedFormClassName}
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <div className={cn("min-w-0", !stacked && !formClassName && "flex-1")}>
+          <label
+            htmlFor={nameId}
+            className={
+              showLabels
+                ? "mb-1.5 block text-xs font-medium text-text-muted"
+                : "sr-only"
+            }
+          >
+            {labels.name}
+          </label>
+          <input
+            id={nameId}
+            autoComplete="name"
+            className={cn(baseInputClass, inputClassName)}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={dictionary.newsletterForm.namePlaceholder}
+            type="text"
+            value={name}
+          />
+        </div>
+
+        <div className={cn("min-w-0", !stacked && !formClassName && "flex-1")}>
+          <label
+            htmlFor={emailId}
+            className={
+              showLabels
+                ? "mb-1.5 block text-xs font-medium text-text-muted"
+                : "sr-only"
+            }
+          >
+            {labels.email}
+          </label>
+          <input
+            id={emailId}
+            autoComplete="email"
+            aria-invalid={
+              status === "error" && !email.trim() ? true : undefined
+            }
+            className={cn(baseInputClass, inputClassName)}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder={dictionary.newsletterForm.emailPlaceholder}
+            required
+            type="email"
+            value={email}
+          />
+        </div>
+
         <Button
-          className={cn("rounded-xl px-6", buttonClassName)}
+          className={cn(
+            "min-h-[40px] shrink-0 rounded-sm px-5",
+            stacked && "w-full",
+            buttonClassName,
+          )}
           disabled={isSubmitting}
           loading={isSubmitting}
           type="submit"
@@ -170,31 +237,25 @@ export function NewsletterSignupForm({
             : (buttonLabel ?? dictionary.blog.subscribe)}
         </Button>
       </form>
-      <p className={`mt-2 text-xs ${helperColorClassName}`}>{message}</p>
+
+      <p
+        role={status === "error" ? "alert" : "status"}
+        aria-live={status === "error" ? "assertive" : "polite"}
+        className={cn(
+          "mt-2.5 min-h-[1.25rem] text-xs leading-5",
+          helperColorClassName,
+        )}
+      >
+        {message}
+      </p>
+
       {status === "success" && confirmationUrl ? (
-        <div
-          className={cn(
-            "mt-3 rounded-xl border px-4 py-3",
-            tone === "surface"
-              ? "border-primary/15 bg-primary/5"
-              : "border-white/15 bg-white/10",
-          )}
-        >
-          <p
-            className={cn(
-              "text-xs",
-              tone === "surface"
-                ? "text-[color:var(--text-muted-theme)]"
-                : "text-white/90",
-            )}
-          >
+        <div className="mt-3 rounded-sm border border-border bg-surface-muted px-3.5 py-3">
+          <p className="text-xs leading-5 text-text-muted">
             {dictionary.newsletterForm.confirmNow}
           </p>
           <Link
-            className={cn(
-              "mt-2 inline-flex text-xs font-semibold underline underline-offset-4",
-              tone === "surface" ? "text-primary" : "text-white",
-            )}
+            className="mt-1.5 inline-flex rounded text-xs font-semibold text-accent underline underline-offset-4 transition-colors duration-150 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             href={confirmationUrl}
           >
             {dictionary.newsletterForm.openConfirmationLink}

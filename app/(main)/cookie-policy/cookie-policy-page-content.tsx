@@ -1,14 +1,20 @@
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { ManageCookiePreferencesButton } from "@/components/privacy/manage-cookie-preferences-button";
 import type { SiteLocale } from "@/lib/i18n/config";
+import { withLocale } from "@/lib/i18n/config";
 
 export type CookiePolicyPageContentProps = {
   locale?: SiteLocale;
 };
 
 const englishCopy = {
+  breadcrumbHome: "Home",
   eyebrow: "Cookie Policy",
   title: "The storage and preference controls used on this site",
   intro:
     "This page explains what cookies or local storage entries DevOps Daily uses, why they exist, and how consent is handled across the public experience.",
+  managePreferences: "Manage cookie preferences",
   sections: [
     {
       title: "Essential cookies",
@@ -26,10 +32,12 @@ const englishCopy = {
 };
 
 const vietnameseCopy = {
+  breadcrumbHome: "Trang chủ",
   eyebrow: "Chính sách cookie",
   title: "Các cơ chế lưu trữ và quyền tùy chọn được dùng trên website này",
   intro:
     "Trang này giải thích Daily DevOps đang dùng những cookie hoặc local storage nào, vì sao chúng tồn tại và việc xin consent được xử lý ra sao trong trải nghiệm công khai của website.",
+  managePreferences: "Mở lại tùy chọn cookie",
   sections: [
     {
       title: "Cookie thiết yếu",
@@ -52,34 +60,58 @@ export function CookiePolicyPageContent({
   const copy = locale === "en" ? englishCopy : vietnameseCopy;
 
   return (
-    <div className="flex w-full max-w-[1040px] flex-col gap-8">
-      <section className="rounded-[32px] bg-gradient-to-r from-cyan-50 via-white to-blue-50 px-6 py-10 shadow-sm dark:bg-surface-dark md:px-10 md:py-14">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+    <div className="flex w-full max-w-[720px] flex-col gap-10 pb-8">
+      <header className="space-y-4 border-b border-border pb-8">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-xs text-text-muted"
+        >
+          <Link
+            href={withLocale("/", locale)}
+            className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {copy.breadcrumbHome}
+          </Link>
+          <ChevronRight
+            className="size-3.5 text-text-faint"
+            aria-hidden="true"
+          />
+          <span className="font-medium text-text" aria-current="page">
+            {copy.eyebrow}
+          </span>
+        </nav>
+
+        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
           {copy.eyebrow}
         </p>
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-text-main dark:text-white md:text-5xl">
+
+        <h1 className="text-[clamp(1.875rem,4vw,2.5rem)] font-bold leading-[1.18] tracking-[-0.015em] text-text">
           {copy.title}
         </h1>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-text-sub dark:text-gray-400 md:text-base">
-          {copy.intro}
-        </p>
-      </section>
 
-      <section className="grid gap-6">
-        {copy.sections.map((category) => (
-          <article
+        <p className="text-base leading-[1.7] text-text-muted">{copy.intro}</p>
+      </header>
+
+      <div className="divide-y divide-border">
+        {copy.sections.map((category, idx) => (
+          <section
             key={category.title}
-            className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark"
+            className="space-y-2.5 py-7 first:pt-0 last:pb-0"
           >
-            <h2 className="text-xl font-bold text-text-main dark:text-white">
+            <h2 className="text-xl font-semibold tracking-tight text-text">
               {category.title}
             </h2>
-            <p className="mt-3 text-sm leading-7 text-text-sub dark:text-gray-400">
+            <p className="text-base leading-[1.75] text-text-muted">
               {category.body}
             </p>
-          </article>
+            {idx === copy.sections.length - 1 ? (
+              <div className="pt-3">
+                <ManageCookiePreferencesButton label={copy.managePreferences} />
+              </div>
+            ) : null}
+          </section>
         ))}
-      </section>
+      </div>
     </div>
   );
 }

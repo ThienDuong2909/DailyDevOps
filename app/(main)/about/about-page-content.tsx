@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { withLocale } from "@/lib/i18n/config";
 
@@ -7,6 +8,7 @@ export type AboutPageContentProps = {
 };
 
 const englishCopy = {
+  breadcrumbHome: "Home",
   eyebrow: "About DevOps Daily",
   title: "A publication for teams running production systems with intent",
   intro:
@@ -46,6 +48,7 @@ const englishCopy = {
 };
 
 const vietnameseCopy = {
+  breadcrumbHome: "Trang chủ",
   eyebrow: "Giới thiệu Daily DevOps",
   title:
     "Ấn phẩm dành cho các đội ngũ đang vận hành hệ thống production một cách có chủ đích",
@@ -91,95 +94,117 @@ export function AboutPageContent({
   const copy = locale === "en" ? englishCopy : vietnameseCopy;
 
   return (
-    <div className="flex w-full max-w-[1280px] flex-col gap-8">
-      <section className="relative overflow-hidden rounded-[32px] border border-cyan-500/15 bg-white px-6 py-10 shadow-sm dark:border-cyan-400/10 dark:bg-surface-dark md:px-10 md:py-14">
-        <div
-          className="absolute inset-0 opacity-50"
-          style={{
-            background:
-              "radial-gradient(circle at 10% 10%, rgba(34,211,238,0.12), transparent 28%), radial-gradient(circle at 85% 0%, rgba(59,130,246,0.1), transparent 28%)",
-          }}
-        />
-        <div className="relative grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+    <div className="flex w-full max-w-[1056px] flex-col gap-12 pb-8">
+      {/* ── Editorial Intro + Focus Areas ── */}
+      <section className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12">
+        <div className="space-y-5">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs text-text-muted"
+          >
+            <Link
+              href={withLocale("/", locale)}
+              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {copy.breadcrumbHome}
+            </Link>
+            <ChevronRight
+              className="size-3.5 text-text-faint"
+              aria-hidden="true"
+            />
+            <span className="font-medium text-text" aria-current="page">
               {copy.eyebrow}
-            </p>
-            <h1 className="max-w-3xl text-3xl font-black tracking-tight text-text-main dark:text-white md:text-5xl">
-              {copy.title}
-            </h1>
-            <p className="max-w-2xl text-sm leading-7 text-text-sub dark:text-gray-400 md:text-base">
-              {copy.intro}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href={withLocale("/category", locale)}
-                className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
-              >
-                {copy.readArticles}
-              </Link>
-              <Link
-                href={withLocale("/newsletter", locale)}
-                className="inline-flex h-11 items-center rounded-xl border border-gray-200 px-5 text-sm font-semibold text-text-main transition-colors hover:border-primary hover:text-primary dark:border-gray-700 dark:text-white"
-              >
-                {copy.joinNewsletter}
-              </Link>
-            </div>
-          </div>
+            </span>
+          </nav>
 
-          <div className="grid gap-4 rounded-[28px] bg-slate-950 p-6 text-white shadow-lg">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
-                {copy.focusAreas}
-              </p>
-              <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-300">
-                {copy.coverageAreas.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <span className="mt-2 size-2 rounded-full bg-cyan-400" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+            {copy.eyebrow}
+          </p>
+
+          <h1 className="max-w-[24ch] text-[clamp(1.875rem,4vw,2.625rem)] font-bold leading-[1.18] tracking-[-0.015em] text-text">
+            {copy.title}
+          </h1>
+
+          <p className="max-w-[62ch] text-base leading-[1.7] text-text-muted">
+            {copy.intro}
+          </p>
+
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link
+              href={withLocale("/category", locale)}
+              className="inline-flex min-h-[40px] items-center rounded-sm bg-accent px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
+              {copy.readArticles}
+            </Link>
+            <Link
+              href={withLocale("/newsletter", locale)}
+              className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {copy.joinNewsletter}
+            </Link>
           </div>
         </div>
+
+        <aside className="rounded-md border border-border bg-surface p-6">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+            {copy.focusAreas}
+          </h2>
+          <ul className="mt-4 divide-y divide-border text-sm leading-relaxed text-text">
+            {copy.coverageAreas.map((item, idx) => (
+              <li
+                key={item}
+                className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 font-mono text-xs text-text-faint tabular-nums"
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-3">
+      {/* ── Editorial Values ── */}
+      <section className="grid gap-8 md:grid-cols-3 md:gap-10">
         {copy.editorialValues.map((value) => (
           <article
             key={value.title}
-            className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark"
+            className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               {copy.editorialValue}
             </p>
-            <h2 className="mt-3 text-xl font-bold text-text-main dark:text-white">
+            <h2 className="text-lg font-semibold tracking-tight text-text">
               {value.title}
             </h2>
-            <p className="mt-3 text-sm leading-7 text-text-sub dark:text-gray-400">
+            <p className="text-sm leading-relaxed text-text-muted">
               {value.description}
             </p>
           </article>
         ))}
       </section>
 
-      <section className="rounded-[32px] border border-gray-200 bg-gradient-to-r from-cyan-50 via-white to-blue-50 px-6 py-8 shadow-sm dark:border-gray-800 dark:bg-surface-dark md:px-10">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+      {/* ── Quiet Contact Callout ── */}
+      <section className="rounded-md border border-border bg-surface p-6 sm:p-8">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               {copy.workWithUs}
             </p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-text-main dark:text-white">
+            <h2 className="text-xl font-bold tracking-tight text-text">
               {copy.workTitle}
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-7 text-text-sub dark:text-gray-400">
+            <p className="max-w-[58ch] text-sm leading-relaxed text-text-muted">
               {copy.workBody}
             </p>
           </div>
           <Link
             href={withLocale("/contact", locale)}
-            className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+            className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-sm border border-border-strong bg-bg px-4 text-sm font-medium text-text transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {copy.contactCta}
           </Link>

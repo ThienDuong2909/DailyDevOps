@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { apiClient } from "@/lib/api";
 import { trackCommentSubmit } from "@/lib/analytics";
 import { unwrap } from "@/lib/utils";
@@ -15,6 +16,8 @@ export function useCommentForm(
   setPost: React.Dispatch<React.SetStateAction<PostWithComments | null>>,
   isAuthenticated: boolean,
 ) {
+  const locale = useLocale();
+  const isEn = locale === "en";
   const [form, setForm] = useState({
     authorName: "",
     authorEmail: "",
@@ -24,13 +27,22 @@ export function useCommentForm(
 
   const handleCommentSubmit = async () => {
     if (!post) return;
-    if (!form.content.trim())
-      return toast.error("Noi dung comment khong duoc de trong");
+    if (!form.content.trim()) {
+      return toast.error(
+        isEn
+          ? "Comment content cannot be empty."
+          : "Nội dung bình luận không được để trống.",
+      );
+    }
     if (
       !isAuthenticated &&
       (!form.authorName.trim() || !form.authorEmail.trim())
     ) {
-      return toast.error("Vui long nhap ten va email de gui comment");
+      return toast.error(
+        isEn
+          ? "Please enter your name and email to submit a comment."
+          : "Vui lòng nhập tên và email để gửi bình luận.",
+      );
     }
     try {
       setSubmitting(true);
@@ -48,9 +60,17 @@ export function useCommentForm(
       );
       setForm({ authorName: "", authorEmail: "", content: "" });
       trackCommentSubmit(post.slug);
-      toast.success("Comment da duoc gui va dang cho duyet");
+      toast.success(
+        isEn
+          ? "Comment submitted and awaiting moderation."
+          : "Bình luận đã được gửi và đang chờ duyệt.",
+      );
     } catch {
-      toast.error("Khong the gui comment luc nay");
+      toast.error(
+        isEn
+          ? "Unable to submit comment right now."
+          : "Không thể gửi bình luận lúc này.",
+      );
     } finally {
       setSubmitting(false);
     }
