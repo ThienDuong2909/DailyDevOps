@@ -5,6 +5,7 @@ import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { SentryProvider } from "@/components/observability/sentry-provider";
 import { SITE_URL } from "@/lib/constants/site";
 import { getRequestLocale } from "@/lib/i18n/server";
+import { buildWebsiteJsonLd } from "@/lib/seo/public-metadata";
 import "./globals.css";
 
 const siteUrl = SITE_URL;
@@ -77,27 +78,7 @@ export const metadata: Metadata = {
 /**
  * JSON-LD: WebSite schema — enables Google sitelinks searchbox
  */
-const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "DevOps Blog",
-  url: siteUrl,
-  description:
-    "Expert articles on Kubernetes, CI/CD, Cloud Architecture and DevOps best practices.",
-  publisher: {
-    "@type": "Organization",
-    name: "DevOps Blog",
-    url: siteUrl,
-  },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${siteUrl}/?search={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
-};
+const websiteJsonLd = buildWebsiteJsonLd(siteUrl);
 
 export default async function RootLayout({
   children,

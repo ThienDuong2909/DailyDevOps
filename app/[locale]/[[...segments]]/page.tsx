@@ -10,7 +10,10 @@ import {
   buildCategoryIndexMetadata,
   type ListingSearchParams,
 } from "@/lib/blog-listing";
-import TagPage from "@/app/(main)/tag/[slug]/page";
+import TagPage, {
+  generateMetadata as generateTagMetadata,
+} from "@/app/(main)/tag/[slug]/page";
+import { buildContactMetadata } from "@/lib/seo/public-metadata";
 import AuthorPage from "@/app/(main)/author/[username]/page";
 import ContactPage from "@/app/(main)/contact/page";
 import SearchPage from "@/app/(main)/search/page";
@@ -282,6 +285,10 @@ function getStaticPageMetadata(locale: string, slug: string): Metadata | null {
   } as const;
 
   const localeKey = locale === "en" ? "en" : "vi";
+  if (slug === "contact") {
+    return buildContactMetadata(localeKey, siteUrl);
+  }
+
   const page =
     pageCopy[localeKey][slug as keyof (typeof pageCopy)[typeof localeKey]];
 
@@ -438,6 +445,12 @@ async function resolveSegmentMetadata(
 
   if (segments[0] === "category" && segments.length === 2 && segments[1]) {
     return buildCategoryMetadata(segments[1], locale);
+  }
+
+  if (segments[0] === "tag" && segments.length === 2 && segments[1]) {
+    return generateTagMetadata({
+      params: Promise.resolve({ slug: segments[1], locale }),
+    });
   }
 
   if (segments[0] === "tag") {

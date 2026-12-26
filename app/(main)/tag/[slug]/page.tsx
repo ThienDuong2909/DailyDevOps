@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { PostCard } from "@/components/blog/post-card";
 import { normalizeLocale, withLocale } from "@/lib/i18n/config";
 import { getRequestLocale } from "@/lib/i18n/server";
+import { buildTagMetadata, normalizeTagSlug } from "@/lib/seo/public-metadata";
 import type { PaginatedResponse, Post, Tag } from "@/types";
 
 const apiBaseUrl =
@@ -17,10 +19,6 @@ type PostsPayload =
   | PaginatedResponse<Post>
   | { data?: PaginatedResponse<Post> | Post[] }
   | Post[];
-
-function normalizeTagSlug(slug: string): string {
-  return slug.replace(/^\/+/, "");
-}
 
 function findMatchingTag(tags: Tag[], slug: string): Tag | undefined {
   const normalized = normalizeTagSlug(slug);
@@ -61,7 +59,7 @@ function resolvePosts(payload: PostsPayload): Post[] {
   return (payload as PaginatedResponse<Post>)?.data || [];
 }
 
-async function fetchTags(): Promise<Tag[]> {
+const fetchTags = cache(async (): Promise<Tag[]> => {
   try {
     const response = await fetch(`${apiBaseUrl}/api/v1/tags`, {
       next: { revalidate: 3600 },
@@ -76,7 +74,7 @@ async function fetchTags(): Promise<Tag[]> {
   } catch {
     return [];
   }
-}
+});
 
 async function fetchPostsByTag(
   tagSlug: string,
@@ -113,38 +111,10 @@ export async function generateMetadata({
   const tags = await fetchTags();
   const tag = findMatchingTag(tags, slug);
 
-  if (!tag) {
-    return {
-      title: resolvedLocale === "en" ? "Tag Not Found" : "Không tìm thấy thẻ",
-      robots: {
-        index: false,
-        follow: false,
-      },
-    };
-  }
-
-  const canonicalSlug = normalizeTagSlug(tag.slug);
-
-  return {
-    title:
-      resolvedLocale === "en"
-        ? `#${tag.name} Articles`
-        : `Bài viết gắn thẻ #${tag.name}`,
-    description:
-      resolvedLocale === "en"
-        ? `Browse DevOps Daily articles tagged with ${tag.name}.`
-        : `Khám phá các bài viết Daily DevOps được gắn thẻ ${tag.name}.`,
-    alternates: {
-      canonical:
-        resolvedLocale === "vi"
-          ? `/tag/${canonicalSlug}`
-          : `/${resolvedLocale}/tag/${canonicalSlug}`,
-    },
-    robots: {
-      index: false,
-      follow: true,
-    },
-  };
+  return buildTagMetadata({
+    tag: tag ? { name: tag.name, slug: tag.slug } : null,
+    locale: resolvedLocale,
+  });
 }
 
 export default async function TagPage({
