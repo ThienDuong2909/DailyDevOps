@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { List, TrendingUp } from "lucide-react";
-import { useLocale } from "@/components/i18n/locale-provider";
-import { withLocale } from "@/lib/i18n/config";
+import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
+import { Divider } from "@/components/ui/divider";
 import { useScrollSpy } from "@/hooks/use-scroll-spy";
 import type { TocItem } from "@/lib/content-transform";
-import type { RefObject } from "react";
+import { withLocale } from "@/lib/i18n/config";
 import type { SiteLocale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
+import type { RefObject } from "react";
 
 type ScrollToHeading = (
   headingId: string,
@@ -22,35 +23,37 @@ type PopularPost = {
   viewCount?: number;
 };
 
+function formatViews(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  return String(n);
+}
+
 /**
- * Reusable card wrapper for sidebar sections.
+ * Reusable quiet sidebar section wrapper.
  */
 export function SidebarCard({
   title,
-  icon,
   children,
+  className,
 }: Readonly<{
   title: string;
   icon?: "toc" | "trending_up";
   children: React.ReactNode;
+  className?: string;
 }>) {
   return (
-    <div className="theme-surface rounded-2xl p-5">
-      <h3 className="mb-4 flex items-center gap-2 text-base font-bold text-[color:var(--text-main-theme)]">
-        {icon === "toc" ? (
-          <List className="size-[18px] text-primary" aria-hidden="true" />
-        ) : icon === "trending_up" ? (
-          <TrendingUp className="size-[18px] text-primary" aria-hidden="true" />
-        ) : null}
+    <section className={cn("min-w-0", className)}>
+      <h2 className="border-b border-border pb-3 text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
         {title}
-      </h3>
-      {children}
-    </div>
+      </h2>
+      <div className="mt-3">{children}</div>
+    </section>
   );
 }
 
 /**
- * Sticky sidebar with the article TOC and popular posts.
+ * Sticky desktop sidebar with article TOC (desktop only; mobile uses inline
+ * disclosure above article body) and popular posts.
  */
 export function PostSidebar({
   contentRef,
@@ -66,13 +69,22 @@ export function PostSidebar({
   const locale = useLocale();
 
   return (
-    <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
-      <div className="space-y-5">
+    <aside
+      aria-label={
+        locale === "vi" ? "Mục lục và bài nổi bật" : "Article sidebar"
+      }
+      className="min-w-0 lg:sticky lg:top-24 lg:self-start"
+    >
+      <Divider className="mb-8 lg:hidden" />
+      <div className="space-y-8">
         <TableOfContentsCard
           contentRef={contentRef}
           derivedTocItems={derivedTocItems}
           scrollToHeading={scrollToHeading}
         />
+        {derivedTocItems.length > 0 && popularPosts.length > 0 ? (
+          <Divider className="hidden lg:block" />
+        ) : null}
         <PopularPostsCard popularPosts={popularPosts} locale={locale} />
       </div>
     </aside>
@@ -88,6 +100,7 @@ function TableOfContentsCard({
   derivedTocItems: TocItem[];
   scrollToHeading: ScrollToHeading;
 }>) {
+  const dictionary = useDictionary();
   const [activeTocId, setActiveTocId] = useState(derivedTocItems[0]?.id ?? "");
   const effectiveActiveTocId = activeTocId || derivedTocItems[0]?.id || "";
 
@@ -107,41 +120,43 @@ function TableOfContentsCard({
     scrollToHeading,
   });
 
+  if (derivedTocItems.length === 0) {
+    return null;
+  }
+
   return (
-    <SidebarCard title="On this page" icon="toc">
-      {derivedTocItems.length ? (
-        <ul className="space-y-1">
-          {derivedTocItems.map((item: TocItem) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                data-toc-id={item.id}
-                onClick={() => {
-                  setActiveTocId(item.id);
-                  scrollToHeading(item.id);
-                }}
-                className={`flex w-full items-start rounded-lg border-l-2 px-3 py-2 text-left transition-all duration-200 ${
-                  effectiveActiveTocId === item.id
-                    ? "border-primary font-semibold text-primary"
-                    : "border-transparent theme-muted hover:border-primary/40 hover:text-primary"
-                } ${item.level === 3 ? "ml-4 text-[13px]" : "text-sm"}`}
-                style={
-                  effectiveActiveTocId === item.id
-                    ? {
-                        background:
-                          "color-mix(in srgb, var(--primary-theme) 8%, transparent)",
-                      }
-                    : undefined
-                }
-              >
-                {item.text}
-              </button>
-            </li>
-          ))}
+    <SidebarCard title={dictionary.blog.onThisPage} className="hidden lg:block">
+      <nav aria-label={dictionary.blog.onThisPage}>
+        <ul className="custom-scrollbar max-h-[calc(100vh-16rem)] space-y-0.5 overflow-y-auto border-l border-border pr-1">
+          {derivedTocItems.map((item: TocItem) => {
+            const isActive = effectiveActiveTocId === item.id;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  data-toc-id={item.id}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => {
+                    setActiveTocId(item.id);
+                    scrollToHeading(item.id);
+                  }}
+                  className={cn(
+                    "-ml-px flex w-full items-start border-l-2 py-1.5 text-left leading-snug transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
+                    item.level === 3
+                      ? "pl-6 pr-2 text-[13px]"
+                      : "pl-3.5 pr-2 text-sm",
+                    isActive
+                      ? "border-accent font-medium text-accent"
+                      : "border-transparent text-text-muted hover:border-border-strong hover:text-text",
+                  )}
+                >
+                  {item.text}
+                </button>
+              </li>
+            );
+          })}
         </ul>
-      ) : (
-        <p className="theme-muted text-sm">No headings found</p>
-      )}
+      </nav>
     </SidebarCard>
   );
 }
@@ -153,48 +168,40 @@ function PopularPostsCard({
   popularPosts: PopularPost[];
   locale: SiteLocale;
 }>) {
+  const dictionary = useDictionary();
+
+  if (popularPosts.length === 0) {
+    return null;
+  }
+
   return (
-    <SidebarCard title="Popular now" icon="trending_up">
-      {popularPosts.length ? (
-        <div className="space-y-1">
-          {popularPosts.map((item, index) => (
+    <SidebarCard title={dictionary.blog.popularMostRead}>
+      <ol className="divide-y divide-border">
+        {popularPosts.map((item, index) => (
+          <li key={`popular-${item.id}`}>
             <Link
-              key={`popular-${item.id}`}
               href={withLocale(`/${item.slug}`, locale)}
-              className="flex items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:text-primary"
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background =
-                  "color-mix(in srgb, var(--primary-theme) 6%, transparent)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = "transparent")
-              }
+              className="group flex items-start gap-3 rounded py-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
               <span
-                className="flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-primary"
-                style={{
-                  background:
-                    "color-mix(in srgb, var(--primary-theme) 10%, var(--surface-muted))",
-                }}
+                aria-hidden="true"
+                className="mt-0.5 w-5 shrink-0 font-mono text-xs font-medium text-text-faint tabular-nums"
               >
-                {index + 1}
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <div className="min-w-0">
-                <p className="line-clamp-2 text-sm font-semibold text-[color:var(--text-main-theme)]">
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-sm font-medium leading-snug text-text transition-colors duration-150 group-hover:text-accent group-hover:underline group-hover:underline-offset-4">
                   {item.title}
                 </p>
-                <p className="theme-soft mt-0.5 text-xs">
-                  {item.viewCount || 0} views
+                <p className="mt-1 text-xs text-text-faint tabular-nums">
+                  {formatViews(item.viewCount || 0)}{" "}
+                  {locale === "vi" ? "lượt xem" : "views"}
                 </p>
               </div>
             </Link>
-          ))}
-        </div>
-      ) : (
-        <p className="theme-muted text-sm">
-          Popular posts are loading from the public feed.
-        </p>
-      )}
+          </li>
+        ))}
+      </ol>
     </SidebarCard>
   );
 }
