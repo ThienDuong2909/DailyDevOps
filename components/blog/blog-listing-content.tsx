@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, Search, SlidersHorizontal, X } from "lucide-react";
+import { AlertCircle, ChevronRight, RotateCcw, Search, X } from "lucide-react";
 import { PostCard } from "@/components/blog/post-card";
 import { NewsletterSignupForm } from "@/components/blog/newsletter-signup-form";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { Skeleton } from "@/components/shared/skeleton";
+import { Button } from "@/components/ui/button";
 import { authStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api";
 import { withLocale } from "@/lib/i18n/config";
@@ -91,13 +92,30 @@ function resolveListData<T>(payload: ApiListPayload<T>): T[] {
   return Array.isArray(payload?.data) ? payload.data : [];
 }
 
-function formatViews(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
-  return String(n);
+function normalizeTagSlug(slug: string): string {
+  return slug.replace(/^\/+/, "");
 }
 
-function getSkeletonCardCount() {
-  return Math.min(POSTS_PER_PAGE, 9);
+function formatDate(value: string | undefined, locale: string): string {
+  if (!value) {
+    return locale === "en" ? "Recently" : "Gần đây";
+  }
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return locale === "en" ? "Recently" : "Gần đây";
+  }
+
+  return parsed.toLocaleDateString(locale === "en" ? "en-US" : "vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
+  });
+}
+
+function getSkeletonRowCount() {
+  return Math.min(POSTS_PER_PAGE, 6);
 }
 
 export interface BlogListingContentProps {
@@ -131,6 +149,7 @@ export function BlogListingContent({
   const isAuthenticated = authStore((s) => s.isAuthenticated);
   const locale = useLocale();
   const dictionary = useDictionary();
+  const isEn = locale === "en";
 
   /* ── derived from URL ── */
   const parsedPage = Number(searchParams.get("page") || "1");
@@ -159,6 +178,9 @@ export function BlogListingContent({
   );
   const [totalPages, setTotalPages] = useState(() => initialTotalPages ?? 1);
   const [isLoading, setIsLoading] = useState(() => !matchesSsrPosts);
+  const [loadError, setLoadError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
+
   const [categories, setCategories] = useState<Category[]>(
     () => initialCategories ?? [],
   );
@@ -177,6 +199,7 @@ export function BlogListingContent({
   );
 
   const [searchInput, setSearchInput] = useState(currentSearch);
+
   const sortOptions = useMemo<Record<SortOption, SortConfig>>(
     () => ({
       latest: {
@@ -200,6 +223,14 @@ export function BlogListingContent({
       dictionary.blog.sortOldest,
       dictionary.blog.sortPopular,
     ],
+  );
+
+  const activeCategory = useMemo(
+    () =>
+      currentCategory !== "all"
+        ? (categories.find((cat) => cat.slug === currentCategory) ?? null)
+        : null,
+    [categories, currentCategory],
   );
 
   const baseListingPath =
@@ -253,10 +284,11 @@ export function BlogListingContent({
 
   /* ── fetch posts ── */
   useEffect(() => {
-    if (matchesSsrPosts && initialPosts !== undefined) {
+    if (matchesSsrPosts && retryTick === 0 && initialPosts !== undefined) {
       setPosts(initialPosts);
       setTotalPosts(initialTotalPosts ?? initialPosts.length);
       setTotalPages(initialTotalPages ?? 1);
+      setLoadError(false);
       setIsLoading(false);
       return;
     }
@@ -265,6 +297,7 @@ export function BlogListingContent({
 
     const fetchPosts = async () => {
       setIsLoading(true);
+      setLoadError(false);
 
       try {
         const sortConfig = sortOptions[currentSort] || sortOptions.latest;
@@ -292,6 +325,7 @@ export function BlogListingContent({
         setTotalPages(pages);
       } catch {
         if (alive) {
+          setLoadError(true);
           setPosts([]);
           setTotalPosts(0);
           setTotalPages(1);
@@ -315,6 +349,7 @@ export function BlogListingContent({
     initialTotalPosts,
     locale,
     matchesSsrPosts,
+    retryTick,
     sortOptions,
   ]);
 
@@ -444,162 +479,311 @@ export function BlogListingContent({
     );
   }, [totalPages, currentPage]);
 
+  /* ── header copy ── */
+  const isCategoryDetail = currentCategory !== "all";
+  const headingTitle = isCategoryDetail
+    ? activeCategory?.name || currentCategory
+    : dictionary.blog.allPostsTitle;
+
+  const hasDistinctCategoryDescription = Boolean(
+    activeCategory?.description &&
+    activeCategory.description.trim().toLowerCase() !==
+      activeCategory.name.trim().toLowerCase(),
+  );
+
+  const headingDescription = isCategoryDetail
+    ? hasDistinctCategoryDescription
+      ? activeCategory!.description
+      : isEn
+        ? `Practical engineering guides and notes in ${headingTitle}.`
+        : `Bài viết và ghi chú kỹ thuật thực chiến thuộc chuyên mục ${headingTitle}.`
+    : dictionary.blog.allPostsDescription.replace(
+        "{count}",
+        totalPosts > 0 ? `${totalPosts} ` : "",
+      );
+
+  const copy = isEn
+    ? {
+        breadcrumbHome: "Home",
+        breadcrumbArticles: "Articles",
+        eyebrowIndex: "Archive",
+        eyebrowCategory: "Category",
+        searchLabel: "Filter articles in this listing",
+        sortLabel: "Sort articles",
+        categoryNavLabel: "Browse by category",
+        resultsHeading: "Article list",
+        paginationLabel: "Pagination",
+        prevPage: "Previous page",
+        nextPage: "Next page",
+        loadErrorTitle: "Could not load articles",
+        loadErrorBody:
+          "Please check your connection and try loading the list again.",
+        retry: "Try again",
+        backHome: "Back to home",
+        browseAllCategories: "All categories",
+      }
+    : {
+        breadcrumbHome: "Trang chủ",
+        breadcrumbArticles: "Bài viết",
+        eyebrowIndex: "Thư mục bài viết",
+        eyebrowCategory: "Chuyên mục",
+        searchLabel: "Lọc bài viết trong danh sách",
+        sortLabel: "Sắp xếp bài viết",
+        categoryNavLabel: "Điều hướng chuyên mục",
+        resultsHeading: "Danh sách bài viết",
+        paginationLabel: "Phân trang",
+        prevPage: "Trang trước",
+        nextPage: "Trang sau",
+        loadErrorTitle: "Không thể tải danh sách bài viết",
+        loadErrorBody:
+          "Vui lòng kiểm tra kết nối mạng và thử tải lại danh sách.",
+        retry: "Thử lại",
+        backHome: "Về trang chủ",
+        browseAllCategories: "Tất cả chuyên mục",
+      };
+
   return (
-    <div className="flex w-full max-w-[1280px] flex-col gap-8">
+    <div className="flex w-full max-w-[1056px] flex-col gap-10 pb-8 md:gap-12">
       {/* ── Page Header ── */}
       <header className="space-y-6">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-black tracking-tight text-[var(--text-main-theme)] md:text-4xl">
-            {dictionary.blog.allPostsTitle}
-          </h1>
-          <p className="text-sm text-[var(--text-muted-theme)] md:text-base">
-            {dictionary.blog.allPostsDescription.replace(
-              "{count}",
-              totalPosts > 0 ? `${totalPosts} ` : "",
-            )}
+        {isCategoryDetail ? (
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted"
+          >
+            <Link
+              href={withLocale("/", locale)}
+              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {copy.breadcrumbHome}
+            </Link>
+            <ChevronRight
+              className="size-3.5 text-text-faint"
+              aria-hidden="true"
+            />
+            <Link
+              href={withLocale("/category", locale)}
+              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {copy.breadcrumbArticles}
+            </Link>
+            <ChevronRight
+              className="size-3.5 text-text-faint"
+              aria-hidden="true"
+            />
+            <span className="font-medium text-text" aria-current="page">
+              {headingTitle}
+            </span>
+          </nav>
+        ) : null}
+
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+            {isCategoryDetail ? copy.eyebrowCategory : copy.eyebrowIndex}
           </p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <h1 className="text-[clamp(1.875rem,4vw,2.5rem)] font-bold leading-[1.18] tracking-[-0.015em] text-text">
+              {headingTitle}
+            </h1>
+            {!isLoading && !loadError && totalPosts > 0 ? (
+              <span className="text-sm text-text-faint tabular-nums">
+                {dictionary.blog.postCount.replace(
+                  "{count}",
+                  String(totalPosts),
+                )}
+              </span>
+            ) : null}
+          </div>
+          {headingDescription ? (
+            <p className="max-w-[65ch] text-sm leading-relaxed text-text-muted sm:text-base">
+              {headingDescription}
+            </p>
+          ) : null}
         </div>
 
-        {/* ── Search + Sort Bar ── */}
+        {/* ── Category Navigation (Calm text + underline bar) ── */}
+        <nav
+          aria-label={copy.categoryNavLabel}
+          className="border-b border-border"
+        >
+          {isLoadingCategories ? (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-3">
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton
+                  key={i}
+                  className="h-5 rounded-sm"
+                  style={{ width: 64 + (i % 3) * 20 }}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="scrollbar-hide -mb-px flex items-center gap-x-5 gap-y-1 overflow-x-auto sm:flex-wrap">
+              <Link
+                href={withLocale("/category", locale)}
+                aria-current={currentCategory === "all" ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-[40px] shrink-0 items-center border-b-2 px-0.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                  currentCategory === "all"
+                    ? "border-accent font-semibold text-text"
+                    : "border-transparent font-medium text-text-muted hover:text-text",
+                )}
+              >
+                {dictionary.blog.allCategories}
+              </Link>
+              {categories.map((cat) => {
+                const isActive = currentCategory === cat.slug;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={withLocale(`/category/${cat.slug}`, locale)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "inline-flex min-h-[40px] shrink-0 items-center gap-1.5 border-b-2 px-0.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                      isActive
+                        ? "border-accent font-semibold text-text"
+                        : "border-transparent font-medium text-text-muted hover:text-text",
+                    )}
+                  >
+                    <span>{cat.name}</span>
+                    {typeof cat._count?.posts === "number" &&
+                    cat._count.posts > 0 ? (
+                      <span className="text-xs text-text-faint tabular-nums">
+                        {cat._count.posts}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </nav>
+
+        {/* ── Search + Sort Controls ── */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[var(--text-soft-theme)]" />
+          <div className="relative w-full sm:max-w-sm">
+            <label htmlFor="category-search-input" className="sr-only">
+              {copy.searchLabel}
+            </label>
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-faint"
+              aria-hidden="true"
+            />
             <input
+              id="category-search-input"
               type="text"
               placeholder={dictionary.blog.searchArticlesPlaceholder}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="theme-input h-11 w-full rounded-xl pl-10 pr-10 text-sm transition-all"
+              className="min-h-[40px] w-full rounded-md border border-border-strong bg-surface py-2 pl-9 pr-10 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
             />
-            {searchInput && (
+            {searchInput ? (
               <button
                 onClick={clearSearch}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[var(--text-soft-theme)] transition-colors hover:bg-[var(--surface-strong)] hover:text-[var(--text-main-theme)]"
+                className="absolute right-1 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-sm text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 type="button"
                 aria-label={dictionary.blog.clearSearch}
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />
               </button>
-            )}
+            ) : null}
           </div>
 
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="size-4 text-[var(--text-soft-theme)]" />
-            <div className="flex gap-1 rounded-xl bg-[var(--surface-muted)] p-1">
-              {(Object.entries(sortOptions) as [SortOption, SortConfig][]).map(
-                ([key, config]) => (
+          <div
+            role="group"
+            aria-label={copy.sortLabel}
+            className="inline-flex w-fit items-center gap-1 rounded-md border border-border bg-surface-muted p-1"
+          >
+            {(Object.entries(sortOptions) as [SortOption, SortConfig][]).map(
+              ([key, config]) => {
+                const isActive = currentSort === key;
+                return (
                   <button
                     key={key}
+                    type="button"
+                    aria-pressed={isActive}
                     onClick={() => updateUrl({ sort: key, page: "1" })}
                     className={cn(
-                      "rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
-                      currentSort === key
-                        ? "bg-[var(--surface-elevated)] text-[var(--text-main-theme)] shadow-sm"
-                        : "text-[var(--text-muted-theme)] hover:text-[var(--text-main-theme)]",
+                      "inline-flex min-h-[34px] items-center rounded-sm px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                      isActive
+                        ? "bg-surface font-semibold text-text"
+                        : "text-text-muted hover:text-text",
                     )}
-                    type="button"
                   >
                     {config.label}
                   </button>
-                ),
-              )}
-            </div>
+                );
+              },
+            )}
           </div>
         </div>
       </header>
 
-      {/* ── Category Pills ── */}
-      <nav
-        className="scrollbar-hide -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-        aria-label="Category filter"
-      >
-        {isLoadingCategories ? (
-          <>
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton
-                key={i}
-                className="h-9 shrink-0 rounded-full"
-                style={{ width: 64 + (i % 3) * 22 }}
-              />
-            ))}
-          </>
-        ) : (
-          <>
-            <Link
-              href={withLocale("/category", locale)}
-              className={cn(
-                "flex h-9 shrink-0 items-center justify-center rounded-full border px-4 text-sm font-medium transition-all active:scale-95",
-                currentCategory === "all"
-                  ? "border-primary bg-primary text-white shadow-sm"
-                  : "border-[var(--border-soft-theme)] bg-[var(--surface-elevated)] text-[var(--text-main-theme)] hover:border-primary hover:text-primary",
-              )}
-            >
-              {dictionary.blog.allCategories}
-            </Link>
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={withLocale(`/category/${cat.slug}`, locale)}
-                className={cn(
-                  "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-all active:scale-95",
-                  currentCategory === cat.slug
-                    ? "border-primary bg-primary text-white shadow-sm"
-                    : "border-[var(--border-soft-theme)] bg-[var(--surface-elevated)] text-[var(--text-main-theme)] hover:border-primary hover:text-primary",
-                )}
-              >
-                {cat.name}
-                {cat._count?.posts ? (
-                  <span
-                    className={cn(
-                      "ml-0.5 text-[11px]",
-                      currentCategory === cat.slug
-                        ? "text-white/70"
-                        : "text-[var(--text-soft-theme)]",
-                    )}
-                  >
-                    {cat._count.posts}
-                  </span>
-                ) : null}
-              </Link>
-            ))}
-          </>
-        )}
-      </nav>
+      {/* ── Main Content + Quiet Sidebar ── */}
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12">
+        {/* ── Editorial Article List ── */}
+        <section aria-labelledby="category-results-heading" className="min-w-0">
+          <h2 id="category-results-heading" className="sr-only">
+            {copy.resultsHeading}
+          </h2>
 
-      {/* ── Main Content + Sidebar ── */}
-      <div className="flex flex-col gap-8 lg:flex-row">
-        {/* ── Post Grid ── */}
-        <div className="min-w-0 flex-1">
           {isLoading ? (
-            <div className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: getSkeletonCardCount() }, (_, i) => (
+            <div className="divide-y divide-border" aria-busy="true">
+              {Array.from({ length: getSkeletonRowCount() }, (_, i) => (
                 <div
                   key={i}
-                  className="overflow-hidden rounded-2xl bg-[var(--surface-elevated)] shadow-[0_2px_12px_rgba(15,23,42,0.06)]"
+                  className="flex flex-col gap-4 py-6 first:pt-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
                 >
-                  <Skeleton className="aspect-[16/9] w-full rounded-none" />
-                  <div className="space-y-3 px-5 pb-5 pt-4">
-                    <Skeleton className="h-5 w-full" />
-                    <Skeleton className="h-5 w-3/4" />
-                    <div className="flex items-center gap-2 pt-1">
-                      <Skeleton className="size-7 rounded-full" />
-                      <Skeleton className="h-4 w-32" />
-                    </div>
+                  <div className="min-w-0 flex-1 space-y-2.5">
+                    <Skeleton className="h-3.5 w-20 rounded-sm" />
+                    <Skeleton className="h-5 w-4/5 rounded-sm" />
+                    <Skeleton className="h-4 w-full rounded-sm" />
+                    <Skeleton className="h-3.5 w-32 rounded-sm" />
                   </div>
+                  <Skeleton className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-44 md:w-48" />
                 </div>
               ))}
             </div>
-          ) : posts.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border-soft-theme)] bg-[var(--surface-elevated)] px-6 py-16 text-center">
-              <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-[var(--surface-muted)]">
-                <Search className="size-7 text-[var(--text-soft-theme)]" />
+          ) : loadError ? (
+            <div
+              role="alert"
+              className="rounded-md border border-border bg-surface px-6 py-10 text-center"
+            >
+              <AlertCircle
+                className="mx-auto size-6 text-danger"
+                aria-hidden="true"
+              />
+              <h3 className="mt-3 text-base font-semibold text-text">
+                {copy.loadErrorTitle}
+              </h3>
+              <p className="mx-auto mt-1.5 max-w-md text-sm text-text-muted">
+                {copy.loadErrorBody}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <Button
+                  type="button"
+                  variant="default"
+                  size="default"
+                  onClick={() => setRetryTick((n) => n + 1)}
+                >
+                  <RotateCcw className="size-4" aria-hidden="true" />
+                  {copy.retry}
+                </Button>
+                <Link
+                  href={withLocale("/", locale)}
+                  className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  {copy.backHome}
+                </Link>
               </div>
-              <h2 className="text-lg font-bold text-[var(--text-main-theme)]">
+            </div>
+          ) : posts.length === 0 ? (
+            <div className="rounded-md border border-border bg-surface px-6 py-12 text-center">
+              <h3 className="text-base font-semibold text-text">
                 {currentSearch
                   ? dictionary.blog.noSearchResults
                   : dictionary.blog.noPostsYet}
-              </h2>
-              <p className="mt-2 text-sm text-[var(--text-muted-theme)]">
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-text-muted">
                 {currentSearch
                   ? dictionary.blog.noSearchResultsBody.replace(
                       "{query}",
@@ -607,35 +791,47 @@ export function BlogListingContent({
                     )
                   : dictionary.blog.noPostsYetBody}
               </p>
-              {(currentSearch || currentCategory !== "all") && (
-                <button
-                  onClick={() => {
-                    setSearchInput("");
-                    router.push(withLocale("/category", locale));
-                  }}
-                  className="mt-4 inline-flex h-10 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
-                  type="button"
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                {currentSearch || currentCategory !== "all" ? (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() => {
+                      setSearchInput("");
+                      router.push(withLocale("/category", locale));
+                    }}
+                  >
+                    {dictionary.blog.clearFilters}
+                  </Button>
+                ) : null}
+                <Link
+                  href={withLocale("/", locale)}
+                  className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  {dictionary.blog.clearFilters}
-                </button>
-              )}
+                  {copy.backHome}
+                </Link>
+              </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3">
+            <div className="divide-y divide-border">
               {posts.map((post) => (
-                <PostCard key={post.id} post={post} />
+                <PostCard key={post.id} post={post} variant="row" />
               ))}
             </div>
           )}
 
           {/* ── Pagination ── */}
-          {!isLoading && totalPages > 1 && (
-            <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[var(--border-soft-theme)] bg-[var(--surface-elevated)] px-5 py-4 md:flex-row md:items-center md:justify-between">
-              <p className="text-sm text-[var(--text-muted-theme)]">
+          {!isLoading && !loadError && totalPages > 1 ? (
+            <nav
+              aria-label={copy.paginationLabel}
+              className="mt-8 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className="text-sm text-text-muted tabular-nums">
                 {dictionary.blog.pageProgress
                   .replace("{page}", String(currentPage))
                   .replace("{totalPages}", String(totalPages))}
-                <span className="ml-2 text-[var(--text-soft-theme)]">
+                <span className="ml-2 text-text-faint">
                   ·{" "}
                   {dictionary.blog.postCount.replace(
                     "{count}",
@@ -643,15 +839,17 @@ export function BlogListingContent({
                   )}
                 </span>
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Link
                   href={buildPageHref(Math.max(1, currentPage - 1))}
+                  aria-label={copy.prevPage}
                   aria-disabled={currentPage === 1}
+                  tabIndex={currentPage === 1 ? -1 : undefined}
                   className={cn(
-                    "inline-flex min-w-10 items-center justify-center rounded-lg border border-[var(--border-soft-theme)] bg-[var(--surface-muted)] px-3 py-2 text-sm transition-colors",
+                    "inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border border-border-strong bg-surface px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                     currentPage === 1
-                      ? "pointer-events-none opacity-50"
-                      : "text-[var(--text-main-theme)] hover:border-primary hover:text-primary",
+                      ? "pointer-events-none opacity-45"
+                      : "text-text hover:border-accent hover:text-accent",
                   )}
                 >
                   ←
@@ -659,21 +857,26 @@ export function BlogListingContent({
                 {pageNumbers.map((pn, idx) => {
                   const prev = pageNumbers[idx - 1];
                   const showGap = prev && pn - prev > 1;
+                  const isActive = pn === currentPage;
 
                   return (
                     <span key={pn} className="contents">
-                      {showGap && (
-                        <span className="inline-flex items-center px-1 text-sm text-[var(--text-soft-theme)]">
-                          ···
+                      {showGap ? (
+                        <span
+                          className="inline-flex min-h-[40px] items-center px-1.5 text-sm text-text-faint"
+                          aria-hidden="true"
+                        >
+                          …
                         </span>
-                      )}
+                      ) : null}
                       <Link
                         href={buildPageHref(pn)}
+                        aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "inline-flex min-w-10 items-center justify-center rounded-lg border px-3 py-2 text-sm transition-colors",
-                          pn === currentPage
-                            ? "border-primary bg-primary text-white"
-                            : "border-[var(--border-soft-theme)] bg-[var(--surface-muted)] text-[var(--text-main-theme)] hover:border-primary hover:text-primary",
+                          "inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border px-3 text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                          isActive
+                            ? "border-accent bg-accent text-white"
+                            : "border-border-strong bg-surface text-text hover:border-accent hover:text-accent",
                         )}
                       >
                         {pn}
@@ -683,181 +886,176 @@ export function BlogListingContent({
                 })}
                 <Link
                   href={buildPageHref(Math.min(totalPages, currentPage + 1))}
+                  aria-label={copy.nextPage}
                   aria-disabled={currentPage === totalPages}
+                  tabIndex={currentPage === totalPages ? -1 : undefined}
                   className={cn(
-                    "inline-flex min-w-10 items-center justify-center rounded-lg border border-[var(--border-soft-theme)] bg-[var(--surface-muted)] px-3 py-2 text-sm transition-colors",
+                    "inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border border-border-strong bg-surface px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                     currentPage === totalPages
-                      ? "pointer-events-none opacity-50"
-                      : "text-[var(--text-main-theme)] hover:border-primary hover:text-primary",
+                      ? "pointer-events-none opacity-45"
+                      : "text-text hover:border-accent hover:text-accent",
                   )}
                 >
                   →
                 </Link>
               </div>
-            </div>
-          )}
-        </div>
+            </nav>
+          ) : null}
+        </section>
 
-        {/* ── Sidebar ── */}
-        <aside className="hidden w-[18rem] shrink-0 lg:block">
-          <div className="sticky top-24 space-y-6">
-            {/* ── Popular Posts ── */}
+        {/* ── Quiet Sidebar (stacks below feed on mobile/tablet, sticky on desktop) ── */}
+        <aside className="min-w-0 border-t border-border pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          <div className="space-y-8 lg:sticky lg:top-24">
+            {/* ── Most Read ── */}
             {isLoadingPopular ? (
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-soft-theme)] bg-[var(--surface-elevated)]">
-                <div className="px-5 pb-1 pt-5">
-                  <Skeleton className="h-5 w-32" />
-                </div>
-                <div className="space-y-0 divide-y divide-[var(--border-ghost-theme)] px-5 pb-4 pt-2">
+              <section aria-label={dictionary.blog.popularMostRead}>
+                <Skeleton className="h-3.5 w-28 rounded-sm" />
+                <div className="mt-4 divide-y divide-border">
                   {Array.from({ length: POPULAR_LIMIT }, (_, i) => (
                     <div key={i} className="flex items-start gap-3 py-3">
-                      <Skeleton className="mt-0.5 size-6 shrink-0 rounded-md" />
+                      <Skeleton className="mt-0.5 h-4 w-5 shrink-0 rounded-sm" />
                       <div className="min-w-0 flex-1 space-y-2">
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-3/4" />
-                        <Skeleton className="h-3 w-24" />
+                        <Skeleton className="h-4 w-full rounded-sm" />
+                        <Skeleton className="h-3 w-20 rounded-sm" />
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             ) : popularPosts.length > 0 ? (
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-soft-theme)] bg-[var(--surface-elevated)]">
-                <div className="px-5 pb-1 pt-5">
-                  <h3 className="text-base font-extrabold tracking-tight text-[var(--text-main-theme)]">
-                    {dictionary.blog.popularMostRead}
-                  </h3>
-                </div>
-                <ol className="divide-y divide-[var(--border-ghost-theme)] px-5 pb-4 pt-2">
+              <section aria-labelledby="category-popular-heading">
+                <h2
+                  id="category-popular-heading"
+                  className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint"
+                >
+                  {dictionary.blog.popularMostRead}
+                </h2>
+                <ol className="mt-3 divide-y divide-border">
                   {popularPosts.map((post, idx) => (
-                    <li key={post.id}>
+                    <li key={post.id} className="py-3 first:pt-2 last:pb-0">
                       <Link
                         href={withLocale(`/${post.slug}`, locale)}
-                        className="group flex items-start gap-3 py-3 transition-colors"
+                        className="group flex items-start gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                       >
                         <span
-                          className={cn(
-                            "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-extrabold",
-                            idx === 0
-                              ? "bg-orange-500/15 text-orange-500"
-                              : idx === 1
-                                ? "bg-amber-500/15 text-amber-500"
-                                : idx === 2
-                                  ? "bg-yellow-600/15 text-yellow-600"
-                                  : "bg-[var(--surface-muted)] text-[var(--text-soft-theme)]",
-                          )}
+                          aria-hidden="true"
+                          className="mt-0.5 w-5 shrink-0 font-mono text-xs text-text-faint tabular-nums"
                         >
-                          {idx + 1}
+                          {String(idx + 1).padStart(2, "0")}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--text-main-theme)] transition-colors group-hover:text-primary">
+                          <span className="line-clamp-2 block text-sm font-medium leading-snug text-text transition-colors duration-150 group-hover:text-accent group-hover:underline group-hover:underline-offset-4">
                             {post.title}
-                          </p>
-                          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--text-soft-theme)]">
-                            <span className="inline-flex items-center gap-1">
-                              <Eye className="size-3" />
-                              {formatViews(post.viewCount)}
-                            </span>
-                            <span className="size-[3px] rounded-full bg-current opacity-40" />
-                            <span>
-                              {new Date(
-                                post.updatedAt ||
-                                  post.publishedAt ||
-                                  post.createdAt,
-                              ).toLocaleDateString(
-                                locale === "en" ? "en-US" : "vi-VN",
-                                {
-                                  day: "2-digit",
-                                  month: "2-digit",
-                                  year: "numeric",
-                                  timeZone: "Asia/Ho_Chi_Minh",
-                                },
-                              )}
-                            </span>
-                          </div>
+                          </span>
+                          <span className="mt-1 block text-xs text-text-faint tabular-nums">
+                            {formatDate(
+                              post.publishedAt ||
+                                post.createdAt ||
+                                post.updatedAt,
+                              locale,
+                            )}
+                          </span>
                         </div>
                       </Link>
                     </li>
                   ))}
                 </ol>
-              </div>
+              </section>
             ) : null}
 
-            {/* ── Tag Cloud ── */}
+            {/* ── Static Topics / Tags ── */}
             {isLoadingTags ? (
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-soft-theme)] bg-[var(--surface-elevated)]">
-                <div className="px-5 pb-2 pt-5">
-                  <Skeleton className="h-5 w-28" />
-                </div>
-                <div className="flex flex-wrap gap-2 px-4 pb-5 pt-3">
+              <section
+                aria-label={dictionary.blog.tagCloudTitle}
+                className="border-t border-border pt-8"
+              >
+                <Skeleton className="h-3.5 w-24 rounded-sm" />
+                <div className="mt-4 flex flex-wrap gap-2">
                   {Array.from({ length: 8 }, (_, i) => (
                     <Skeleton
                       key={i}
-                      className="rounded-full"
-                      style={{ width: 56 + (i % 3) * 20, height: 30 }}
+                      className="h-8 rounded-sm"
+                      style={{ width: 58 + (i % 3) * 18 }}
                     />
                   ))}
                 </div>
-              </div>
+              </section>
             ) : tagCloud.length > 0 ? (
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-soft-theme)] bg-[var(--surface-elevated)]">
-                <div className="px-5 pb-2 pt-5">
-                  <h3 className="text-base font-extrabold tracking-tight text-[var(--text-main-theme)]">
-                    {dictionary.blog.tagCloudTitle}
-                  </h3>
-                </div>
-                <div className="flex flex-wrap gap-2 px-4 pb-5 pt-3">
-                  {tagCloud.map((tag) => (
-                    <Link
-                      key={tag.id}
-                      href={withLocale(`/tag/${tag.slug}`, locale)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft-theme)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main-theme)] transition-all hover:border-primary/40 hover:text-primary"
-                    >
-                      <span className="text-[var(--text-soft-theme)]">#</span>
-                      {tag.name}
-                      {tag._count?.posts ? (
-                        <span className="text-[10px] text-[var(--text-soft-theme)]">
-                          {tag._count.posts}
+              <section
+                aria-labelledby="category-tags-heading"
+                className="border-t border-border pt-8"
+              >
+                <h2
+                  id="category-tags-heading"
+                  className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint"
+                >
+                  {dictionary.blog.tagCloudTitle}
+                </h2>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {tagCloud.map((tag) => {
+                    const cleanSlug = normalizeTagSlug(tag.slug);
+                    return (
+                      <Link
+                        key={tag.id}
+                        href={withLocale(`/tag/${cleanSlug}`, locale)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                      >
+                        <span className="text-text-faint" aria-hidden="true">
+                          #
                         </span>
-                      ) : null}
-                    </Link>
-                  ))}
+                        <span>{tag.name}</span>
+                        {typeof tag._count?.posts === "number" &&
+                        tag._count.posts > 0 ? (
+                          <span className="text-[11px] text-text-faint tabular-nums">
+                            {tag._count.posts}
+                          </span>
+                        ) : null}
+                      </Link>
+                    );
+                  })}
                 </div>
-              </div>
+              </section>
             ) : null}
           </div>
         </aside>
       </div>
 
-      {/* ── Newsletter CTA ── */}
-      {!isAuthenticated && (
-        <section className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-r from-cyan-600 via-cyan-500 to-blue-500 shadow-lg">
-          <div
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 20% 20%, white, transparent 35%), radial-gradient(circle at 80% 0%, white, transparent 30%)",
-            }}
-          />
-          <div className="relative flex flex-col gap-6 p-8 md:flex-row md:items-center md:justify-between md:p-12">
-            <div className="max-w-2xl space-y-2 text-center md:text-left">
-              <h2 className="text-2xl font-black tracking-tight text-white md:text-3xl">
-                {dictionary.blog.newsletterCtaTitle}
-              </h2>
-              <p className="text-sm leading-6 text-cyan-50 md:text-base">
-                {dictionary.blog.newsletterCtaBody}
-              </p>
-            </div>
-            <div className="w-full max-w-md">
-              <NewsletterSignupForm
-                buttonClassName="bg-surface-dark hover:bg-gray-900"
-                buttonLabel={dictionary.blog.newsletterCtaButton}
-                helperText={dictionary.blog.newsletterCtaHelper}
-                inputClassName="flex-1"
-              />
+      {/* ── Quiet Newsletter CTA Surface (aligned with Phase 4 NewsletterCta) ── */}
+      {!isAuthenticated ? (
+        <section
+          aria-labelledby="category-newsletter-heading"
+          className="border-t border-border pt-10"
+        >
+          <div className="rounded-md border border-border bg-surface p-6 sm:p-8">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(440px,540px)] lg:items-center lg:gap-10">
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+                  {dictionary.common.newsletter}
+                </p>
+                <h2
+                  id="category-newsletter-heading"
+                  className="text-xl font-bold tracking-tight text-text sm:text-2xl"
+                >
+                  {dictionary.blog.newsletterCtaTitle}
+                </h2>
+                <p className="max-w-[56ch] text-sm leading-relaxed text-text-muted">
+                  {dictionary.blog.newsletterCtaBody}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <NewsletterSignupForm
+                  buttonClassName="h-10 min-h-[40px] rounded px-5 sm:col-span-2 xl:col-span-1"
+                  buttonLabel={dictionary.blog.newsletterCtaButton}
+                  formClassName="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+                  helperText={dictionary.blog.newsletterCtaHelper}
+                  inputClassName="h-10 min-h-[40px] w-full rounded border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+                  tone="surface"
+                />
+              </div>
             </div>
           </div>
         </section>
-      )}
+      ) : null}
     </div>
   );
 }

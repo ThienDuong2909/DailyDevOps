@@ -371,15 +371,27 @@ export function getSearchEngine(): SmartSearchEngine {
   return engineInstance;
 }
 
+export interface LoadSearchIndexOptions {
+  throwOnError?: boolean;
+  forceRefresh?: boolean;
+}
+
 /**
  * Fetch and initialize the search index for a given locale (Client-side)
  */
 export async function loadSearchIndex(
   locale = "vi",
+  options: LoadSearchIndexOptions = {},
 ): Promise<SmartSearchEngine> {
+  const { throwOnError = false, forceRefresh = false } = options;
   const engine = getSearchEngine();
 
-  if (indexCache[locale] && engine.isReady() && engine.getLocale() === locale) {
+  if (
+    !forceRefresh &&
+    indexCache[locale] &&
+    engine.isReady() &&
+    engine.getLocale() === locale
+  ) {
     return engine;
   }
 
@@ -391,12 +403,18 @@ export async function loadSearchIndex(
       throw new Error(`Failed to fetch search index: ${res.status}`);
     }
     const json = await res.json();
-    if (json.success && json.data) {
-      indexCache[locale] = json.data;
-      engine.setIndex(json.data, locale);
+    if (!json.success || !json.data) {
+      throw new Error("Invalid search index payload");
     }
+    indexCache[locale] = json.data;
+    engine.setIndex(json.data, locale);
   } catch (err) {
     console.warn("[SmartSearch] Error loading search index:", err);
+    if (throwOnError) {
+      throw err instanceof Error
+        ? err
+        : new Error("Failed to load search index");
+    }
   }
 
   return engine;

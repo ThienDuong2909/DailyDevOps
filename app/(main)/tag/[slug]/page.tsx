@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { PostCard } from "@/components/blog/post-card";
-import { normalizeLocale } from "@/lib/i18n/config";
+import { normalizeLocale, withLocale } from "@/lib/i18n/config";
 import { getRequestLocale } from "@/lib/i18n/server";
 import type { PaginatedResponse, Post, Tag } from "@/types";
 
@@ -15,6 +17,17 @@ type PostsPayload =
   | PaginatedResponse<Post>
   | { data?: PaginatedResponse<Post> | Post[] }
   | Post[];
+
+function normalizeTagSlug(slug: string): string {
+  return slug.replace(/^\/+/, "");
+}
+
+function findMatchingTag(tags: Tag[], slug: string): Tag | undefined {
+  const normalized = normalizeTagSlug(slug);
+  return tags.find(
+    (item) => item.slug === slug || normalizeTagSlug(item.slug) === normalized,
+  );
+}
 
 function resolveTags(payload: TagsPayload): Tag[] {
   if (Array.isArray(payload)) {
@@ -98,7 +111,7 @@ export async function generateMetadata({
     ? normalizeLocale(locale)
     : await getRequestLocale();
   const tags = await fetchTags();
-  const tag = tags.find((item) => item.slug === slug);
+  const tag = findMatchingTag(tags, slug);
 
   if (!tag) {
     return {
@@ -109,6 +122,8 @@ export async function generateMetadata({
       },
     };
   }
+
+  const canonicalSlug = normalizeTagSlug(tag.slug);
 
   return {
     title:
@@ -122,8 +137,8 @@ export async function generateMetadata({
     alternates: {
       canonical:
         resolvedLocale === "vi"
-          ? `/tag/${tag.slug}`
-          : `/${resolvedLocale}/tag/${tag.slug}`,
+          ? `/tag/${canonicalSlug}`
+          : `/${resolvedLocale}/tag/${canonicalSlug}`,
     },
     robots: {
       index: false,
@@ -142,69 +157,189 @@ export default async function TagPage({
     ? normalizeLocale(locale)
     : await getRequestLocale();
   const tags = await fetchTags();
-  const tag = tags.find((item) => item.slug === slug);
+  const tag = findMatchingTag(tags, slug);
 
   if (!tag) {
     notFound();
   }
 
   const posts = await fetchPostsByTag(tag.slug, resolvedLocale);
-  const copy =
-    resolvedLocale === "en"
-      ? {
-          label: "Tag",
-          description: `Articles related to #${tag.slug}.`,
-          count: `${posts.length} articles`,
-          emptyTitle: "No articles for this tag yet",
-          emptyBody:
-            "When new posts are tagged with this topic, they will show up here.",
-        }
-      : {
-          label: "Thẻ",
-          description: `Các bài viết liên quan tới chủ đề #${tag.slug}.`,
-          count: `${posts.length} bài viết`,
-          emptyTitle: "Chưa có bài viết cho thẻ này",
-          emptyBody:
-            "Khi có bài viết mới gắn thẻ này, chúng sẽ hiển thị tại đây.",
-        };
+  const relatedTags = tags
+    .filter((item) => item.id !== tag.id && (item._count?.posts ?? 0) > 0)
+    .sort((a, b) => (b._count?.posts ?? 0) - (a._count?.posts ?? 0))
+    .slice(0, 20);
+
+  const isEn = resolvedLocale === "en";
+  const copy = isEn
+    ? {
+        breadcrumbHome: "Home",
+        breadcrumbArticles: "Articles",
+        label: "Tag",
+        description: `Articles tagged with #${tag.name}.`,
+        count: `${posts.length} ${posts.length === 1 ? "article" : "articles"}`,
+        postsHeading: `Articles tagged #${tag.name}`,
+        emptyTitle: "No articles for this tag yet",
+        emptyBody:
+          "When new posts are tagged with this topic, they will show up here.",
+        browseCategories: "Browse all articles",
+        backHome: "Back to home",
+        otherTags: "Other tags",
+        viewAllCategories: "Browse all categories",
+      }
+    : {
+        breadcrumbHome: "Trang chủ",
+        breadcrumbArticles: "Bài viết",
+        label: "Thẻ",
+        description: `Các bài viết được gắn thẻ #${tag.name}.`,
+        count: `${posts.length} bài viết`,
+        postsHeading: `Bài viết gắn thẻ #${tag.name}`,
+        emptyTitle: "Chưa có bài viết cho thẻ này",
+        emptyBody:
+          "Khi có bài viết mới gắn thẻ này, chúng sẽ hiển thị tại đây.",
+        browseCategories: "Xem tất cả bài viết",
+        backHome: "Về trang chủ",
+        otherTags: "Thẻ khác",
+        viewAllCategories: "Xem tất cả chuyên mục",
+      };
 
   return (
-    <div className="flex w-full max-w-[1280px] flex-col gap-8">
-      <section className="rounded-[28px] border border-gray-200 bg-white px-6 py-8 shadow-sm dark:border-gray-800 dark:bg-surface-dark md:px-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-              {copy.label}
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-text-main dark:text-white">
+    <div className="flex w-full max-w-[1056px] flex-col gap-10 pb-8 md:gap-12">
+      {/* ── Quiet Tag Header ── */}
+      <header className="space-y-4 border-b border-border pb-8">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted"
+        >
+          <Link
+            href={withLocale("/", resolvedLocale)}
+            className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {copy.breadcrumbHome}
+          </Link>
+          <ChevronRight
+            className="size-3.5 text-text-faint"
+            aria-hidden="true"
+          />
+          <Link
+            href={withLocale("/category", resolvedLocale)}
+            className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {copy.breadcrumbArticles}
+          </Link>
+          <ChevronRight
+            className="size-3.5 text-text-faint"
+            aria-hidden="true"
+          />
+          <span className="font-medium text-text" aria-current="page">
+            #{tag.name}
+          </span>
+        </nav>
+
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+            {copy.label}
+          </p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <h1 className="text-[clamp(1.875rem,4vw,2.5rem)] font-bold leading-[1.18] tracking-[-0.015em] text-text">
               #{tag.name}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm text-text-sub dark:text-gray-400">
-              {copy.description}
-            </p>
+            <span className="text-sm text-text-faint tabular-nums">
+              {copy.count}
+            </span>
           </div>
-          <div className="inline-flex items-center rounded-full border border-gray-200 bg-background-light px-4 py-2 text-sm font-medium text-text-sub dark:border-gray-700 dark:bg-background-dark dark:text-gray-300">
-            {copy.count}
-          </div>
-        </div>
-      </section>
-
-      {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-300 bg-white/70 px-6 py-12 text-center dark:border-gray-700 dark:bg-surface-dark/60">
-          <h2 className="text-lg font-semibold text-text-main dark:text-white">
-            {copy.emptyTitle}
-          </h2>
-          <p className="mt-2 text-sm text-text-sub dark:text-gray-400">
-            {copy.emptyBody}
+          <p className="max-w-[62ch] text-sm leading-relaxed text-text-muted sm:text-base">
+            {copy.description}
           </p>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-4">
-          {posts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
-      )}
+      </header>
+
+      {/* ── Editorial List + Static Related Tags Sidebar ── */}
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <section aria-labelledby="tag-posts-heading" className="min-w-0">
+          <h2 id="tag-posts-heading" className="sr-only">
+            {copy.postsHeading}
+          </h2>
+
+          {posts.length === 0 ? (
+            <div className="rounded-md border border-border bg-surface px-6 py-12 text-center">
+              <h3 className="text-base font-semibold text-text">
+                {copy.emptyTitle}
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-text-muted">
+                {copy.emptyBody}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href={withLocale("/category", resolvedLocale)}
+                  className="inline-flex min-h-[40px] items-center rounded-sm bg-accent px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                >
+                  {copy.browseCategories}
+                </Link>
+                <Link
+                  href={withLocale("/", resolvedLocale)}
+                  className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  {copy.backHome}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {posts.map((post) => (
+                <PostCard key={post.id} post={post} variant="row" />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ── Quiet Static Related Tags Sidebar ── */}
+        <aside className="min-w-0 border-t border-border pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          <div className="space-y-6 lg:sticky lg:top-24">
+            {relatedTags.length > 0 ? (
+              <section aria-labelledby="related-tags-heading">
+                <h2
+                  id="related-tags-heading"
+                  className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint"
+                >
+                  {copy.otherTags}
+                </h2>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {relatedTags.map((item) => {
+                    const cleanSlug = normalizeTagSlug(item.slug);
+                    return (
+                      <Link
+                        key={item.id}
+                        href={withLocale(`/tag/${cleanSlug}`, resolvedLocale)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                      >
+                        <span className="text-text-faint" aria-hidden="true">
+                          #
+                        </span>
+                        <span>{item.name}</span>
+                        {typeof item._count?.posts === "number" &&
+                        item._count.posts > 0 ? (
+                          <span className="text-[11px] text-text-faint tabular-nums">
+                            {item._count.posts}
+                          </span>
+                        ) : null}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
+
+            <div className="border-t border-border pt-6">
+              <Link
+                href={withLocale("/category", resolvedLocale)}
+                className="inline-flex min-h-[40px] items-center rounded text-sm font-medium text-accent transition-colors duration-150 hover:text-accent-hover hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {copy.viewAllCategories} →
+              </Link>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
