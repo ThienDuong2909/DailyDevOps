@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
+import { useDictionary } from "@/components/i18n/locale-provider";
 import { BlogHero } from "@/components/blog/home/blog-hero";
 import { BlogPostFeed } from "@/components/blog/home/blog-post-feed";
 import { BlogTopics } from "@/components/blog/home/blog-topics";
 import { NewsletterCta } from "@/components/blog/home/newsletter-cta";
 import { TrendingToolsPanel } from "@/components/blog/home/trending-tools-panel";
+import { Divider } from "@/components/ui/divider";
 import { useBlogPosts } from "@/hooks/use-blog-posts";
 import { apiClient } from "@/lib/api";
 import type { Category, Post } from "@/types";
@@ -22,7 +23,6 @@ export function BlogHomeContent({
   initialCategories,
   initialPopularPosts,
 }: BlogHomeContentProps = {}) {
-  const locale = useLocale();
   const dictionary = useDictionary();
   const [selectedTopic, setSelectedTopic] = useState("all");
   const hasInitialCategories =
@@ -112,24 +112,31 @@ export function BlogHomeContent({
   }, [featuredPost, posts, selectedTopic]);
 
   return (
-    <div className="flex w-full max-w-[1280px] flex-col gap-8">
+    <div className="flex w-full max-w-[1056px] flex-col gap-10 py-2 md:gap-12 md:py-4">
       <BlogHero isLoading={isLoading} post={featuredPost} />
-      <BlogTopics
-        isLoading={isLoadingTopics}
-        onSelect={setSelectedTopic}
-        selectedTopic={selectedTopic}
-        topics={topics}
-      />
-      <div className="flex flex-col gap-8 lg:flex-row">
-        <div className="flex-1">
-          <BlogPostFeed
-            isFallback={isFallback}
-            isLoading={isLoading}
-            posts={feedPosts}
-          />
+
+      <div className="space-y-8">
+        <BlogTopics
+          isLoading={isLoadingTopics}
+          onSelect={setSelectedTopic}
+          selectedTopic={selectedTopic}
+          topics={topics}
+        />
+
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+          <div className="min-w-0">
+            <BlogPostFeed
+              isFallback={isFallback}
+              isLoading={isLoading}
+              posts={feedPosts}
+            />
+          </div>
+          <TrendingToolsPanel initialPopularPosts={initialPopularPosts} />
         </div>
-        <TrendingToolsPanel initialPopularPosts={initialPopularPosts} />
       </div>
+
+      <Divider />
+
       <NewsletterCta />
     </div>
   );

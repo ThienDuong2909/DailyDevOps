@@ -4,7 +4,9 @@ import { PostCard } from "@/components/blog/post-card";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Skeleton } from "@/components/shared/skeleton";
+import { buttonVariants } from "@/components/ui/button";
 import { withLocale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
 import type { Post } from "@/types";
 
 interface BlogPostFeedProps {
@@ -26,72 +28,82 @@ export function BlogPostFeed({
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <section className="space-y-4" aria-busy="true">
         <SectionHeading title={dictionary.blog.recentPosts} />
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 9 }, (_, index) => (
+        <div className="divide-y divide-border border-t border-border">
+          {Array.from({ length: 6 }, (_, index) => (
             <div
               key={index}
-              className="overflow-hidden rounded-2xl border border-gray-200/80 bg-surface-light/80 shadow-[0_4px_20px_rgba(15,23,42,0.06)] backdrop-blur-md dark:border-gray-800/80 dark:bg-surface-dark/80"
+              className="flex flex-col gap-4 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
             >
-              <Skeleton className="aspect-[16/9] w-full rounded-none" />
-              <div className="space-y-3 px-5 pb-5 pt-4">
-                <Skeleton className="h-5 w-full" />
-                <Skeleton className="h-5 w-3/4" />
-                <div className="flex items-center gap-2 pt-1">
-                  <Skeleton className="size-7 rounded-full" />
-                  <Skeleton className="h-4 w-32" />
-                </div>
+              <div className="flex-1 space-y-2.5">
+                <Skeleton className="h-3.5 w-24 rounded" />
+                <Skeleton className="h-5 w-full rounded" />
+                <Skeleton className="h-5 w-3/4 rounded" />
+                <Skeleton className="h-4 w-5/6 rounded" />
+                <Skeleton className="h-3.5 w-32 rounded" />
               </div>
+              <Skeleton className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-44 md:w-48" />
             </div>
           ))}
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <section className="space-y-4">
       <SectionHeading
         title={dictionary.blog.recentPosts}
         action={
           <Link
             href={withLocale("/category", locale)}
-            className="theme-glow-button inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded text-sm font-medium text-accent transition-colors duration-150 hover:text-accent-hover hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
-            {dictionary.blog.viewAll}
-            <ArrowRight className="size-4" />
+            <span>{dictionary.blog.viewAll}</span>
+            <ArrowRight
+              className="size-4"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </Link>
         }
       />
+
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-200 bg-surface-light p-8 text-center dark:border-gray-700 dark:bg-surface-dark">
-          <h3 className="text-lg font-semibold text-text-main dark:text-white">
+        <div className="rounded-md border border-border bg-surface p-8 text-center">
+          <h3 className="text-base font-semibold text-text">
             {dictionary.blog.noTopicPostsTitle}
           </h3>
-          <p className="mt-2 text-sm text-text-sub dark:text-gray-400">
+          <p className="mt-2 text-sm text-text-muted">
             {dictionary.blog.noTopicPostsBody}
           </p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-3">
+          <div className="divide-y divide-border border-t border-border">
             {visiblePosts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard key={post.id} post={post} variant="row" />
             ))}
           </div>
+
           {hasMorePosts ? (
-            <div className="flex justify-center pt-2">
+            <div className="border-t border-border pt-6">
               <Link
                 href={withLocale("/category", locale)}
-                className="theme-glow-button inline-flex h-12 items-center justify-center rounded-xl px-6 text-sm font-semibold text-white"
+                className={cn(buttonVariants({ variant: "outline" }))}
               >
-                {dictionary.blog.viewAllPosts}
+                <span>{dictionary.blog.viewAllPosts}</span>
+                <ArrowRight
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           ) : null}
         </>
       )}
-    </div>
+    </section>
   );
 }

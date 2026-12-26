@@ -35,10 +35,11 @@ test.describe("Public smoke", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("link", { name: /Daily DevOps/i }),
+      page.getByRole("banner").getByRole("link", { name: /Daily DevOps/i }),
     ).toBeVisible();
     await expect(
       page
+        .getByRole("banner")
         .getByRole("navigation")
         .getByRole("link", { name: /^Newsletter$|^Bản tin$/i }),
     ).toBeVisible();
@@ -67,12 +68,20 @@ test.describe("Public smoke", () => {
       page.getByRole("button", { name: "Switch language" }),
     ).toHaveAttribute("title", "Language: Tiếng Việt");
 
+    const allTopicVi = page.getByRole("button", {
+      name: /^Tất cả bài viết$/i,
+    });
     const monitoringTopic = page.getByRole("button", {
       name: /^Monitoring$/i,
     });
     if ((await monitoringTopic.count()) > 0) {
+      await expect(allTopicVi.first()).toHaveAttribute("aria-pressed", "true");
       await monitoringTopic.first().click();
-      await expect(monitoringTopic.first()).toHaveClass(/theme-glow-button/);
+      await expect(monitoringTopic.first()).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect(allTopicVi.first()).toHaveAttribute("aria-pressed", "false");
     }
 
     await page.getByRole("button", { name: "Switch language" }).click();
@@ -83,7 +92,7 @@ test.describe("Public smoke", () => {
         res.request().method() === "POST" &&
         res.status() === 200,
     );
-    await page.getByRole("button", { name: /English/i }).click();
+    await page.getByRole("menuitemradio", { name: /English/i }).click();
     await setEnPromise;
 
     await expect(page).toHaveURL("/");
@@ -91,15 +100,18 @@ test.describe("Public smoke", () => {
       page.getByRole("button", { name: "Switch language" }),
     ).toHaveAttribute("title", "Language: English");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(
-      page.getByRole("button", { name: /^All articles$/i }),
-    ).toBeVisible();
+    const allTopicEn = page.getByRole("button", { name: /^All articles$/i });
+    await expect(allTopicEn).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /^Most read$/i }),
     ).toBeVisible();
 
     if ((await monitoringTopic.count()) > 0) {
-      await expect(monitoringTopic.first()).toHaveClass(/theme-glow-button/);
+      await expect(monitoringTopic.first()).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect(allTopicEn).toHaveAttribute("aria-pressed", "false");
     }
 
     const cookiesAfterEn = await context.cookies();
@@ -120,7 +132,7 @@ test.describe("Public smoke", () => {
         res.request().method() === "POST" &&
         res.status() === 200,
     );
-    await page.getByRole("button", { name: /Tiếng Việt/i }).click();
+    await page.getByRole("menuitemradio", { name: /Tiếng Việt/i }).click();
     await setViPromise;
 
     await expect(
@@ -168,7 +180,9 @@ test.describe("Public smoke", () => {
     await expect(
       page.getByRole("heading", { name: /Tham gia danh sách|Join the list/i }),
     ).toBeVisible();
-    await expect(page.getByPlaceholder(/Tên của bạn|Your name/i)).toBeVisible();
+    await expect(
+      page.getByPlaceholder(/Tên \(không bắt buộc\)|Name \(optional\)/i),
+    ).toBeVisible();
     await expect(
       page.getByPlaceholder(/Nhập email|Enter your email/i),
     ).toBeVisible();
