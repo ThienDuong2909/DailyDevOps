@@ -127,7 +127,11 @@ export function useFetchPostData(
           });
           setErrorMessage("");
         } else {
-          setErrorMessage("Khong the tai bai viet nay luc nay.");
+          setErrorMessage(
+            locale === "en"
+              ? "Could not load this article right now."
+              : "Không thể tải bài viết này lúc này.",
+          );
         }
         setPost(null);
       } finally {

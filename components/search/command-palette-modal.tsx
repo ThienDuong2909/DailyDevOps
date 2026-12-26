@@ -25,6 +25,11 @@ import {
   loadSearchIndex,
   type GroupedSearchResults,
 } from "@/lib/search/search-engine";
+import {
+  INITIAL_SELECTED_INDEX,
+  getNextSelectedIndex,
+  resolveEnterSelectedIndex,
+} from "@/lib/search/command-palette-nav";
 import { withLocale } from "@/lib/i18n/config";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -67,7 +72,7 @@ export function CommandPaletteModal({
     tags: [],
     totalMatches: 0,
   });
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(INITIAL_SELECTED_INDEX);
 
   const restoreFocus = useCallback(() => {
     const target = returnFocusRef?.current ?? previousActiveRef.current;
@@ -82,7 +87,7 @@ export function CommandPaletteModal({
       setTimeout(() => {
         setIsMounted(false);
         setQuery("");
-        setSelectedIndex(0);
+        setSelectedIndex(INITIAL_SELECTED_INDEX);
         onClose();
         if (shouldRestoreFocus) {
           restoreFocus();
@@ -110,7 +115,7 @@ export function CommandPaletteModal({
       const timer = setTimeout(() => {
         setIsMounted(false);
         setQuery("");
-        setSelectedIndex(0);
+        setSelectedIndex(INITIAL_SELECTED_INDEX);
       }, 150);
       return () => clearTimeout(timer);
     }
@@ -212,7 +217,7 @@ export function CommandPaletteModal({
     const trimmed = query.trim();
     if (!trimmed) {
       setResults({ posts: [], categories: [], tags: [], totalMatches: 0 });
-      setSelectedIndex(0);
+      setSelectedIndex(INITIAL_SELECTED_INDEX);
       return;
     }
 
@@ -220,7 +225,7 @@ export function CommandPaletteModal({
     if (engine.isReady()) {
       const searchRes = engine.search(trimmed, { limit: 8 });
       setResults(searchRes);
-      setSelectedIndex(0);
+      setSelectedIndex(INITIAL_SELECTED_INDEX);
     }
   }, [query]);
 
@@ -295,16 +300,20 @@ export function CommandPaletteModal({
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setSelectedIndex((prev) =>
-          prev < selectableItems.length - 1 ? prev + 1 : 0,
+          getNextSelectedIndex(prev, selectableItems.length, "down"),
         );
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setSelectedIndex((prev) =>
-          prev > 0 ? prev - 1 : selectableItems.length - 1,
+          getNextSelectedIndex(prev, selectableItems.length, "up"),
         );
       } else if (e.key === "Enter") {
         e.preventDefault();
-        const selected = selectableItems[selectedIndex];
+        const targetIndex = resolveEnterSelectedIndex(
+          selectedIndex,
+          selectableItems.length,
+        );
+        const selected = selectableItems[targetIndex];
         if (selected) {
           handleSelectItem(selected);
         }
@@ -713,7 +722,11 @@ export function CommandPaletteModal({
                     ),
                   );
                 }}
-                className="ml-auto inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className={cn(
+                  "ml-auto inline-flex items-center gap-1.5 rounded px-2 py-1 font-medium text-accent underline-offset-4 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  selectableItems[selectedIndex]?.type === "view-all" &&
+                    "bg-accent-soft underline",
+                )}
               >
                 <span>
                   {locale === "vi" ? "Xem tất cả kết quả" : "View all results"}

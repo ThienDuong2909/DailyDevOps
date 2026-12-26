@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { NewsletterSignupForm } from "@/components/blog/newsletter-signup-form";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { withLocale } from "@/lib/i18n/config";
@@ -8,6 +9,7 @@ export type NewsletterPageContentProps = {
 };
 
 const englishCopy = {
+  breadcrumbHome: "Home",
   eyebrow: "Newsletter",
   title: "Weekly notes for engineers shipping real infrastructure",
   intro:
@@ -34,6 +36,7 @@ const englishCopy = {
 };
 
 const vietnameseCopy = {
+  breadcrumbHome: "Trang chủ",
   eyebrow: "Bản tin",
   title: "Ghi chú hàng tuần cho kỹ sư đang vận hành hạ tầng thực tế",
   intro:
@@ -66,92 +69,109 @@ export function NewsletterPageContent({
   const copy = locale === "en" ? englishCopy : vietnameseCopy;
 
   return (
-    <div className="flex w-full max-w-[1280px] flex-col gap-8">
-      <section className="relative overflow-hidden rounded-[32px] bg-slate-950 px-6 py-10 text-white shadow-xl md:px-10 md:py-14">
-        <div
-          className="absolute inset-0 opacity-40"
-          style={{
-            background:
-              "radial-gradient(circle at top left, rgba(34,211,238,0.35), transparent 35%), radial-gradient(circle at 85% 10%, rgba(59,130,246,0.28), transparent 30%)",
-          }}
-        />
-        <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          <div className="space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
-              {copy.eyebrow}
-            </p>
-            <h1 className="max-w-3xl text-3xl font-black tracking-tight md:text-5xl">
-              {copy.title}
-            </h1>
-            <p className="max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-              {copy.intro}
-            </p>
-            <div className="flex flex-wrap gap-3 text-sm text-slate-200">
-              {copy.pills.map((pill) => (
-                <span
-                  key={pill}
-                  className="rounded-full border border-white/15 bg-white/10 px-4 py-2"
-                >
-                  {pill}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-[28px] border border-white/10 bg-white/10 p-6 backdrop-blur">
-            <h2 className="text-xl font-bold">{copy.joinTitle}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-300">
-              {copy.joinBody}
-            </p>
-            <NewsletterSignupForm
-              buttonClassName="bg-cyan-500 hover:bg-cyan-400"
-              buttonLabel={copy.buttonLabel}
-              className="mt-5"
-              helperText={copy.helperText}
-              inputClassName="bg-white"
-              stacked
+    <div className="flex w-full max-w-[1056px] flex-col gap-12 pb-8">
+      {/* ── Editorial Header + Quiet Signup Form ── */}
+      <section className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-12">
+        <div className="space-y-5">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs text-text-muted"
+          >
+            <Link
+              href={withLocale("/", locale)}
+              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {copy.breadcrumbHome}
+            </Link>
+            <ChevronRight
+              className="size-3.5 text-text-faint"
+              aria-hidden="true"
             />
-          </div>
+            <span className="font-medium text-text" aria-current="page">
+              {copy.eyebrow}
+            </span>
+          </nav>
+
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
+            {copy.eyebrow}
+          </p>
+
+          <h1 className="max-w-[22ch] text-[clamp(1.875rem,4vw,2.625rem)] font-bold leading-[1.18] tracking-[-0.015em] text-text">
+            {copy.title}
+          </h1>
+
+          <p className="max-w-[60ch] text-base leading-[1.7] text-text-muted">
+            {copy.intro}
+          </p>
+
+          <ul className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-sm text-text-faint">
+            {copy.pills.map((pill, idx) => (
+              <li key={pill} className="inline-flex items-center gap-3">
+                {idx > 0 ? <span aria-hidden="true">·</span> : null}
+                <span>{pill}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-md border border-border bg-surface p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-text">
+            {copy.joinTitle}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
+            {copy.joinBody}
+          </p>
+          <NewsletterSignupForm
+            buttonLabel={copy.buttonLabel}
+            className="mt-5"
+            helperText={copy.helperText}
+            showLabels
+            stacked
+            tone="surface"
+          />
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-3">
-        <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+      {/* ── Three Quiet Pillars ── */}
+      <section className="grid gap-8 md:grid-cols-3 md:gap-10">
+        <article className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.whatYouGet}
           </p>
-          <h2 className="mt-3 text-xl font-bold text-text-main dark:text-white">
+          <h2 className="text-lg font-semibold tracking-tight text-text">
             {copy.conciseTitle}
           </h2>
-          <p className="mt-3 text-sm leading-7 text-text-sub dark:text-gray-400">
+          <p className="text-sm leading-relaxed text-text-muted">
             {copy.conciseBody}
           </p>
         </article>
-        <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+
+        <article className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.readingModes}
           </p>
-          <h2 className="mt-3 text-xl font-bold text-text-main dark:text-white">
+          <h2 className="text-lg font-semibold tracking-tight text-text">
             {copy.rssTitle}
           </h2>
-          <p className="mt-3 text-sm leading-7 text-text-sub dark:text-gray-400">
+          <p className="text-sm leading-relaxed text-text-muted">
             {copy.rssBody}
           </p>
           <Link
-            className="mt-4 inline-flex text-sm font-semibold text-primary hover:text-blue-600"
+            className="inline-flex min-h-[36px] items-center rounded text-sm font-medium text-accent underline underline-offset-4 transition-colors duration-150 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             href={withLocale("/rss.xml", locale)}
           >
-            {copy.rssCta}
+            {copy.rssCta} →
           </Link>
         </article>
-        <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+
+        <article className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.subscriberControl}
           </p>
-          <h2 className="mt-3 text-xl font-bold text-text-main dark:text-white">
+          <h2 className="text-lg font-semibold tracking-tight text-text">
             {copy.leaveTitle}
           </h2>
-          <p className="mt-3 text-sm leading-7 text-text-sub dark:text-gray-400">
+          <p className="text-sm leading-relaxed text-text-muted">
             {copy.leaveBody}
           </p>
         </article>
