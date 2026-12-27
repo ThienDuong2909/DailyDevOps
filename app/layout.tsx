@@ -5,75 +5,15 @@ import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { SentryProvider } from "@/components/observability/sentry-provider";
 import { SITE_URL } from "@/lib/constants/site";
 import { getRequestLocale } from "@/lib/i18n/server";
-import { buildWebsiteJsonLd } from "@/lib/seo/public-metadata";
+import {
+  buildRootMetadata,
+  buildWebsiteJsonLd,
+} from "@/lib/seo/public-metadata";
 import "./globals.css";
 
 const siteUrl = SITE_URL;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "DevOps Blog - Automate Everything, Deploy Anywhere",
-    template: "%s | DevOps Blog",
-  },
-  description:
-    "The leading platform for DevOps insights, cloud-native technologies, and automation best practices. Expert articles on Kubernetes, CI/CD, Docker, and Cloud Architecture.",
-  keywords: [
-    "DevOps",
-    "Kubernetes",
-    "Docker",
-    "CI/CD",
-    "Cloud",
-    "Automation",
-    "Infrastructure as Code",
-    "Monitoring",
-    "Container Orchestration",
-  ],
-  authors: [{ name: "DevOps Team" }],
-  creator: "DevOps Blog Team",
-  publisher: "DevOps Blog",
-  alternates: {
-    canonical: siteUrl,
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    siteName: "DevOps Blog",
-    title: "DevOps Blog - Automate Everything, Deploy Anywhere",
-    description:
-      "Expert articles on Kubernetes, CI/CD, Cloud Architecture and DevOps best practices.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "DevOps Blog",
-    description: "The leading platform for DevOps insights",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  // Uncomment and fill your verification codes after registering with search engines:
-  // verification: {
-  //     google: 'YOUR_GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE',
-  //     yandex: 'YOUR_YANDEX_VERIFICATION_CODE',
-  // },
-  manifest: "/site.webmanifest",
-  icons: {
-    icon: [
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-  },
-};
+export const metadata: Metadata = buildRootMetadata(siteUrl);
 
 /**
  * JSON-LD: WebSite schema — enables Google sitelinks searchbox

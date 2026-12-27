@@ -2,6 +2,109 @@ import type { Metadata } from "next";
 import type { SiteLocale } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/constants/site";
 
+export const INDEXABLE_ROBOTS: Metadata["robots"] = {
+  index: true,
+  follow: true,
+  googleBot: {
+    index: true,
+    follow: true,
+    "max-video-preview": -1,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+  },
+};
+
+export function buildRootMetadata(siteUrl = SITE_URL): Metadata {
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: "DevOps Blog - Automate Everything, Deploy Anywhere",
+      template: "%s | DevOps Blog",
+    },
+    description:
+      "The leading platform for DevOps insights, cloud-native technologies, and automation best practices. Expert articles on Kubernetes, CI/CD, Docker, and Cloud Architecture.",
+    keywords: [
+      "DevOps",
+      "Kubernetes",
+      "Docker",
+      "CI/CD",
+      "Cloud",
+      "Automation",
+      "Infrastructure as Code",
+      "Monitoring",
+      "Container Orchestration",
+    ],
+    authors: [{ name: "DevOps Team" }],
+    creator: "DevOps Blog Team",
+    publisher: "DevOps Blog",
+    twitter: {
+      card: "summary_large_image",
+      title: "DevOps Blog",
+      description: "The leading platform for DevOps insights",
+    },
+    manifest: "/site.webmanifest",
+    icons: {
+      icon: [
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      ],
+      apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+  };
+}
+
+export function buildHomeMetadata(
+  locale: SiteLocale = "vi",
+  siteUrl = SITE_URL,
+): Metadata {
+  const isEnglish = locale === "en";
+  const title = isEnglish
+    ? "DevOps Blog - Automate Everything, Deploy Anywhere"
+    : "Daily DevOps — Automate Everything, Deploy Anywhere";
+  const description = isEnglish
+    ? "The leading platform for DevOps insights, Kubernetes guides, CI/CD pipelines, and cloud automation practices."
+    : "DevOps Blog — Nguồn tài liệu thực chiến dành cho kỹ sư DevOps, SRE và Platform Engineer. Chuyên sâu về Kubernetes, Docker, CI/CD, ArgoCD và Monitoring.";
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: siteUrl,
+    },
+    openGraph: {
+      type: "website",
+      locale: isEnglish ? "en_US" : "vi_VN",
+      title,
+      description,
+      url: siteUrl,
+      siteName: "DevOps Blog",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+    robots: INDEXABLE_ROBOTS,
+  };
+}
+
+export function buildNotFoundMetadata(locale: SiteLocale = "vi"): Metadata {
+  const isEnglish = locale === "en";
+  return {
+    title: isEnglish ? "Page Not Found" : "Không tìm thấy trang",
+    description: isEnglish
+      ? "The page you requested does not exist or is no longer publicly available."
+      : "Đường dẫn bạn truy cập không tồn tại hoặc không còn công khai.",
+    alternates: {
+      canonical: null,
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
+
 export function normalizeTagSlug(slug: string): string {
   return slug.replace(/^\/+/, "");
 }

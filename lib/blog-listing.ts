@@ -100,6 +100,9 @@ export function buildCategoryDetailMetadata({
   if (!category) {
     return {
       title: isEnglish ? "Category Not Found" : "Không tìm thấy chuyên mục",
+      alternates: {
+        canonical: null,
+      },
       robots: {
         index: false,
         follow: false,

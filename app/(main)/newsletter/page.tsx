@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/newsletter",
   },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default async function NewsletterPage() {
