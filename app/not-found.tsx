@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, FolderOpen, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -5,7 +6,10 @@ import { Container } from "@/components/ui/container";
 import { Divider } from "@/components/ui/divider";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getRequestLocale } from "@/lib/i18n/server";
+import { buildNotFoundMetadata } from "@/lib/seo/public-metadata";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = buildNotFoundMetadata("vi");
 
 export default async function NotFoundPage() {
   const locale = await getRequestLocale();

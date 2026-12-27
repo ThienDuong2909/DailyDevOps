@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  INDEXABLE_ROBOTS,
   ROBOTS_DISALLOWED_PATHS,
   buildContactMetadata,
+  buildHomeMetadata,
+  buildNotFoundMetadata,
+  buildRootMetadata,
   buildTagMetadata,
   buildWebsiteJsonLd,
   humanizeTagSlug,
@@ -10,6 +14,47 @@ import {
 } from "../../lib/seo/public-metadata";
 
 const SITE = "https://dailydevops.blog";
+
+test("buildRootMetadata omits global canonical, robots, and openGraph.url to prevent leaking homepage metadata onto 404 routes", () => {
+  const root = buildRootMetadata(SITE);
+  assert.equal(root.metadataBase?.toString(), `${SITE}/`);
+  assert.equal(root.alternates, undefined);
+  assert.equal(root.robots, undefined);
+  assert.equal(root.openGraph, undefined);
+  assert.deepEqual(root.title, {
+    default: "DevOps Blog - Automate Everything, Deploy Anywhere",
+    template: "%s | DevOps Blog",
+  });
+  assert.equal(root.manifest, "/site.webmanifest");
+});
+
+test("buildHomeMetadata sets homepage canonical, og:url, and index/follow robots for vi and en", () => {
+  const vi = buildHomeMetadata("vi", SITE);
+  assert.equal(vi.title, "Daily DevOps — Automate Everything, Deploy Anywhere");
+  assert.equal(vi.alternates?.canonical, SITE);
+  assert.equal(vi.openGraph?.url, SITE);
+  assert.deepEqual(vi.robots, INDEXABLE_ROBOTS);
+
+  const en = buildHomeMetadata("en", SITE);
+  assert.equal(en.title, "DevOps Blog - Automate Everything, Deploy Anywhere");
+  assert.equal(en.alternates?.canonical, SITE);
+  assert.equal(en.openGraph?.url, SITE);
+  assert.deepEqual(en.robots, INDEXABLE_ROBOTS);
+});
+
+test("buildNotFoundMetadata enforces noindex/nofollow, canonical null, and no og:url", () => {
+  const vi = buildNotFoundMetadata("vi");
+  assert.equal(vi.title, "Không tìm thấy trang");
+  assert.equal(vi.alternates?.canonical, null);
+  assert.deepEqual(vi.robots, { index: false, follow: false });
+  assert.equal(vi.openGraph, undefined);
+
+  const en = buildNotFoundMetadata("en");
+  assert.equal(en.title, "Page Not Found");
+  assert.equal(en.alternates?.canonical, null);
+  assert.deepEqual(en.robots, { index: false, follow: false });
+  assert.equal(en.openGraph, undefined);
+});
 
 test("buildContactMetadata returns dedicated contact title, canonical, OG, and noindex/follow for vi and en", () => {
   const vi = buildContactMetadata("vi", SITE);

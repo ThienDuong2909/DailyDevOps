@@ -7,25 +7,10 @@ import {
 } from "@/lib/api/server";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/constants/site";
+import { buildHomeMetadata } from "@/lib/seo/public-metadata";
 import type { Category, Post } from "@/types";
 
-export const metadata: Metadata = {
-  title: "Daily DevOps — Automate Everything, Deploy Anywhere",
-  description:
-    "DevOps Blog — Nguồn tài liệu thực chiến dành cho kỹ sư DevOps, SRE và Platform Engineer. Chuyên sâu về Kubernetes, Docker, CI/CD, ArgoCD và Monitoring.",
-  alternates: {
-    canonical: SITE_URL,
-  },
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    title: "Daily DevOps — Automate Everything, Deploy Anywhere",
-    description:
-      "DevOps Blog — Nguồn tài liệu thực chiến dành cho kỹ sư DevOps, SRE và Platform Engineer. Chuyên sâu về Kubernetes, Docker, CI/CD, ArgoCD và Monitoring.",
-    url: SITE_URL,
-    siteName: "DevOps Blog",
-  },
-};
+export const metadata: Metadata = buildHomeMetadata("vi", SITE_URL);
 
 export default async function MainHomePage({
   initialPosts,

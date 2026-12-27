@@ -13,7 +13,11 @@ import {
 import TagPage, {
   generateMetadata as generateTagMetadata,
 } from "@/app/(main)/tag/[slug]/page";
-import { buildContactMetadata } from "@/lib/seo/public-metadata";
+import {
+  buildContactMetadata,
+  buildHomeMetadata,
+  buildNotFoundMetadata,
+} from "@/lib/seo/public-metadata";
 import AuthorPage from "@/app/(main)/author/[username]/page";
 import ContactPage from "@/app/(main)/contact/page";
 import SearchPage from "@/app/(main)/search/page";
@@ -323,6 +327,9 @@ async function buildArticleMetadata(
         locale === "en"
           ? "The requested blog post could not be found."
           : "Không tìm thấy bài viết bạn yêu cầu.",
+      alternates: {
+        canonical: null,
+      },
       robots: {
         index: false,
         follow: false,
@@ -404,19 +411,7 @@ async function buildArticleMetadata(
 }
 
 function getHomeMetadata(locale: SiteLocale): Metadata {
-  return {
-    title:
-      locale === "en"
-        ? "DevOps Blog - Automate Everything, Deploy Anywhere"
-        : "Daily DevOps — Automate Everything, Deploy Anywhere",
-    description:
-      locale === "en"
-        ? "The leading platform for DevOps insights, Kubernetes guides, CI/CD pipelines, and cloud automation practices."
-        : "Nguồn tài liệu thực chiến dành cho kỹ sư DevOps, SRE và Platform Engineer: Kubernetes, Docker, CI/CD, ArgoCD và Monitoring.",
-    alternates: {
-      canonical: siteUrl,
-    },
-  };
+  return buildHomeMetadata(locale, siteUrl);
 }
 
 async function buildCategoryMetadata(
@@ -647,12 +642,7 @@ export async function generateMetadata({
     return metadata;
   }
 
-  const fallbackPath = buildCleanPath(`/${segments.join("/")}`);
-  return {
-    alternates: {
-      canonical: `${siteUrl}${fallbackPath}`,
-    },
-  };
+  return buildNotFoundMetadata(activeLocale);
 }
 
 export default async function LocalizedPage({
