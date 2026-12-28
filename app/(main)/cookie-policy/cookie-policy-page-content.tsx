@@ -61,14 +61,14 @@ export function CookiePolicyPageContent({
 
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-10 pb-8">
-      <header className="space-y-4 border-b border-border pb-8">
+      <header className="brush-rule space-y-4 pb-8">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-1.5 text-xs text-text-muted"
         >
           <Link
             href={withLocale("/", locale)}
-            className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link-quiet -my-2 shrink-0 py-2"
           >
             {copy.breadcrumbHome}
           </Link>
@@ -92,7 +92,7 @@ export function CookiePolicyPageContent({
         <p className="text-base leading-[1.7] text-text-muted">{copy.intro}</p>
       </header>
 
-      <div className="divide-y divide-border">
+      <div>
         {copy.sections.map((category, idx) => (
           <section
             key={category.title}

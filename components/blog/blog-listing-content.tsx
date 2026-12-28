@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, ChevronRight, RotateCcw, Search, X } from "lucide-react";
@@ -479,6 +479,16 @@ export function BlogListingContent({
     );
   }, [totalPages, currentPage]);
 
+  /* ── giữ tab đang chọn trong khung nhìn khi thanh chuyên mục cuộn ngang ── */
+  const categoryTabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = categoryTabsRef.current;
+    const activeTab = strip?.querySelector<HTMLElement>("[aria-current]");
+    if (!strip || !activeTab || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollLeft =
+      activeTab.offsetLeft - (strip.clientWidth - activeTab.offsetWidth) / 2;
+  }, [currentCategory, isLoadingCategories]);
+
   /* ── header copy ── */
   const isCategoryDetail = currentCategory !== "all";
   const headingTitle = isCategoryDetail
@@ -553,7 +563,7 @@ export function BlogListingContent({
           >
             <Link
               href={withLocale("/", locale)}
-              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-link-quiet -my-2 shrink-0 py-2"
             >
               {copy.breadcrumbHome}
             </Link>
@@ -563,7 +573,7 @@ export function BlogListingContent({
             />
             <Link
               href={withLocale("/category", locale)}
-              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-link-quiet -my-2 shrink-0 py-2"
             >
               {copy.breadcrumbArticles}
             </Link>
@@ -602,31 +612,26 @@ export function BlogListingContent({
         </div>
 
         {/* ── Category Navigation (Calm text + underline bar) ── */}
-        <nav
-          aria-label={copy.categoryNavLabel}
-          className="border-b border-border"
-        >
+        <nav aria-label={copy.categoryNavLabel}>
           {isLoadingCategories ? (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-3">
               {Array.from({ length: 6 }, (_, i) => (
                 <Skeleton
                   key={i}
-                  className="h-5 rounded-sm"
+                  className="h-5"
                   style={{ width: 64 + (i % 3) * 20 }}
                 />
               ))}
             </div>
           ) : (
-            <div className="scrollbar-hide -mb-px flex items-center gap-x-5 gap-y-1 overflow-x-auto sm:flex-wrap">
+            <div
+              ref={categoryTabsRef}
+              className="scrollbar-hide relative flex items-center overflow-x-auto sm:flex-wrap"
+            >
               <Link
                 href={withLocale("/category", locale)}
                 aria-current={currentCategory === "all" ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-[40px] shrink-0 items-center border-b-2 px-0.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-                  currentCategory === "all"
-                    ? "border-accent font-semibold text-text"
-                    : "border-transparent font-medium text-text-muted hover:text-text",
-                )}
+                className="ui-tab"
               >
                 {dictionary.blog.allCategories}
               </Link>
@@ -637,12 +642,7 @@ export function BlogListingContent({
                     key={cat.id}
                     href={withLocale(`/category/${cat.slug}`, locale)}
                     aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-[40px] shrink-0 items-center gap-1.5 border-b-2 px-0.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-                      isActive
-                        ? "border-accent font-semibold text-text"
-                        : "border-transparent font-medium text-text-muted hover:text-text",
-                    )}
+                    className="ui-tab gap-1.5"
                   >
                     <span>{cat.name}</span>
                     {typeof cat._count?.posts === "number" &&
@@ -674,14 +674,15 @@ export function BlogListingContent({
               placeholder={dictionary.blog.searchArticlesPlaceholder}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="min-h-[40px] w-full rounded-md border border-border-strong bg-surface py-2 pl-9 pr-10 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+              className="ui-field pl-9 pr-10"
             />
             {searchInput ? (
               <button
                 onClick={clearSearch}
-                className="absolute right-1 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-sm text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="ui-icon-btn absolute right-1 top-1/2 -translate-y-1/2"
                 type="button"
                 aria-label={dictionary.blog.clearSearch}
+                title={dictionary.blog.clearSearch}
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -691,7 +692,7 @@ export function BlogListingContent({
           <div
             role="group"
             aria-label={copy.sortLabel}
-            className="inline-flex w-fit items-center gap-1 rounded-md border border-border bg-surface-muted p-1"
+            className="inline-flex w-fit items-center gap-2"
           >
             {(Object.entries(sortOptions) as [SortOption, SortConfig][]).map(
               ([key, config]) => {
@@ -702,12 +703,8 @@ export function BlogListingContent({
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => updateUrl({ sort: key, page: "1" })}
-                    className={cn(
-                      "inline-flex min-h-[34px] items-center rounded-sm px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                      isActive
-                        ? "bg-surface font-semibold text-text"
-                        : "text-text-muted hover:text-text",
-                    )}
+                    data-label={config.label}
+                    className="ui-tab"
                   >
                     {config.label}
                   </button>
@@ -727,27 +724,24 @@ export function BlogListingContent({
           </h2>
 
           {isLoading ? (
-            <div className="divide-y divide-border" aria-busy="true">
+            <div aria-busy="true">
               {Array.from({ length: getSkeletonRowCount() }, (_, i) => (
                 <div
                   key={i}
                   className="flex flex-col gap-4 py-6 first:pt-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
                 >
                   <div className="min-w-0 flex-1 space-y-2.5">
-                    <Skeleton className="h-3.5 w-20 rounded-sm" />
-                    <Skeleton className="h-5 w-4/5 rounded-sm" />
-                    <Skeleton className="h-4 w-full rounded-sm" />
-                    <Skeleton className="h-3.5 w-32 rounded-sm" />
+                    <Skeleton className="h-3.5 w-20" />
+                    <Skeleton className="h-5 w-4/5" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-3.5 w-32" />
                   </div>
-                  <Skeleton className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-44 md:w-48" />
+                  <Skeleton className="aspect-[3/2] w-full shrink-0 sm:w-52 md:w-60" />
                 </div>
               ))}
             </div>
           ) : loadError ? (
-            <div
-              role="alert"
-              className="rounded-md border border-border bg-surface px-6 py-10 text-center"
-            >
+            <div role="alert" className="ui-panel px-6 py-10 text-center">
               <AlertCircle
                 className="mx-auto size-6 text-danger"
                 aria-hidden="true"
@@ -770,14 +764,14 @@ export function BlogListingContent({
                 </Button>
                 <Link
                   href={withLocale("/", locale)}
-                  className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="ui-btn ui-btn-secondary"
                 >
                   {copy.backHome}
                 </Link>
               </div>
             </div>
           ) : posts.length === 0 ? (
-            <div className="rounded-md border border-border bg-surface px-6 py-12 text-center">
+            <div className="ui-panel px-6 py-12 text-center">
               <h3 className="text-base font-semibold text-text">
                 {currentSearch
                   ? dictionary.blog.noSearchResults
@@ -807,14 +801,14 @@ export function BlogListingContent({
                 ) : null}
                 <Link
                   href={withLocale("/", locale)}
-                  className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="ui-btn ui-btn-secondary"
                 >
                   {copy.backHome}
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-border">
+            <div>
               {posts.map((post) => (
                 <PostCard key={post.id} post={post} variant="row" />
               ))}
@@ -825,7 +819,7 @@ export function BlogListingContent({
           {!isLoading && !loadError && totalPages > 1 ? (
             <nav
               aria-label={copy.paginationLabel}
-              className="mt-8 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+              className="brush-rule-top mt-8 flex flex-col gap-4 pt-7 sm:flex-row sm:items-center sm:justify-between"
             >
               <p className="text-sm text-text-muted tabular-nums">
                 {dictionary.blog.pageProgress
@@ -846,10 +840,8 @@ export function BlogListingContent({
                   aria-disabled={currentPage === 1}
                   tabIndex={currentPage === 1 ? -1 : undefined}
                   className={cn(
-                    "inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border border-border-strong bg-surface px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                    currentPage === 1
-                      ? "pointer-events-none opacity-45"
-                      : "text-text hover:border-accent hover:text-accent",
+                    "ui-chip min-w-[40px] justify-center text-sm",
+                    currentPage === 1 && "pointer-events-none",
                   )}
                 >
                   ←
@@ -872,12 +864,7 @@ export function BlogListingContent({
                       <Link
                         href={buildPageHref(pn)}
                         aria-current={isActive ? "page" : undefined}
-                        className={cn(
-                          "inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border px-3 text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                          isActive
-                            ? "border-accent bg-accent text-white"
-                            : "border-border-strong bg-surface text-text hover:border-accent hover:text-accent",
-                        )}
+                        className="ui-chip min-w-[40px] justify-center text-sm tabular-nums"
                       >
                         {pn}
                       </Link>
@@ -890,10 +877,8 @@ export function BlogListingContent({
                   aria-disabled={currentPage === totalPages}
                   tabIndex={currentPage === totalPages ? -1 : undefined}
                   className={cn(
-                    "inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border border-border-strong bg-surface px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                    currentPage === totalPages
-                      ? "pointer-events-none opacity-45"
-                      : "text-text hover:border-accent hover:text-accent",
+                    "ui-chip min-w-[40px] justify-center text-sm",
+                    currentPage === totalPages && "pointer-events-none",
                   )}
                 >
                   →
@@ -904,19 +889,19 @@ export function BlogListingContent({
         </section>
 
         {/* ── Quiet Sidebar (stacks below feed on mobile/tablet, sticky on desktop) ── */}
-        <aside className="min-w-0 border-t border-border pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <aside className="brush-rule-top min-w-0 pt-8 lg:pt-0 lg:before:hidden">
           <div className="space-y-8 lg:sticky lg:top-24">
             {/* ── Most Read ── */}
             {isLoadingPopular ? (
               <section aria-label={dictionary.blog.popularMostRead}>
-                <Skeleton className="h-3.5 w-28 rounded-sm" />
-                <div className="mt-4 divide-y divide-border">
+                <Skeleton className="h-3.5 w-28" />
+                <div className="mt-4">
                   {Array.from({ length: POPULAR_LIMIT }, (_, i) => (
                     <div key={i} className="flex items-start gap-3 py-3">
-                      <Skeleton className="mt-0.5 h-4 w-5 shrink-0 rounded-sm" />
+                      <Skeleton className="mt-0.5 h-4 w-5 shrink-0" />
                       <div className="min-w-0 flex-1 space-y-2">
-                        <Skeleton className="h-4 w-full rounded-sm" />
-                        <Skeleton className="h-3 w-20 rounded-sm" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-3 w-20" />
                       </div>
                     </div>
                   ))}
@@ -930,12 +915,12 @@ export function BlogListingContent({
                 >
                   {dictionary.blog.popularMostRead}
                 </h2>
-                <ol className="mt-3 divide-y divide-border">
+                <ol className="mt-3">
                   {popularPosts.map((post, idx) => (
                     <li key={post.id} className="py-3 first:pt-2 last:pb-0">
                       <Link
                         href={withLocale(`/${post.slug}`, locale)}
-                        className="group flex items-start gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                        className="group flex items-start gap-3"
                       >
                         <span
                           aria-hidden="true"
@@ -944,7 +929,7 @@ export function BlogListingContent({
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <span className="line-clamp-2 block text-sm font-medium leading-snug text-text transition-colors duration-150 group-hover:text-accent group-hover:underline group-hover:underline-offset-4">
+                          <span className="line-clamp-2 block text-sm font-medium leading-snug ui-link-title text-text">
                             {post.title}
                           </span>
                           <span className="mt-1 block text-xs text-text-faint tabular-nums">
@@ -965,26 +950,20 @@ export function BlogListingContent({
 
             {/* ── Static Topics / Tags ── */}
             {isLoadingTags ? (
-              <section
-                aria-label={dictionary.blog.tagCloudTitle}
-                className="border-t border-border pt-8"
-              >
-                <Skeleton className="h-3.5 w-24 rounded-sm" />
+              <section aria-label={dictionary.blog.tagCloudTitle}>
+                <Skeleton className="h-3.5 w-24" />
                 <div className="mt-4 flex flex-wrap gap-2">
                   {Array.from({ length: 8 }, (_, i) => (
                     <Skeleton
                       key={i}
-                      className="h-8 rounded-sm"
+                      className="h-8"
                       style={{ width: 58 + (i % 3) * 18 }}
                     />
                   ))}
                 </div>
               </section>
             ) : tagCloud.length > 0 ? (
-              <section
-                aria-labelledby="category-tags-heading"
-                className="border-t border-border pt-8"
-              >
+              <section aria-labelledby="category-tags-heading">
                 <h2
                   id="category-tags-heading"
                   className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint"
@@ -998,7 +977,7 @@ export function BlogListingContent({
                       <Link
                         key={tag.id}
                         href={withLocale(`/tag/${cleanSlug}`, locale)}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                        className="ui-chip gap-1"
                       >
                         <span className="text-text-faint" aria-hidden="true">
                           #
@@ -1022,11 +1001,8 @@ export function BlogListingContent({
 
       {/* ── Quiet Newsletter CTA Surface (aligned with Phase 4 NewsletterCta) ── */}
       {!isAuthenticated ? (
-        <section
-          aria-labelledby="category-newsletter-heading"
-          className="border-t border-border pt-10"
-        >
-          <div className="rounded-md border border-border bg-surface p-6 sm:p-8">
+        <section aria-labelledby="category-newsletter-heading">
+          <div className="ui-panel p-6 sm:p-8">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(440px,540px)] lg:items-center lg:gap-10">
               <div className="space-y-1.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
@@ -1044,11 +1020,10 @@ export function BlogListingContent({
               </div>
               <div className="min-w-0">
                 <NewsletterSignupForm
-                  buttonClassName="h-10 min-h-[40px] rounded px-5 sm:col-span-2 xl:col-span-1"
+                  buttonClassName="px-5 sm:col-span-2 xl:col-span-1"
                   buttonLabel={dictionary.blog.newsletterCtaButton}
                   formClassName="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
                   helperText={dictionary.blog.newsletterCtaHelper}
-                  inputClassName="h-10 min-h-[40px] w-full rounded border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
                   tone="surface"
                 />
               </div>

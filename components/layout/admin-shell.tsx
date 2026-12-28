@@ -42,7 +42,7 @@ export function AdminShell({
         aria-hidden={!mobileNavOpen}
         aria-label="Close admin navigation"
         className={cn(
-          "fixed inset-0 z-[70] bg-slate-950/45 backdrop-blur-sm transition-opacity lg:hidden",
+          "fixed inset-0 z-[70] bg-black/50 transition-opacity lg:hidden",
           mobileNavOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0",

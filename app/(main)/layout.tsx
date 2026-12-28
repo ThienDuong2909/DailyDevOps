@@ -14,10 +14,10 @@ export default async function MainLayout({
 
   return (
     <LocaleProvider locale={locale}>
-      <div className="relative flex min-h-screen w-full flex-col bg-bg text-text">
+      <div className="brush relative flex min-h-screen w-full flex-col bg-bg text-text">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:h-10 focus:items-center focus:rounded focus:bg-accent focus:px-4 focus:text-sm focus:font-semibold focus:text-white dark:focus:text-bg focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-bg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:min-h-[44px] focus:items-center focus:bg-action focus:px-4 focus:text-sm focus:font-semibold focus:text-white"
         >
           {locale === "vi"
             ? "Chuyển đến nội dung chính"

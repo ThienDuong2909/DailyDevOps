@@ -283,7 +283,7 @@ export default function AdminAccountPage() {
   if (!isInitialized || !isAuthenticated || !user) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <span className="size-10 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+        <span className="size-10 animate-spin border-2 border-primary/20 border-t-primary" />
       </div>
     );
   }
@@ -297,7 +297,7 @@ export default function AdminAccountPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6">
-      <section className="theme-panel overflow-hidden rounded-[28px]">
+      <section className="theme-panel overflow-hidden">
         <div className="flex flex-col gap-4 p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
@@ -311,7 +311,7 @@ export default function AdminAccountPage() {
               doi mat khau va bat tat MFA ma khong can roi khoi giao dien admin.
             </p>
           </div>
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 px-5 py-4">
+          <div className="border border-primary/20 bg-primary/5 px-5 py-4">
             <p className="text-xs uppercase tracking-[0.2em] text-primary">
               Current admin
             </p>
@@ -324,10 +324,7 @@ export default function AdminAccountPage() {
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        <form
-          onSubmit={handleProfileSave}
-          className="theme-panel rounded-3xl p-6"
-        >
+        <form onSubmit={handleProfileSave} className="theme-panel p-6">
           <h2 className="text-xl font-bold text-[color:var(--text-main-theme)]">
             Profile Details
           </h2>
@@ -348,7 +345,7 @@ export default function AdminAccountPage() {
                     firstName: event.target.value,
                   }))
                 }
-                className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+                className="ui-field"
                 required
               />
             </div>
@@ -364,7 +361,7 @@ export default function AdminAccountPage() {
                     lastName: event.target.value,
                   }))
                 }
-                className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+                className="ui-field"
                 required
               />
             </div>
@@ -375,7 +372,7 @@ export default function AdminAccountPage() {
               Avatar
             </label>
             <div className="mb-3 flex items-center gap-4">
-              <div className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-lg font-bold text-primary">
+              <div className="flex size-16 items-center justify-center overflow-hidden bg-primary/10 text-lg font-bold text-primary">
                 {pendingAvatarPreview ? (
                   <img
                     src={pendingAvatarPreview}
@@ -393,7 +390,7 @@ export default function AdminAccountPage() {
                   "A"
                 )}
               </div>
-              <label className="inline-flex cursor-pointer items-center rounded-xl border border-border-dark bg-[color:var(--surface-muted)] px-4 py-2 text-sm font-semibold text-[color:var(--text-main-theme)] transition-colors hover:border-primary hover:text-primary">
+              <label className="ui-btn ui-btn-secondary ui-btn-sm">
                 {isUploadingAvatar ? "Dang upload..." : "Upload avatar"}
                 <input
                   type="file"
@@ -427,7 +424,7 @@ export default function AdminAccountPage() {
                 }))
               }
               rows={5}
-              className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+              className="ui-field"
               placeholder="Admin bio, operational focus, ownership areas..."
             />
           </div>
@@ -435,19 +432,19 @@ export default function AdminAccountPage() {
           <button
             type="submit"
             disabled={isSavingProfile}
-            className="mt-6 inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90 disabled:opacity-60"
+            className="ui-btn ui-btn-primary mt-6"
           >
             {saveProfileLabel}
           </button>
         </form>
 
         <div className="space-y-6">
-          <div className="theme-panel rounded-3xl p-6">
+          <div className="theme-panel p-6">
             <h2 className="text-xl font-bold text-[color:var(--text-main-theme)]">
               Account Summary
             </h2>
             <div className="mt-5 space-y-3">
-              <div className="rounded-2xl border border-[color:var(--border-theme)] px-4 py-3">
+              <div className="border border-[color:var(--border-theme)] px-4 py-3">
                 <p className="theme-muted text-xs uppercase tracking-wide">
                   Role
                 </p>
@@ -455,7 +452,7 @@ export default function AdminAccountPage() {
                   {user.role}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[color:var(--border-theme)] px-4 py-3">
+              <div className="border border-[color:var(--border-theme)] px-4 py-3">
                 <p className="theme-muted text-xs uppercase tracking-wide">
                   Email verified
                 </p>
@@ -463,7 +460,7 @@ export default function AdminAccountPage() {
                   {user.emailVerifiedAt ? "Verified" : "Pending"}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[color:var(--border-theme)] px-4 py-3">
+              <div className="border border-[color:var(--border-theme)] px-4 py-3">
                 <p className="theme-muted text-xs uppercase tracking-wide">
                   Joined
                 </p>
@@ -471,7 +468,7 @@ export default function AdminAccountPage() {
                   {formatDate(user.createdAt)}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[color:var(--border-theme)] px-4 py-3">
+              <div className="border border-[color:var(--border-theme)] px-4 py-3">
                 <p className="theme-muted text-xs uppercase tracking-wide">
                   MFA status
                 </p>
@@ -482,10 +479,7 @@ export default function AdminAccountPage() {
             </div>
           </div>
 
-          <form
-            onSubmit={handlePasswordChange}
-            className="theme-panel rounded-3xl p-6"
-          >
+          <form onSubmit={handlePasswordChange} className="theme-panel p-6">
             <h2 className="text-xl font-bold text-[color:var(--text-main-theme)]">
               Change Password
             </h2>
@@ -499,7 +493,7 @@ export default function AdminAccountPage() {
                     currentPassword: event.target.value,
                   }))
                 }
-                className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+                className="ui-field"
                 placeholder="Current password"
                 required
               />
@@ -512,7 +506,7 @@ export default function AdminAccountPage() {
                     newPassword: event.target.value,
                   }))
                 }
-                className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+                className="ui-field"
                 placeholder="New password"
                 minLength={6}
                 required
@@ -526,7 +520,7 @@ export default function AdminAccountPage() {
                     confirmPassword: event.target.value,
                   }))
                 }
-                className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+                className="ui-field"
                 placeholder="Confirm new password"
                 minLength={6}
                 required
@@ -535,7 +529,7 @@ export default function AdminAccountPage() {
             <button
               type="submit"
               disabled={isChangingPassword}
-              className="mt-6 inline-flex h-11 items-center rounded-xl border border-border-dark bg-[color:var(--surface-muted)] px-5 text-sm font-semibold text-[color:var(--text-main-theme)] transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+              className="ui-btn ui-btn-secondary mt-6"
             >
               {isChangingPassword ? "Dang doi mat khau..." : "Change Password"}
             </button>
@@ -543,7 +537,7 @@ export default function AdminAccountPage() {
         </div>
       </section>
 
-      <section className="theme-panel rounded-3xl p-6">
+      <section className="theme-panel p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h2 className="text-xl font-bold text-[color:var(--text-main-theme)]">
@@ -555,10 +549,10 @@ export default function AdminAccountPage() {
             </p>
           </div>
           <span
-            className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
+            className={`ui-badge ${
               user.mfaEnabled
-                ? "border-green-500/30 bg-green-500/10 text-green-300"
-                : "border-yellow-500/30 bg-yellow-500/10 text-yellow-200"
+                ? "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300"
+                : "border-yellow-500/30 bg-yellow-500/10 text-yellow-800 dark:text-yellow-300"
             }`}
           >
             {user.mfaEnabled ? "Enabled" : "Not enabled"}
@@ -572,7 +566,7 @@ export default function AdminAccountPage() {
                 type="button"
                 onClick={() => void handleSetupMfa()}
                 disabled={isLoadingMfaSetup}
-                className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90 disabled:opacity-60"
+                className="ui-btn ui-btn-primary"
               >
                 {isLoadingMfaSetup ? "Dang tao QR..." : "Set Up MFA"}
               </button>
@@ -581,7 +575,7 @@ export default function AdminAccountPage() {
                 onSubmit={handleEnableMfa}
                 className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]"
               >
-                <div className="rounded-2xl border border-[color:var(--border-theme)] bg-[color:var(--surface-muted)] p-4">
+                <div className="border border-[color:var(--border-theme)] bg-[color:var(--surface-muted)] p-4">
                   <p className="theme-muted text-xs font-semibold uppercase tracking-wide">
                     Step 1
                   </p>
@@ -591,18 +585,18 @@ export default function AdminAccountPage() {
                   <img
                     src={mfaSetup.qrCodeDataUrl}
                     alt="MFA QR code"
-                    className="mt-4 h-56 w-56 rounded-2xl border border-[color:var(--border-theme)] bg-white p-3"
+                    className="mt-4 h-56 w-56 border border-[color:var(--border-theme)] bg-white p-3"
                   />
                   <p className="theme-muted mt-4 text-xs font-semibold uppercase tracking-wide">
                     Manual entry key
                   </p>
-                  <p className="mt-2 break-all rounded-xl border border-dashed border-[color:var(--border-theme)] px-3 py-3 font-mono text-sm text-[color:var(--text-main-theme)]">
+                  <p className="mt-2 break-all border border-dashed border-[color:var(--border-theme)] px-3 py-3 font-mono text-sm text-[color:var(--text-main-theme)]">
                     {mfaSetup.secret}
                   </p>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-[color:var(--text-main-theme)]">
+                  <div className="border border-primary/20 bg-primary/5 p-4 text-sm text-[color:var(--text-main-theme)]">
                     Sau khi scan xong, nhap lai mat khau hien tai va ma 6 so
                     dang hien tren authenticator de kich hoat MFA.
                   </div>
@@ -612,7 +606,7 @@ export default function AdminAccountPage() {
                     onChange={(event) =>
                       setMfaEnablePassword(event.target.value)
                     }
-                    className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+                    className="ui-field"
                     placeholder="Current password"
                     required
                   />
@@ -625,7 +619,7 @@ export default function AdminAccountPage() {
                     }
                     inputMode="numeric"
                     maxLength={6}
-                    className="theme-input w-full rounded-2xl px-4 py-3 font-mono text-sm tracking-[0.3em]"
+                    className="ui-field font-mono tracking-[0.3em]"
                     placeholder="123456"
                     required
                   />
@@ -634,14 +628,14 @@ export default function AdminAccountPage() {
                     <button
                       type="submit"
                       disabled={isEnablingMfa}
-                      className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90 disabled:opacity-60"
+                      className="ui-btn ui-btn-primary"
                     >
                       {isEnablingMfa ? "Dang bat MFA..." : "Enable MFA"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setMfaSetup(null)}
-                      className="inline-flex h-11 items-center rounded-xl border border-border-dark bg-[color:var(--surface-muted)] px-5 text-sm font-semibold text-[color:var(--text-main-theme)] transition-colors hover:border-primary hover:text-primary"
+                      className="ui-btn ui-btn-secondary"
                     >
                       Cancel setup
                     </button>
@@ -659,7 +653,7 @@ export default function AdminAccountPage() {
               type="password"
               value={mfaDisablePassword}
               onChange={(event) => setMfaDisablePassword(event.target.value)}
-              className="theme-input w-full rounded-2xl px-4 py-3 text-sm"
+              className="ui-field"
               placeholder="Current password"
               required
             />
@@ -672,14 +666,14 @@ export default function AdminAccountPage() {
               }
               inputMode="numeric"
               maxLength={6}
-              className="theme-input w-full rounded-2xl px-4 py-3 font-mono text-sm tracking-[0.3em]"
+              className="ui-field font-mono tracking-[0.3em]"
               placeholder="123456"
               required
             />
             <button
               type="submit"
               disabled={isDisablingMfa}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 px-5 text-sm font-semibold text-red-400 transition-colors hover:bg-red-500/15 disabled:opacity-60"
+              className="ui-btn ui-btn-danger-outline"
             >
               {isDisablingMfa ? "Dang tat MFA..." : "Disable MFA"}
             </button>

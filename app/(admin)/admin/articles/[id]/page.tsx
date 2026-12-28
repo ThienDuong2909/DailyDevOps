@@ -660,20 +660,20 @@ export default function ArticleEditPage() {
           key={item.key}
           type="button"
           onClick={() => handleFieldChange("featuredImage", item.url)}
-          className="group overflow-hidden rounded-lg border border-border-dark bg-[#1e293b] text-left transition-colors hover:border-primary"
+          className="group overflow-hidden border border-border bg-surface text-left transition-colors hover:border-accent"
         >
-          <div className="aspect-video overflow-hidden bg-[#0b1220]">
+          <div className="aspect-video overflow-hidden bg-surface-muted">
             <img
               src={getImageUrl(item.url)}
               alt={item.key}
-              className="h-full w-full object-cover transition-transform group-hover:scale-105"
+              className="h-full w-full object-cover"
             />
           </div>
           <div className="p-2">
-            <p className="truncate text-[11px] font-semibold text-white">
+            <p className="truncate text-[11px] font-semibold text-text">
               {item.key.split("/").pop()}
             </p>
-            <p className="mt-1 text-[10px] text-[#9dabb9]">
+            <p className="mt-1 text-[10px] text-text-muted">
               {Math.max(1, Math.round(item.size / 1024))} KB
             </p>
           </div>
@@ -1577,7 +1577,7 @@ export default function ArticleEditPage() {
 
   if (loading) {
     return (
-      <div className="theme-panel rounded-2xl p-8 text-sm theme-muted">
+      <div className="theme-panel p-8 text-sm theme-muted">
         Dang tai du lieu bai viet...
       </div>
     );
@@ -1585,14 +1585,14 @@ export default function ArticleEditPage() {
 
   if (errorMessage) {
     return (
-      <div className="theme-panel rounded-2xl p-8 text-center">
-        <span className="material-symbols-outlined mb-3 block text-4xl text-[#fa6238]">
+      <div className="theme-panel p-8 text-center">
+        <span className="material-symbols-outlined mb-3 block text-4xl text-danger">
           warning
         </span>
         <p className="theme-muted text-sm">{errorMessage}</p>
         <Link
           href="/admin/articles"
-          className="theme-glow-button mt-4 inline-flex h-10 items-center rounded-2xl px-4 text-sm font-bold"
+          className="ui-btn ui-btn-primary ui-btn-sm mt-4"
         >
           Quay lai danh sach
         </Link>
@@ -1647,13 +1647,13 @@ export default function ArticleEditPage() {
   let autoTranslatePanel: React.ReactNode = null;
   if (isEditingEnglishTranslation) {
     autoTranslatePanel = (
-      <div className="theme-panel-muted theme-border rounded-2xl border px-4 py-3 text-xs theme-muted flex items-center justify-between gap-3">
+      <div className="theme-panel-muted theme-border border px-4 py-3 text-xs theme-muted flex items-center justify-between gap-3">
         <span>{translationNoticeText}</span>
         <button
           type="button"
           onClick={() => void handleAutoTranslate()}
           disabled={isTranslating || isNewArticle}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-emerald-500 disabled:opacity-50"
+          className="ui-btn ui-btn-primary ui-btn-sm shrink-0"
         >
           <span
             className={`material-symbols-outlined text-[14px] ${isTranslating ? "animate-spin" : ""}`}
@@ -1671,7 +1671,7 @@ export default function ArticleEditPage() {
           type="button"
           onClick={() => void handleAutoTranslate()}
           disabled={isTranslating}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 bg-emerald-900/30 px-3 py-2 text-xs font-bold text-emerald-400 transition-colors hover:bg-emerald-900/60 disabled:opacity-50"
+          className="ui-btn ui-btn-secondary ui-btn-sm"
         >
           <span
             className={`material-symbols-outlined text-[14px] ${isTranslating ? "animate-spin" : ""}`}
@@ -1690,7 +1690,7 @@ export default function ArticleEditPage() {
         <div className="flex items-center gap-4">
           <Link
             href="/admin/articles"
-            className="theme-muted flex size-8 items-center justify-center rounded-full transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--text-main-theme)]"
+            className="ui-icon-btn hover:text-[color:var(--text-main-theme)]"
           >
             <span className="material-symbols-outlined">arrow_back</span>
           </Link>
@@ -1713,7 +1713,7 @@ export default function ArticleEditPage() {
           formState.status === "DRAFT" ? (
             <button
               onClick={() => void handleSubmitForReview()}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-violet-500/20 bg-violet-500/10 px-4 text-sm font-bold text-violet-200 transition-colors hover:bg-violet-500/20"
+              className="ui-btn ui-btn-secondary ui-btn-sm"
             >
               <span className="material-symbols-outlined text-[18px]">
                 rate_review
@@ -1727,7 +1727,7 @@ export default function ArticleEditPage() {
             <>
               <button
                 onClick={() => void handleReject()}
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-4 text-sm font-bold text-red-200 transition-colors hover:bg-red-500/20"
+                className="ui-btn ui-btn-danger-outline ui-btn-sm"
               >
                 <span className="material-symbols-outlined text-[18px]">
                   cancel
@@ -1736,7 +1736,7 @@ export default function ArticleEditPage() {
               </button>
               <button
                 onClick={() => void handleApprove()}
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-green-500/20 bg-green-500/10 px-4 text-sm font-bold text-green-200 transition-colors hover:bg-green-500/20"
+                className="ui-btn ui-btn-secondary ui-btn-sm"
               >
                 <span className="material-symbols-outlined text-[18px]">
                   task_alt
@@ -1754,7 +1754,7 @@ export default function ArticleEditPage() {
               onChange={(event) =>
                 setSelectedLocale(event.target.value as EditorLocale)
               }
-              className="theme-input h-9 rounded-lg px-3 text-sm"
+              className="ui-field w-auto"
             >
               <option value="vi">VI</option>
               <option value="en" disabled={isNewArticle}>
@@ -1766,7 +1766,7 @@ export default function ArticleEditPage() {
             <Link
               href={previewHref}
               target="_blank"
-              className="hidden h-9 items-center gap-2 rounded-lg border border-border-dark bg-[#283039] px-4 text-sm font-bold text-[#9dabb9] transition-colors hover:bg-[#3b4754] hover:text-white sm:inline-flex"
+              className="ui-btn ui-btn-secondary ui-btn-sm hidden sm:inline-flex"
             >
               <span className="material-symbols-outlined text-[18px]">
                 visibility
@@ -1777,7 +1777,7 @@ export default function ArticleEditPage() {
           <button
             onClick={() => void handleSave()}
             disabled={isSaving}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-colors hover:bg-primary/90 disabled:opacity-50"
+            className="ui-btn ui-btn-primary ui-btn-sm"
           >
             <span className="material-symbols-outlined text-[18px]">
               {saveButtonIcon}
@@ -1803,7 +1803,7 @@ export default function ArticleEditPage() {
               value={formState.title}
               onChange={(event) => handleTitleChange(event.target.value)}
               placeholder="Nhap tieu de bai viet..."
-              className="w-full border-0 border-b theme-border bg-transparent px-0 py-2 text-3xl font-bold text-[color:var(--text-main-theme)] placeholder-[color:var(--text-soft-theme)] transition-colors focus:border-primary focus:ring-0"
+              className="w-full border-0 border-b theme-border bg-transparent px-0 py-2 text-3xl font-bold text-[color:var(--text-main-theme)] placeholder-[color:var(--text-soft-theme)] transition-colors"
             />
             <div className="flex items-center gap-2 text-sm">
               <span className="select-none theme-muted">
@@ -1814,7 +1814,7 @@ export default function ArticleEditPage() {
                   type="text"
                   value={formState.slug}
                   onChange={(event) => handleSlugChange(event.target.value)}
-                  className="theme-input w-full rounded border px-2 py-1 text-xs font-mono theme-muted transition-all focus:text-[color:var(--text-main-theme)]"
+                  className="ui-field font-mono"
                 />
                 <button
                   onClick={handleGenerateSlug}
@@ -1829,7 +1829,7 @@ export default function ArticleEditPage() {
             </div>
           </div>
 
-          <div className="theme-panel rounded-2xl p-5">
+          <div className="theme-panel p-5">
             <label
               htmlFor={subtitleInputId}
               className="theme-muted mb-2 block text-xs font-medium uppercase"
@@ -1843,12 +1843,12 @@ export default function ArticleEditPage() {
                 handleFieldChange("subtitle", event.target.value)
               }
               rows={3}
-              className="theme-input w-full resize-none rounded-2xl px-4 py-3 text-sm"
+              className="ui-field resize-none"
               placeholder="Sub title ngan, mo ta nhanh goc nhin va gia tri cua bai viet..."
             />
           </div>
 
-          <div className="theme-panel flex flex-col gap-4 rounded-2xl p-5 shadow-sm">
+          <div className="theme-panel flex flex-col gap-4 p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-sm font-bold text-[color:var(--text-main-theme)]">
@@ -1864,16 +1864,14 @@ export default function ArticleEditPage() {
                   type="button"
                   onClick={() => void handleFormatContentByGemini()}
                   disabled={isFormattingContent}
-                  className="theme-panel-muted theme-border inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold text-primary transition-colors hover:border-primary/50 disabled:opacity-50"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                 >
                   <span className="material-symbols-outlined text-[14px]">
                     auto_fix_high
                   </span>
                   {isFormattingContent ? "Dang format..." : "AI Format"}
                 </button>
-                <span className="theme-border theme-muted rounded-full border px-2.5 py-1 font-mono text-[11px]">
-                  WYSIWYG
-                </span>
+                <span className="ui-badge font-mono">WYSIWYG</span>
               </div>
             </div>
 
@@ -1892,7 +1890,7 @@ export default function ArticleEditPage() {
               }
             />
 
-            <div className="theme-panel-muted theme-border grid gap-3 rounded-2xl border p-4 md:grid-cols-3">
+            <div className="theme-panel-muted theme-border grid gap-3 border p-4 md:grid-cols-3">
               <div>
                 <p className="theme-muted text-[11px] uppercase tracking-wide">
                   Words
@@ -1922,17 +1920,17 @@ export default function ArticleEditPage() {
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-4">
-          <div className="theme-panel rounded-2xl p-5 shadow-sm">
+          <div className="theme-panel p-5">
             <h3 className="mb-4 text-sm font-bold text-[color:var(--text-main-theme)]">
               Document Outline
             </h3>
-            <div className="theme-panel-muted theme-border rounded-2xl border p-4">
+            <div className="theme-panel-muted theme-border border p-4">
               {documentOutline.length ? (
                 <div className="space-y-1.5">
                   {documentOutline.map((item, index) => (
                     <div
                       key={`${item.text}-${index}`}
-                      className={`rounded-lg border-l-2 px-3 py-2 text-sm ${
+                      className={`border-l-2 px-3 py-2 text-sm ${
                         item.level === 3
                           ? "ml-4 border-transparent theme-muted"
                           : "border-primary/50 bg-primary/5 font-semibold text-[color:var(--text-main-theme)]"
@@ -1951,7 +1949,7 @@ export default function ArticleEditPage() {
             </div>
           </div>
 
-          <div className="theme-panel rounded-2xl p-5 shadow-sm">
+          <div className="theme-panel p-5">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-[color:var(--text-main-theme)]">
@@ -1968,7 +1966,7 @@ export default function ArticleEditPage() {
                     setSelectedDiffVersionId(versions[0]?.id || null);
                     setIsDiffModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-600 transition-colors hover:bg-cyan-500/20 dark:text-cyan-400"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                 >
                   <span className="material-symbols-outlined text-[16px]">
                     difference
@@ -1979,14 +1977,14 @@ export default function ArticleEditPage() {
             </div>
             <div className="space-y-3">
               {versions.length === 0 ? (
-                <div className="theme-panel-muted theme-border rounded-2xl border p-4 text-sm theme-muted">
+                <div className="theme-panel-muted theme-border border p-4 text-sm theme-muted">
                   Chua co version history cho bai viet nay.
                 </div>
               ) : (
                 versions.map((version) => (
                   <div
                     key={version.id}
-                    className="theme-panel-muted theme-border rounded-2xl border p-4"
+                    className="theme-panel-muted theme-border border p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -2015,7 +2013,7 @@ export default function ArticleEditPage() {
                             setSelectedDiffVersionId(version.id);
                             setIsDiffModalOpen(true);
                           }}
-                          className="theme-panel-muted theme-border inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold text-[color:var(--text-main-theme)] transition-colors hover:border-cyan-500 hover:text-cyan-500"
+                          className="ui-btn ui-btn-secondary ui-btn-sm"
                         >
                           <span className="material-symbols-outlined text-[16px]">
                             visibility
@@ -2025,7 +2023,7 @@ export default function ArticleEditPage() {
                         <button
                           type="button"
                           onClick={() => void handleRestoreVersion(version.id)}
-                          className="theme-panel-muted theme-border inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold text-[color:var(--text-main-theme)] transition-colors hover:border-primary hover:text-primary"
+                          className="ui-btn ui-btn-secondary ui-btn-sm"
                         >
                           <span className="material-symbols-outlined text-[16px]">
                             history
@@ -2040,7 +2038,7 @@ export default function ArticleEditPage() {
             </div>
           </div>
 
-          <div className="theme-panel rounded-2xl p-5 shadow-sm">
+          <div className="theme-panel p-5">
             <h3 className="mb-4 text-sm font-bold text-[color:var(--text-main-theme)]">
               Publishing
             </h3>
@@ -2061,7 +2059,7 @@ export default function ArticleEditPage() {
                       event.target.value as PostStatus,
                     )
                   }
-                  className="theme-input w-full cursor-pointer rounded-2xl px-3 py-2 text-sm"
+                  className="ui-field cursor-pointer"
                 >
                   <option value="DRAFT">Draft</option>
                   <option value="REVIEW">In Review</option>
@@ -2086,12 +2084,12 @@ export default function ArticleEditPage() {
                     onChange={(event) =>
                       handleFieldChange("scheduledAt", event.target.value)
                     }
-                    className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                    className="ui-field"
                   />
                 </div>
               ) : null}
 
-              <div className="theme-panel-muted theme-border rounded-2xl border px-4 py-3 text-xs theme-muted">
+              <div className="theme-panel-muted theme-border border px-4 py-3 text-xs theme-muted">
                 {article?.status === "REVIEW" ? (
                   <span>Bai viet dang cho duyet boi editor/admin.</span>
                 ) : article?.publishedAt ? (
@@ -2101,7 +2099,7 @@ export default function ArticleEditPage() {
                 )}
               </div>
               {article?.rejectionReason ? (
-                <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs text-red-200">
+                <div className="border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs text-red-700 dark:text-red-300">
                   Ly do tu choi: {article.rejectionReason}
                 </div>
               ) : null}
@@ -2111,7 +2109,7 @@ export default function ArticleEditPage() {
               <button
                 onClick={() => void handleDelete()}
                 disabled={isDeleting}
-                className="text-sm font-medium text-red-400 transition-colors hover:text-red-300 disabled:opacity-50"
+                className="text-sm font-medium text-red-700 dark:text-red-300 transition-colors hover:text-red-300 disabled:opacity-50"
               >
                 {isDeleting ? "Dang xoa..." : "Move to Trash"}
               </button>
@@ -2125,14 +2123,14 @@ export default function ArticleEditPage() {
             </div>
           </div>
 
-          <div className="theme-panel rounded-2xl p-5 shadow-sm">
+          <div className="theme-panel p-5">
             <h3 className="mb-4 text-sm font-bold text-[color:var(--text-main-theme)]">
               Author
             </h3>
-            <div className="theme-panel-muted theme-border rounded-2xl border p-3">
+            <div className="theme-panel-muted theme-border border p-3">
               {article?.author ? (
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-primary/15">
+                  <div className="flex size-10 items-center justify-center overflow-hidden bg-primary/15">
                     {article.author.avatar ? (
                       <img
                         src={getImageUrl(article.author.avatar)}
@@ -2162,7 +2160,7 @@ export default function ArticleEditPage() {
             </div>
           </div>
 
-          <div className="theme-panel rounded-2xl p-5 shadow-sm">
+          <div className="theme-panel p-5">
             <h3 className="mb-4 text-sm font-bold text-[color:var(--text-main-theme)]">
               Taxonomy
             </h3>
@@ -2183,7 +2181,7 @@ export default function ArticleEditPage() {
                   </button>
                 ) : null}
               </div>
-              <div className="theme-panel-muted theme-border custom-scrollbar max-h-56 space-y-2 overflow-y-auto rounded-2xl border p-3">
+              <div className="theme-panel-muted theme-border custom-scrollbar max-h-56 space-y-2 overflow-y-auto border p-3">
                 <label
                   htmlFor="article-category-none"
                   className="flex cursor-pointer items-center gap-2"
@@ -2195,7 +2193,7 @@ export default function ArticleEditPage() {
                     value=""
                     checked={formState.categoryId === ""}
                     onChange={() => handleFieldChange("categoryId", "")}
-                    className="rounded-full border-border-dark bg-[#283039] text-primary focus:ring-0 focus:ring-offset-0"
+                    className="ui-radio"
                   />
                   <span className="text-sm text-[color:var(--text-main-theme)]">
                     Khong chon category
@@ -2216,12 +2214,12 @@ export default function ArticleEditPage() {
                       onChange={() =>
                         handleFieldChange("categoryId", category.id)
                       }
-                      className="rounded-full border-border-dark bg-[#283039] text-primary focus:ring-0 focus:ring-offset-0"
+                      className="ui-radio"
                     />
                     <div className="flex items-center gap-2">
                       {category.color && (
                         <span
-                          className="h-3 w-3 rounded-full"
+                          className="h-3 w-3"
                           style={{ backgroundColor: category.color }}
                         ></span>
                       )}
@@ -2233,7 +2231,7 @@ export default function ArticleEditPage() {
                 ))}
               </div>
               {showCategoryCreator ? (
-                <div className="theme-panel-muted theme-border mt-3 space-y-3 rounded-2xl border p-3">
+                <div className="theme-panel-muted theme-border mt-3 space-y-3 border p-3">
                   <input
                     value={categoryDraft.name}
                     onChange={(event) =>
@@ -2242,7 +2240,7 @@ export default function ArticleEditPage() {
                         name: event.target.value,
                       }))
                     }
-                    className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                    className="ui-field"
                     placeholder="Ten category"
                   />
                   <input
@@ -2253,7 +2251,7 @@ export default function ArticleEditPage() {
                         slug: event.target.value,
                       }))
                     }
-                    className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                    className="ui-field"
                     placeholder="Slug tuy chon"
                   />
                   <textarea
@@ -2265,7 +2263,7 @@ export default function ArticleEditPage() {
                       }))
                     }
                     rows={3}
-                    className="theme-input w-full resize-none rounded-2xl px-3 py-2 text-sm"
+                    className="ui-field resize-none"
                     placeholder="Mo ta ngan"
                   />
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -2279,7 +2277,7 @@ export default function ArticleEditPage() {
                             color: event.target.value,
                           }))
                         }
-                        className="h-10 w-10 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                        className="h-10 w-10 shrink-0 cursor-pointer border-0 bg-transparent p-0"
                         title="Chon mau"
                       />
                       <input
@@ -2290,7 +2288,7 @@ export default function ArticleEditPage() {
                             color: event.target.value,
                           }))
                         }
-                        className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                        className="ui-field"
                         placeholder="#0ea5e9"
                       />
                     </div>
@@ -2302,7 +2300,7 @@ export default function ArticleEditPage() {
                           icon: event.target.value,
                         }))
                       }
-                      className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                      className="ui-field"
                       placeholder="Icon"
                     />
                   </div>
@@ -2311,7 +2309,7 @@ export default function ArticleEditPage() {
                       type="button"
                       onClick={() => void handleCreateCategory()}
                       disabled={isCreatingCategory}
-                      className="theme-glow-button inline-flex h-9 items-center rounded-2xl px-4 text-xs font-bold disabled:opacity-50"
+                      className="ui-btn ui-btn-primary ui-btn-sm"
                     >
                       {isCreatingCategory ? "Dang tao..." : "Luu category"}
                     </button>
@@ -2346,7 +2344,7 @@ export default function ArticleEditPage() {
                 </div>
               </div>
               {showTagCreator ? (
-                <div className="theme-panel-muted theme-border mb-3 space-y-3 rounded-2xl border p-3">
+                <div className="theme-panel-muted theme-border mb-3 space-y-3 border p-3">
                   <input
                     value={tagDraft.name}
                     onChange={(event) =>
@@ -2355,7 +2353,7 @@ export default function ArticleEditPage() {
                         name: event.target.value,
                       }))
                     }
-                    className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                    className="ui-field"
                     placeholder="Ten tag"
                   />
                   <input
@@ -2366,7 +2364,7 @@ export default function ArticleEditPage() {
                         slug: event.target.value,
                       }))
                     }
-                    className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                    className="ui-field"
                     placeholder="Slug tuy chon"
                   />
                   <div className="flex items-center gap-3">
@@ -2374,7 +2372,7 @@ export default function ArticleEditPage() {
                       type="button"
                       onClick={() => void handleCreateTag()}
                       disabled={isCreatingTag}
-                      className="theme-glow-button inline-flex h-9 items-center rounded-2xl px-4 text-xs font-bold disabled:opacity-50"
+                      className="ui-btn ui-btn-primary ui-btn-sm"
                     >
                       {isCreatingTag ? "Dang tao..." : "Luu tag"}
                     </button>
@@ -2388,7 +2386,7 @@ export default function ArticleEditPage() {
                   </div>
                 </div>
               ) : null}
-              <div className="theme-panel-muted theme-border custom-scrollbar max-h-56 space-y-2 overflow-y-auto rounded-2xl border p-3">
+              <div className="theme-panel-muted theme-border custom-scrollbar max-h-56 space-y-2 overflow-y-auto border p-3">
                 {tags.length === 0 ? (
                   <p className="theme-muted text-sm">
                     Chua co tag nao de gan cho bai viet.
@@ -2405,7 +2403,7 @@ export default function ArticleEditPage() {
                         type="checkbox"
                         checked={formState.tagIds.includes(tag.id)}
                         onChange={() => handleTagToggle(tag.id)}
-                        className="rounded border-border-dark bg-[#283039] text-primary focus:ring-0 focus:ring-offset-0"
+                        className="ui-check"
                       />
                       <span className="text-sm text-[color:var(--text-main-theme)]">
                         {tag.name}
@@ -2417,12 +2415,12 @@ export default function ArticleEditPage() {
             </div>
           </div>
 
-          <div className="theme-panel rounded-2xl p-5 shadow-sm">
+          <div className="theme-panel p-5">
             <h3 className="mb-4 text-sm font-bold text-[color:var(--text-main-theme)]">
               Featured Image
             </h3>
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <label className="theme-panel-muted theme-border inline-flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-semibold text-[color:var(--text-main-theme)] transition-colors hover:border-primary hover:text-primary">
+              <label className="ui-btn ui-btn-secondary ui-btn-sm">
                 <span className="material-symbols-outlined text-[18px]">
                   upload
                 </span>
@@ -2441,7 +2439,7 @@ export default function ArticleEditPage() {
                 disabled={
                   isGeneratingImage || isUploadingImage || isThumbnailJobRunning
                 }
-                className="theme-panel-muted theme-border inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-semibold text-[color:var(--text-main-theme)] transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
+                className="ui-btn ui-btn-secondary ui-btn-sm"
               >
                 <span className="material-symbols-outlined text-[18px]">
                   auto_awesome
@@ -2450,7 +2448,7 @@ export default function ArticleEditPage() {
               </button>
             </div>
             {thumbnailJob ? (
-              <div className="theme-panel-muted theme-border mb-3 rounded-2xl border p-3 text-xs">
+              <div className="theme-panel-muted theme-border mb-3 border p-3 text-xs">
                 <p className="font-semibold text-[color:var(--text-main-theme)]">
                   Thumbnail job: {thumbnailJob.status}
                 </p>
@@ -2465,9 +2463,9 @@ export default function ArticleEditPage() {
                 handleFieldChange("featuredImage", event.target.value)
               }
               placeholder="/api/v1/media/object/..."
-              className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+              className="ui-field"
             />
-            <div className="theme-panel-muted relative mt-4 aspect-video overflow-hidden rounded-2xl border border-dashed theme-border">
+            <div className="theme-panel-muted relative mt-4 aspect-video overflow-hidden border border-dashed theme-border">
               {formState.featuredImage ? (
                 <img
                   src={getImageUrl(formState.featuredImage)}
@@ -2480,7 +2478,7 @@ export default function ArticleEditPage() {
                 </div>
               )}
             </div>
-            <div className="theme-panel-muted theme-border mt-4 rounded-2xl border p-3">
+            <div className="theme-panel-muted theme-border mt-4 border p-3">
               <div className="mb-3 flex items-center justify-between">
                 <p className="theme-muted text-xs font-semibold uppercase tracking-wide">
                   Media library
@@ -2518,11 +2516,8 @@ export default function ArticleEditPage() {
                           | "avatars",
                       )
                     }
-                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                      activeMediaFolder === option.value
-                        ? "bg-primary text-white"
-                        : "theme-panel border theme-border text-[color:var(--text-muted-theme)] hover:border-primary hover:text-primary"
-                    }`}
+                    aria-pressed={activeMediaFolder === option.value}
+                    className="ui-chip text-xs"
                   >
                     {option.label}
                   </button>
@@ -2553,19 +2548,6 @@ export default function ArticleEditPage() {
           await handleRestoreVersion(versionId, reason);
         }}
       />
-
-      <style jsx global>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: #111418;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #3b4754;
-          border-radius: 4px;
-        }
-      `}</style>
     </div>
   );
 }

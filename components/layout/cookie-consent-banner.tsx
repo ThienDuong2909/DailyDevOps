@@ -13,7 +13,6 @@ import {
   type ConsentPreferences,
 } from "@/lib/consent";
 import { withLocale } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
 
 export function CookieConsentBanner() {
   const locale = useLocale();
@@ -123,7 +122,7 @@ export function CookieConsentBanner() {
       aria-label={isVi ? "Tùy chọn Cookie" : "Cookie Consent"}
       className="fixed inset-x-3 bottom-3 z-40 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[400px]"
     >
-      <div className="rounded-md border border-border-strong bg-surface p-3.5 shadow-sm sm:p-4">
+      <div className="ui-popover p-3.5 sm:p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-text">
@@ -136,14 +135,14 @@ export function CookieConsentBanner() {
                   tùy chọn. Xem{" "}
                   <Link
                     href={withLocale("/cookie-policy", locale)}
-                    className="rounded font-medium text-accent underline underline-offset-2 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link font-medium"
                   >
                     Chính sách Cookie
                   </Link>{" "}
                   và{" "}
                   <Link
                     href={withLocale("/privacy-policy", locale)}
-                    className="rounded font-medium text-accent underline underline-offset-2 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link font-medium"
                   >
                     Bảo mật
                   </Link>
@@ -155,14 +154,14 @@ export function CookieConsentBanner() {
                   are optional. See{" "}
                   <Link
                     href={withLocale("/cookie-policy", locale)}
-                    className="rounded font-medium text-accent underline underline-offset-2 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link font-medium"
                   >
                     Cookie Policy
                   </Link>{" "}
                   and{" "}
                   <Link
                     href={withLocale("/privacy-policy", locale)}
-                    className="rounded font-medium text-accent underline underline-offset-2 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link font-medium"
                   >
                     Privacy
                   </Link>
@@ -175,8 +174,9 @@ export function CookieConsentBanner() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="-mr-1 -mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-icon-btn -mr-2 -mt-2"
             aria-label={isVi ? "Đóng" : "Dismiss"}
+            title={isVi ? "Đóng" : "Dismiss"}
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -190,7 +190,7 @@ export function CookieConsentBanner() {
             aria-expanded={isCustomizing}
             aria-controls="cookie-customize-panel"
             onClick={() => setIsCustomizing((prev) => !prev)}
-            className="inline-flex min-h-[38px] items-center rounded-sm px-2.5 text-xs font-medium text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+            className="ui-btn ui-btn-ghost ui-btn-sm"
           >
             {isCustomizing
               ? isVi
@@ -211,7 +211,7 @@ export function CookieConsentBanner() {
                 marketing: false,
               })
             }
-            className="inline-flex min-h-[38px] items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+            className="ui-btn ui-btn-secondary ui-btn-sm"
           >
             {isVi ? "Chỉ thiết yếu" : "Essential only"}
           </button>
@@ -226,7 +226,7 @@ export function CookieConsentBanner() {
                 marketing: false,
               })
             }
-            className="inline-flex min-h-[38px] items-center rounded-sm bg-accent px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
+            className="ui-btn ui-btn-primary ui-btn-sm"
           >
             {isVi ? "Đồng ý tất cả" : "Accept all"}
           </button>
@@ -236,7 +236,7 @@ export function CookieConsentBanner() {
         {isCustomizing ? (
           <div
             id="cookie-customize-panel"
-            className="mt-3 space-y-2.5 border-t border-border pt-3 text-xs"
+            className="brush-rule-top mt-3 space-y-2.5 pt-3 text-xs"
           >
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -254,7 +254,7 @@ export function CookieConsentBanner() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-border pt-2.5">
+            <div className="flex items-center justify-between gap-3 pt-2.5">
               <div>
                 <p className="font-medium text-text">
                   {isVi ? "Cookie phân tích" : "Analytics cookies"}
@@ -275,32 +275,18 @@ export function CookieConsentBanner() {
                     analytics: !curr.analytics,
                   }))
                 }
-                className={cn(
-                  "relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-                  preferences.analytics
-                    ? "border-accent bg-accent"
-                    : "border-border-strong bg-surface-muted",
-                )}
+                className="ui-switch"
                 aria-label={
                   isVi ? "Bật tắt cookie phân tích" : "Toggle analytics cookies"
                 }
-              >
-                <span
-                  className={cn(
-                    "inline-block size-4 rounded-full transition-transform duration-150",
-                    preferences.analytics
-                      ? "translate-x-5 bg-white"
-                      : "translate-x-0.5 bg-text-muted",
-                  )}
-                />
-              </button>
+              />
             </div>
 
             <button
               type="button"
               disabled={isSaving}
               onClick={() => void persistConsent("customized", preferences)}
-              className="mt-1 inline-flex min-h-[38px] w-full items-center justify-center rounded-sm bg-accent px-3 text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
+              className="ui-btn ui-btn-primary ui-btn-sm mt-1 w-full"
             >
               {isVi ? "Lưu cài đặt tùy chọn" : "Save preferences"}
             </button>

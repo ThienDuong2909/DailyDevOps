@@ -38,16 +38,16 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="bg-background-dark text-white">
+      <body className="bg-bg text-text">
         <div className="flex min-h-screen items-center justify-center p-6">
-          <div className="w-full max-w-xl rounded-3xl border border-border-dark bg-[#111418] p-8 shadow-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
+          <div className="ui-panel w-full max-w-xl p-6 sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               Application Error
             </p>
-            <h1 className="mt-3 text-3xl font-black tracking-tight">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
               Something went wrong while rendering this page
             </h1>
-            <p className="mt-4 text-sm leading-7 text-[#9dabb9]">
+            <p className="mt-4 text-sm leading-7 text-text-muted">
               The error has been captured for investigation when Sentry is
               enabled. You can retry the action or return to the homepage.
             </p>
@@ -60,15 +60,12 @@ export default function GlobalError({
                     reset();
                   }
                 }}
-                className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90"
+                className="ui-btn ui-btn-primary"
                 type="button"
               >
                 Try again
               </button>
-              <Link
-                href="/"
-                className="inline-flex h-11 items-center rounded-lg border border-border-dark bg-[#1e293b] px-5 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary"
-              >
+              <Link href="/" className="ui-btn ui-btn-secondary">
                 Back home
               </Link>
             </div>

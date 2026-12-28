@@ -179,7 +179,7 @@ export function VisualDiffModal({
     >
       {/* Dimmed backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/50  transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -187,12 +187,12 @@ export function VisualDiffModal({
       {/* Modal Dialog Window */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-[9999] flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-cyan-500/20 bg-[var(--surface-elevated)] shadow-2xl transition-all"
+        className="relative z-[9999] flex h-[90vh] w-full max-w-6xl flex-col ui-popover overflow-hidden"
       >
         {/* Top Header Bar */}
-        <div className="flex shrink-0 items-center justify-between border-b border-cyan-500/15 px-6 py-4 dark:border-cyan-500/20">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
+            <div className="flex size-10 items-center justify-center bg-accent-soft text-accent">
               <RotateCcw className="size-5" />
             </div>
             <div>
@@ -209,7 +209,7 @@ export function VisualDiffModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-[var(--text-muted-theme)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text-main-theme)]"
+            className="ui-icon-btn hover:text-[var(--text-main-theme)]"
             aria-label="Đóng"
           >
             <X className="size-5" />
@@ -217,7 +217,7 @@ export function VisualDiffModal({
         </div>
 
         {/* Toolbar & Controls Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-500/10 bg-[var(--surface-muted)] px-6 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[var(--surface-muted)] px-6 py-3 text-xs">
           {/* Version Selector Dropdown */}
           <div className="flex items-center gap-2">
             <span className="font-semibold text-[var(--text-muted-theme)]">
@@ -226,7 +226,7 @@ export function VisualDiffModal({
             <select
               value={selectedVersionId || ""}
               onChange={(e) => onSelectVersionId(e.target.value)}
-              className="rounded-xl border border-cyan-500/25 bg-[var(--surface-elevated)] px-3 py-1.5 font-medium text-[var(--text-main-theme)] shadow-xs focus:border-cyan-500 focus:outline-none"
+              className="ui-field w-auto"
             >
               {versions.map((v, idx) => (
                 <option key={v.id} value={v.id}>
@@ -238,7 +238,7 @@ export function VisualDiffModal({
             </select>
 
             <span className="text-[var(--text-muted-theme)]">vs.</span>
-            <span className="rounded-lg bg-cyan-500/10 px-2 py-1 font-bold text-cyan-600 dark:text-cyan-400">
+            <span className="bg-accent-soft px-2 py-1 font-bold text-accent">
               Bản thảo hiện tại (Draft)
             </span>
           </div>
@@ -247,24 +247,21 @@ export function VisualDiffModal({
           <div className="flex items-center gap-4">
             {/* Diff Stats Badge */}
             <div className="flex items-center gap-2 font-mono text-[11px]">
-              <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="bg-emerald-500/15 px-1.5 py-0.5 font-bold text-emerald-700 dark:text-emerald-300">
                 +{lineDiff.stats.added} dòng
               </span>
-              <span className="rounded bg-rose-500/15 px-1.5 py-0.5 font-bold text-rose-600 dark:text-rose-400">
+              <span className="bg-rose-500/15 px-1.5 py-0.5 font-bold text-rose-700 dark:text-rose-300">
                 -{lineDiff.stats.removed} dòng
               </span>
             </div>
 
             {/* Format toggle (Readable Text vs Raw HTML) */}
-            <div className="flex rounded-xl border border-cyan-500/20 bg-[var(--surface-elevated)] p-0.5">
+            <div className="flex border border-border-strong bg-surface">
               <button
                 type="button"
                 onClick={() => setDiffFormat("readable")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                  diffFormat === "readable"
-                    ? "bg-cyan-500 text-white shadow-xs"
-                    : "text-[var(--text-muted-theme)] hover:text-[var(--text-main-theme)]"
-                }`}
+                aria-pressed={diffFormat === "readable"}
+                className="ui-tab gap-1 text-xs"
               >
                 <FileText className="size-3.5" />
                 <span>Chữ thuần túy</span>
@@ -272,11 +269,8 @@ export function VisualDiffModal({
               <button
                 type="button"
                 onClick={() => setDiffFormat("html")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                  diffFormat === "html"
-                    ? "bg-cyan-500 text-white shadow-xs"
-                    : "text-[var(--text-muted-theme)] hover:text-[var(--text-main-theme)]"
-                }`}
+                aria-pressed={diffFormat === "html"}
+                className="ui-tab gap-1 text-xs"
               >
                 <Code2 className="size-3.5" />
                 <span>Mã HTML</span>
@@ -284,15 +278,12 @@ export function VisualDiffModal({
             </div>
 
             {/* View Mode toggle (Side-by-Side vs Unified) */}
-            <div className="flex rounded-xl border border-cyan-500/20 bg-[var(--surface-elevated)] p-0.5">
+            <div className="flex border border-border-strong bg-surface">
               <button
                 type="button"
                 onClick={() => setViewMode("unified")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                  viewMode === "unified"
-                    ? "bg-primary text-white shadow-xs"
-                    : "text-[var(--text-muted-theme)] hover:text-[var(--text-main-theme)]"
-                }`}
+                aria-pressed={viewMode === "unified"}
+                className="ui-tab gap-1 text-xs"
                 title="Xem dạng gộp dòng tuần tự"
               >
                 <List className="size-3.5" />
@@ -301,11 +292,8 @@ export function VisualDiffModal({
               <button
                 type="button"
                 onClick={() => setViewMode("side-by-side")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                  viewMode === "side-by-side"
-                    ? "bg-primary text-white shadow-xs"
-                    : "text-[var(--text-muted-theme)] hover:text-[var(--text-main-theme)]"
-                }`}
+                aria-pressed={viewMode === "side-by-side"}
+                className="ui-tab gap-1 text-xs"
                 title="Xem dạng 2 cột song song"
               >
                 <Columns className="size-3.5" />
@@ -318,14 +306,14 @@ export function VisualDiffModal({
         {/* Scrollable Comparison Body */}
         <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-[var(--border-soft-theme)] space-y-6">
           {isLoadingDetail && (
-            <div className="flex items-center justify-center gap-2 py-4 text-xs font-semibold text-cyan-600">
+            <div className="flex items-center justify-center gap-2 py-4 text-xs font-semibold text-accent">
               <Loader2 className="size-4 animate-spin" />
               <span>Đang nạp chi tiết phiên bản đã chọn...</span>
             </div>
           )}
 
           {/* Metadata Comparison Card */}
-          <div className="rounded-2xl border border-cyan-500/15 bg-[var(--surface-muted)] p-5">
+          <div className="border border-border bg-[var(--surface-muted)] p-5">
             <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text-muted-theme)]">
               So sánh Thông tin Cơ bản (Metadata)
             </h4>
@@ -333,28 +321,28 @@ export function VisualDiffModal({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {/* Title Comparison */}
               <div
-                className={`rounded-xl border p-3 ${
+                className={`border p-3 ${
                   titleChanged
                     ? "border-amber-500/40 bg-amber-500/5 dark:border-amber-400/30"
-                    : "border-cyan-500/10 bg-[var(--surface-elevated)]"
+                    : "border-border bg-[var(--surface-elevated)]"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted-theme)]">
                   <span>Tiêu đề bài viết</span>
                   {titleChanged && (
-                    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                    <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                       Có thay đổi
                     </span>
                   )}
                 </div>
                 <div className="mt-2 space-y-1.5 text-xs">
-                  <div className="flex items-start gap-1.5 text-rose-600 dark:text-rose-400">
+                  <div className="flex items-start gap-1.5 text-rose-700 dark:text-rose-300">
                     <span className="font-bold shrink-0">[Cũ]:</span>
                     <span className="line-through">
                       {fullVersion?.title || "(Trống)"}
                     </span>
                   </div>
-                  <div className="flex items-start gap-1.5 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex items-start gap-1.5 text-emerald-700 dark:text-emerald-300">
                     <span className="font-bold shrink-0">[Hiện tại]:</span>
                     <span>{currentArticle.title || "(Trống)"}</span>
                   </div>
@@ -363,28 +351,28 @@ export function VisualDiffModal({
 
               {/* Slug Comparison */}
               <div
-                className={`rounded-xl border p-3 ${
+                className={`border p-3 ${
                   slugChanged
                     ? "border-amber-500/40 bg-amber-500/5 dark:border-amber-400/30"
-                    : "border-cyan-500/10 bg-[var(--surface-elevated)]"
+                    : "border-border bg-[var(--surface-elevated)]"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted-theme)]">
                   <span>Đường dẫn (Slug)</span>
                   {slugChanged && (
-                    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                    <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                       Có thay đổi
                     </span>
                   )}
                 </div>
                 <div className="mt-2 space-y-1.5 font-mono text-xs">
-                  <div className="flex items-start gap-1.5 text-rose-600 dark:text-rose-400">
+                  <div className="flex items-start gap-1.5 text-rose-700 dark:text-rose-300">
                     <span className="font-bold shrink-0">[Cũ]:</span>
                     <span className="line-through">
                       /{fullVersion?.slug || ""}
                     </span>
                   </div>
-                  <div className="flex items-start gap-1.5 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex items-start gap-1.5 text-emerald-700 dark:text-emerald-300">
                     <span className="font-bold shrink-0">[Hiện tại]:</span>
                     <span>/{currentArticle.slug || ""}</span>
                   </div>
@@ -393,22 +381,22 @@ export function VisualDiffModal({
 
               {/* Subtitle / Excerpt Comparison */}
               <div
-                className={`rounded-xl border p-3 md:col-span-2 ${
+                className={`border p-3 md:col-span-2 ${
                   subtitleChanged
                     ? "border-amber-500/40 bg-amber-500/5 dark:border-amber-400/30"
-                    : "border-cyan-500/10 bg-[var(--surface-elevated)]"
+                    : "border-border bg-[var(--surface-elevated)]"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted-theme)]">
                   <span>Tóm tắt / Phụ đề bài viết</span>
                   {subtitleChanged && (
-                    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                    <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                       Có thay đổi
                     </span>
                   )}
                 </div>
                 <div className="mt-2 space-y-1.5 text-xs">
-                  <div className="flex items-start gap-1.5 text-rose-600 dark:text-rose-400">
+                  <div className="flex items-start gap-1.5 text-rose-700 dark:text-rose-300">
                     <span className="font-bold shrink-0">[Cũ]:</span>
                     <span className="line-through">
                       {fullVersion?.subtitle ||
@@ -416,7 +404,7 @@ export function VisualDiffModal({
                         "(Trống)"}
                     </span>
                   </div>
-                  <div className="flex items-start gap-1.5 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex items-start gap-1.5 text-emerald-700 dark:text-emerald-300">
                     <span className="font-bold shrink-0">[Hiện tại]:</span>
                     <span>{currentArticle.subtitle || "(Trống)"}</span>
                   </div>
@@ -425,40 +413,40 @@ export function VisualDiffModal({
 
               {/* Featured Image Comparison */}
               {imageChanged && (
-                <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 md:col-span-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                <div className="border border-amber-500/40 bg-amber-500/5 p-3 md:col-span-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
                     <ImageIcon className="size-4" />
                     <span>Ảnh đại diện (Featured Image) đã thay đổi</span>
                   </div>
                   <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <span className="text-[11px] font-semibold text-rose-500">
+                      <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">
                         Phiên bản cũ:
                       </span>
                       {fullVersion?.featuredImage ? (
                         <img
                           src={getImageUrl(fullVersion.featuredImage)}
                           alt="Old thumbnail"
-                          className="mt-1 h-32 w-full rounded-lg object-cover opacity-80"
+                          className="mt-1 h-32 w-full object-cover opacity-80"
                         />
                       ) : (
-                        <div className="mt-1 flex h-32 items-center justify-center rounded-lg border border-dashed border-rose-300 text-xs text-rose-400">
+                        <div className="mt-1 flex h-32 items-center justify-center border border-dashed border-rose-300 text-xs text-rose-700 dark:text-rose-300">
                           Không có ảnh
                         </div>
                       )}
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold text-emerald-500">
+                      <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                         Bản thảo hiện tại:
                       </span>
                       {currentArticle.featuredImage ? (
                         <img
                           src={getImageUrl(currentArticle.featuredImage)}
                           alt="Current thumbnail"
-                          className="mt-1 h-32 w-full rounded-lg object-cover shadow-sm"
+                          className="mt-1 h-32 w-full object-cover"
                         />
                       ) : (
-                        <div className="mt-1 flex h-32 items-center justify-center rounded-lg border border-dashed border-emerald-300 text-xs text-emerald-400">
+                        <div className="mt-1 flex h-32 items-center justify-center border border-dashed border-emerald-300 text-xs text-emerald-700 dark:text-emerald-300">
                           Không có ảnh
                         </div>
                       )}
@@ -470,8 +458,8 @@ export function VisualDiffModal({
           </div>
 
           {/* Content Diff Container */}
-          <div className="rounded-2xl border border-cyan-500/15 bg-[var(--surface-elevated)] overflow-hidden shadow-xs">
-            <div className="flex items-center justify-between border-b border-cyan-500/10 bg-[var(--surface-muted)] px-5 py-3">
+          <div className="border border-border bg-[var(--surface-elevated)] overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border bg-[var(--surface-muted)] px-5 py-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted-theme)]">
                 So sánh Nội dung Bài viết (
                 {diffFormat === "readable" ? "Văn bản thuần túy" : "Mã HTML"})
@@ -489,7 +477,7 @@ export function VisualDiffModal({
                     Nội dung hai phiên bản hoàn toàn giống nhau.
                   </div>
                 ) : (
-                  <div className="divide-y divide-cyan-500/5">
+                  <div className="divide-y divide-border">
                     {lineDiff.lines.map((line, idx) => {
                       if (line.type === "added") {
                         return (
@@ -500,7 +488,7 @@ export function VisualDiffModal({
                             <span className="w-8 shrink-0 select-none text-[10px] text-emerald-600/70">
                               +{line.newLineNumber}
                             </span>
-                            <span className="w-4 shrink-0 font-bold text-emerald-600">
+                            <span className="w-4 shrink-0 font-bold text-emerald-700 dark:text-emerald-300">
                               +
                             </span>
                             <span className="flex-1 whitespace-pre-wrap break-words">
@@ -519,7 +507,7 @@ export function VisualDiffModal({
                             <span className="w-8 shrink-0 select-none text-[10px] text-rose-600/70">
                               -{line.oldLineNumber}
                             </span>
-                            <span className="w-4 shrink-0 font-bold text-rose-600">
+                            <span className="w-4 shrink-0 font-bold text-rose-700 dark:text-rose-300">
                               -
                             </span>
                             <span className="flex-1 whitespace-pre-wrap break-words">
@@ -554,7 +542,7 @@ export function VisualDiffModal({
             {/* SIDE-BY-SIDE VIEW */}
             {viewMode === "side-by-side" && (
               <div className="overflow-x-auto p-4 font-mono text-xs leading-relaxed">
-                <div className="grid grid-cols-2 gap-4 border-b border-cyan-500/10 pb-2 mb-2 font-bold text-[11px] uppercase tracking-wider text-[var(--text-muted-theme)]">
+                <div className="grid grid-cols-2 gap-4 border-b border-border pb-2 mb-2 font-bold text-[11px] uppercase tracking-wider text-[var(--text-muted-theme)]">
                   <div>
                     Phiên bản cũ (
                     {fullVersion?.createdAt
@@ -570,12 +558,12 @@ export function VisualDiffModal({
                     Nội dung hai phiên bản hoàn toàn giống nhau.
                   </div>
                 ) : (
-                  <div className="divide-y divide-cyan-500/5">
+                  <div className="divide-y divide-border">
                     {sideBySideDiff.rows.map((row, idx) => (
                       <div key={idx} className="grid grid-cols-2 gap-4 py-1">
                         {/* Left Column (Old) */}
                         <div
-                          className={`flex items-start gap-2 rounded px-2 py-0.5 ${
+                          className={`flex items-start gap-2 px-2 py-0.5 ${
                             row.left?.type === "removed"
                               ? "bg-rose-500/10 text-rose-900 line-through dark:text-rose-200"
                               : "text-[var(--text-main-theme)]"
@@ -591,7 +579,7 @@ export function VisualDiffModal({
 
                         {/* Right Column (Current) */}
                         <div
-                          className={`flex items-start gap-2 rounded px-2 py-0.5 ${
+                          className={`flex items-start gap-2 px-2 py-0.5 ${
                             row.right?.type === "added"
                               ? "bg-emerald-500/10 text-emerald-900 font-medium dark:text-emerald-200"
                               : "text-[var(--text-main-theme)]"
@@ -614,7 +602,7 @@ export function VisualDiffModal({
         </div>
 
         {/* Safe Rollback Bottom Control Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-cyan-500/15 bg-[var(--surface-muted)] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-[var(--surface-muted)] px-6 py-4">
           <div className="flex flex-1 items-center gap-3 min-w-[280px] max-w-xl">
             <span className="text-xs font-semibold text-[var(--text-muted-theme)] shrink-0">
               Ghi chú Rollback:
@@ -624,7 +612,7 @@ export function VisualDiffModal({
               value={rollbackReason}
               onChange={(e) => setRollbackReason(e.target.value)}
               placeholder="Nhập lý do hoàn tác (tùy chọn, vd: Khôi phục trước sự cố sửa nhầm)..."
-              className="flex-1 rounded-xl border border-cyan-500/20 bg-[var(--surface-elevated)] px-3.5 py-2 text-xs text-[var(--text-main-theme)] placeholder:text-[var(--text-muted-theme)] focus:border-cyan-500 focus:outline-none"
+              className="ui-field flex-1"
             />
           </div>
 
@@ -633,7 +621,7 @@ export function VisualDiffModal({
               type="button"
               onClick={onClose}
               disabled={isRollingBack}
-              className="rounded-xl border border-cyan-500/25 bg-[var(--surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-main-theme)] transition-colors hover:bg-cyan-500/10"
+              className="ui-btn ui-btn-secondary ui-btn-sm"
             >
               Hủy bỏ
             </button>
@@ -642,7 +630,7 @@ export function VisualDiffModal({
               type="button"
               onClick={handleConfirmRollback}
               disabled={isRollingBack || !selectedVersionId}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-md transition-all hover:opacity-90 active:scale-95 disabled:opacity-50"
+              className="ui-btn ui-btn-primary ui-btn-sm"
             >
               {isRollingBack ? (
                 <>

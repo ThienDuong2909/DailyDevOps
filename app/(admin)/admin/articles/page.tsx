@@ -70,7 +70,7 @@ function getStatusBadge(status: string) {
     case "PUBLISHED":
       return {
         bg: "bg-green-500/10",
-        text: "text-green-400",
+        text: "text-green-700 dark:text-green-300",
         border: "border-green-500/20",
         dot: "bg-green-400",
         label: "Published",
@@ -78,7 +78,7 @@ function getStatusBadge(status: string) {
     case "DRAFT":
       return {
         bg: "bg-yellow-500/10",
-        text: "text-yellow-400",
+        text: "text-yellow-800 dark:text-yellow-300",
         border: "border-yellow-500/20",
         dot: "bg-yellow-400",
         label: "Draft",
@@ -86,7 +86,7 @@ function getStatusBadge(status: string) {
     case "REVIEW":
       return {
         bg: "bg-violet-500/10",
-        text: "text-violet-300",
+        text: "text-violet-700 dark:text-violet-300",
         border: "border-violet-500/20",
         dot: "bg-violet-300",
         label: "In Review",
@@ -94,23 +94,23 @@ function getStatusBadge(status: string) {
     case "ARCHIVED":
       return {
         bg: "bg-gray-500/10",
-        text: "text-gray-400",
+        text: "text-gray-700 dark:text-gray-300",
         border: "border-gray-500/20",
         dot: "bg-gray-400",
         label: "Archived",
       };
     case "SCHEDULED":
       return {
-        bg: "bg-cyan-500/10",
-        text: "text-cyan-400",
-        border: "border-cyan-500/20",
+        bg: "bg-accent-soft",
+        text: "text-cyan-700 dark:text-cyan-300",
+        border: "border-border",
         dot: "bg-cyan-400",
         label: "Scheduled",
       };
     default:
       return {
         bg: "bg-gray-500/10",
-        text: "text-gray-400",
+        text: "text-gray-700 dark:text-gray-300",
         border: "border-gray-500/20",
         dot: "bg-gray-400",
         label: status,
@@ -139,14 +139,14 @@ function getBatchResultStatusColor(status: string) {
 
 function getBatchResultStatusTextColor(status: string) {
   if (status === "success") {
-    return "text-green-400";
+    return "text-green-700 dark:text-green-300";
   }
 
   if (status === "skipped") {
-    return "text-yellow-400";
+    return "text-yellow-800 dark:text-yellow-300";
   }
 
-  return "text-red-400";
+  return "text-red-700 dark:text-red-300";
 }
 
 function getStatusAction(status: string) {
@@ -608,7 +608,7 @@ export default function ArticlesPage() {
             type="button"
             onClick={() => void handleBatchTranslate()}
             disabled={isBatchTranslating}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-emerald-700 bg-emerald-900/30 px-4 text-sm font-bold text-emerald-400 transition-colors hover:bg-emerald-900/60 disabled:opacity-50"
+            className="ui-btn ui-btn-secondary ui-btn-sm"
           >
             <span
               className={`material-symbols-outlined text-[18px] ${isBatchTranslating ? "animate-spin" : ""}`}
@@ -619,7 +619,7 @@ export default function ArticlesPage() {
               {isBatchTranslating ? "Dang dich..." : "Batch Translate EN"}
             </span>
           </button>
-          <label className="theme-panel-muted theme-border inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-bold text-[color:var(--text-main-theme)] transition hover:border-primary hover:text-primary">
+          <label className="ui-btn ui-btn-secondary ui-btn-sm">
             <span className="material-symbols-outlined text-[18px]">
               upload_file
             </span>
@@ -634,7 +634,7 @@ export default function ArticlesPage() {
           </label>
           <Link
             href="/admin/articles/new"
-            className="theme-glow-button inline-flex h-10 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold transition-opacity hover:opacity-95"
+            className="ui-btn ui-btn-primary ui-btn-sm"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             <span>Bai viet moi</span>
@@ -643,7 +643,7 @@ export default function ArticlesPage() {
       </div>
 
       {isImporting ? (
-        <div className="theme-panel rounded-2xl p-4">
+        <div className="theme-panel p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold text-[color:var(--text-main-theme)]">
@@ -655,9 +655,9 @@ export default function ArticlesPage() {
               {importProgress}%
             </span>
           </div>
-          <div className="theme-panel-muted mt-4 h-3 overflow-hidden rounded-full">
+          <div className="theme-panel-muted mt-4 h-3 overflow-hidden">
             <div
-              className="h-full rounded-full bg-[image:var(--primary-glow-theme)] transition-all duration-300"
+              className="h-full bg-action transition-all duration-300"
               style={{ width: `${importProgress}%` }}
             />
           </div>
@@ -665,7 +665,7 @@ export default function ArticlesPage() {
       ) : null}
 
       {batchResult ? (
-        <div className="theme-panel rounded-2xl p-4">
+        <div className="theme-panel p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold text-[color:var(--text-main-theme)]">
@@ -680,7 +680,7 @@ export default function ArticlesPage() {
             <button
               type="button"
               onClick={() => setBatchResult(null)}
-              className="theme-muted rounded-lg p-1 transition-colors hover:text-[color:var(--text-main-theme)]"
+              className="ui-icon-btn hover:text-[color:var(--text-main-theme)]"
             >
               <span className="material-symbols-outlined text-[18px]">
                 close
@@ -691,7 +691,7 @@ export default function ArticlesPage() {
             {batchResult.results.map((r) => (
               <div key={r.id} className="flex items-center gap-2 text-xs">
                 <span
-                  className={`size-2 rounded-full ${getBatchResultStatusColor(r.status)}`}
+                  className={`size-2 ${getBatchResultStatusColor(r.status)}`}
                 />
                 <span className="font-mono theme-muted">/{r.slug}</span>
                 <span className={getBatchResultStatusTextColor(r.status)}>
@@ -704,7 +704,7 @@ export default function ArticlesPage() {
         </div>
       ) : null}
 
-      <div className="theme-panel flex flex-col gap-4 rounded-2xl p-4 md:flex-row md:items-center md:justify-between">
+      <div className="theme-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 flex-col gap-4 sm:flex-row">
           <form
             onSubmit={handleSearch}
@@ -714,7 +714,7 @@ export default function ArticlesPage() {
               search
             </span>
             <input
-              className="theme-input w-full rounded-2xl py-2 pl-10 pr-4 text-sm"
+              className="ui-field pl-10"
               placeholder="Tim theo tieu de hoac slug..."
               type="text"
               value={searchInput}
@@ -722,7 +722,7 @@ export default function ArticlesPage() {
             />
           </form>
           <select
-            className="theme-input w-full cursor-pointer rounded-2xl px-4 py-2 text-sm sm:w-44"
+            className="ui-field cursor-pointer sm:w-44"
             value={statusFilter}
             onChange={(event) => {
               setStatusFilter(event.target.value);
@@ -741,7 +741,7 @@ export default function ArticlesPage() {
           <span className="theme-muted text-xs font-mono">{summaryText}</span>
           <button
             onClick={() => void fetchPosts(true)}
-            className="theme-muted rounded-lg p-2 transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--text-main-theme)]"
+            className="ui-icon-btn hover:text-[color:var(--text-main-theme)]"
             title="Lam moi danh sach"
           >
             <span
@@ -753,7 +753,7 @@ export default function ArticlesPage() {
         </div>
       </div>
 
-      <div className="theme-panel overflow-hidden rounded-2xl shadow-sm">
+      <div className="theme-panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead className="theme-border theme-muted border-b bg-[color:var(--surface-muted)] text-xs font-bold uppercase tracking-wider">
@@ -765,7 +765,7 @@ export default function ArticlesPage() {
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y theme-border text-sm text-[color:var(--text-main-theme)]">
+            <tbody className="divide-y divide-border text-sm text-[color:var(--text-main-theme)]">
               {loading ? (
                 <tr>
                   <td
@@ -781,7 +781,7 @@ export default function ArticlesPage() {
                     colSpan={5}
                     className="theme-muted px-6 py-16 text-center"
                   >
-                    <span className="material-symbols-outlined mb-2 block text-4xl text-[#fa6238]">
+                    <span className="material-symbols-outlined mb-2 block text-4xl text-danger">
                       warning
                     </span>
                     {errorMessage}
@@ -824,13 +824,14 @@ export default function ArticlesPage() {
 
                   let translateButtonClass: string;
                   if (isTranslating) {
-                    translateButtonClass = "text-emerald-400";
+                    translateButtonClass =
+                      "text-emerald-700 dark:text-emerald-300";
                   } else if (hasEnglishTranslation) {
                     translateButtonClass =
                       "cursor-not-allowed text-[color:var(--text-muted-theme)] opacity-40";
                   } else {
                     translateButtonClass =
-                      "text-emerald-400 hover:bg-emerald-500/10";
+                      "text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10";
                   }
 
                   return (
@@ -858,7 +859,7 @@ export default function ArticlesPage() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex size-8 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary ring-2 ring-[#283039]">
+                          <div className="flex size-8 items-center justify-center bg-primary/20 text-xs font-bold text-primary">
                             {getAuthorInitials(post)}
                           </div>
                           <div className="flex flex-col">
@@ -882,11 +883,9 @@ export default function ArticlesPage() {
                       </td>
                       <td className="px-6 py-4">
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${badge.bg} ${badge.text} ${badge.border}`}
+                          className={`ui-badge gap-1.5 ${badge.bg} ${badge.text} ${badge.border}`}
                         >
-                          <span
-                            className={`size-1.5 rounded-full ${badge.dot}`}
-                          />
+                          <span className={`size-1.5 ${badge.dot}`} />
                           {badge.label}
                         </span>
                       </td>
@@ -896,7 +895,7 @@ export default function ArticlesPage() {
                             type="button"
                             onClick={() => void handleTranslatePost(post)}
                             disabled={isTranslating || hasEnglishTranslation}
-                            className={`rounded-lg p-2 transition-colors ${translateButtonClass}`}
+                            className={`ui-icon-btn ${translateButtonClass}`}
                             title={translateTitle}
                             aria-label={translateTitle}
                           >
@@ -910,7 +909,7 @@ export default function ArticlesPage() {
                           </button>
                           <Link
                             href={`/admin/articles/${post.id}`}
-                            className="theme-muted rounded-lg p-2 transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--text-main-theme)]"
+                            className="ui-icon-btn hover:text-[color:var(--text-main-theme)]"
                             title="Edit article"
                           >
                             <span className="material-symbols-outlined text-[20px]">
@@ -933,7 +932,7 @@ export default function ArticlesPage() {
                                       toast.error("Khong the duyet bai viet");
                                     })
                                 }
-                                className="theme-muted rounded-lg p-2 transition-colors hover:bg-[color:var(--surface-muted)] hover:text-green-400"
+                                className="ui-icon-btn hover:text-green-400"
                                 title="Approve and publish"
                               >
                                 <span className="material-symbols-outlined text-[20px]">
@@ -959,7 +958,7 @@ export default function ArticlesPage() {
                                       toast.error("Khong the tu choi bai viet");
                                     });
                                 }}
-                                className="theme-muted rounded-lg p-2 transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[#fa6238]"
+                                className="ui-icon-btn hover:text-danger"
                                 title="Reject review"
                               >
                                 <span className="material-symbols-outlined text-[20px]">
@@ -994,7 +993,7 @@ export default function ArticlesPage() {
 
                                 void handleStatusChange(post, "PUBLISHED");
                               }}
-                              className={`theme-muted rounded-lg p-2 transition-colors hover:bg-[color:var(--surface-muted)] ${statusAction.colorClass}`}
+                              className={`ui-icon-btn ${statusAction.colorClass}`}
                               title={statusAction.title}
                             >
                               <span className="material-symbols-outlined text-[20px]">
@@ -1004,7 +1003,7 @@ export default function ArticlesPage() {
                           )}
                           <button
                             onClick={() => void handleDelete(post.id)}
-                            className="theme-muted rounded-lg p-2 transition-colors hover:bg-[color:var(--surface-muted)] hover:text-[#fa6238]"
+                            className="ui-icon-btn hover:text-danger"
                             title="Delete article"
                           >
                             <span className="material-symbols-outlined text-[20px]">
@@ -1038,7 +1037,7 @@ export default function ArticlesPage() {
               <button
                 onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
-                className="theme-panel-muted theme-border rounded-lg border px-3 py-1.5 text-sm font-medium theme-muted transition-colors hover:text-[color:var(--text-main-theme)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="ui-btn ui-btn-secondary ui-btn-sm"
               >
                 Previous
               </button>
@@ -1055,7 +1054,8 @@ export default function ArticlesPage() {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${currentPage === page ? "border-primary bg-primary text-white" : "theme-panel-muted theme-border theme-muted hover:text-[color:var(--text-main-theme)]"}`}
+                      aria-current={currentPage === page ? "page" : undefined}
+                      className="ui-chip min-w-[40px] justify-center text-sm tabular-nums"
                     >
                       {page}
                     </button>,
@@ -1068,7 +1068,7 @@ export default function ArticlesPage() {
                   setCurrentPage(Math.min(totalPages, currentPage + 1))
                 }
                 disabled={currentPage === totalPages}
-                className="theme-panel-muted theme-border rounded-lg border px-3 py-1.5 text-sm font-medium theme-muted transition-colors hover:text-[color:var(--text-main-theme)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="ui-btn ui-btn-secondary ui-btn-sm"
               >
                 Next
               </button>

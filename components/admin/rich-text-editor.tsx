@@ -248,7 +248,7 @@ function ToolbarButton({
       onClick={onClick}
       title={label}
       className={cn(
-        "theme-panel-muted theme-border inline-flex h-9 min-w-9 items-center justify-center rounded-2xl border px-3 theme-muted transition-colors hover:border-primary hover:text-[color:var(--text-main-theme)] disabled:cursor-not-allowed disabled:opacity-40",
+        "ui-btn ui-btn-secondary ui-btn-sm",
         active && "border-primary bg-primary/10 text-primary",
       )}
     >
@@ -356,7 +356,7 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         class:
-          "rich-editor prose prose-slate max-w-none min-h-[440px] focus:outline-none dark:prose-invert",
+          "rich-editor prose prose-slate max-w-none min-h-[440px] dark:prose-invert",
       },
       transformPastedHTML(html) {
         return html
@@ -595,7 +595,7 @@ export function RichTextEditor({
 
   if (!editor) {
     return (
-      <div className="theme-panel-muted theme-border min-h-[440px] rounded-2xl border p-4 text-sm theme-muted">
+      <div className="theme-panel-muted theme-border min-h-[440px] border p-4 text-sm theme-muted">
         Dang khoi tao editor...
       </div>
     );
@@ -972,10 +972,7 @@ export function RichTextEditor({
   };
 
   return (
-    <div
-      ref={editorShellRef}
-      className="theme-panel relative overflow-visible rounded-2xl shadow-sm"
-    >
+    <div ref={editorShellRef} className="theme-panel relative overflow-visible">
       <div className="theme-border bg-[color:var(--surface-base)] border-b px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           {headingOptions.map((heading) => (
@@ -1005,7 +1002,7 @@ export function RichTextEditor({
             </ToolbarButton>
           ))}
 
-          <label className="theme-panel-muted theme-border inline-flex h-9 items-center rounded-2xl border px-3 text-xs font-semibold text-[color:var(--text-main-theme)]">
+          <label className="ui-btn ui-btn-secondary ui-btn-sm">
             <span className="mr-2 theme-muted">Size</span>
             <select
               value={currentFontSize}
@@ -1021,7 +1018,7 @@ export function RichTextEditor({
             </select>
           </label>
 
-          <label className="theme-panel-muted theme-border inline-flex h-9 items-center rounded-2xl border px-3 text-xs font-semibold text-[color:var(--text-main-theme)]">
+          <label className="ui-btn ui-btn-secondary ui-btn-sm">
             <span className="mr-2 theme-muted">Font</span>
             <select
               value={currentFontFamily}
@@ -1220,11 +1217,11 @@ export function RichTextEditor({
           >
             <Link2 className="size-4" />
           </ToolbarButton>
-          <div className="theme-panel-muted theme-border inline-flex items-center gap-1 rounded-2xl border px-2 py-1">
+          <div className="theme-panel-muted theme-border inline-flex items-center gap-1 border px-2 py-1">
             <button
               type="button"
               onClick={() => setIsMediaPickerOpen(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-[color:var(--text-main-theme)] transition hover:text-primary"
+              className="inline-flex h-9 items-center gap-2 px-3 text-xs font-semibold text-[color:var(--text-main-theme)] transition hover:text-primary"
               title="Chen anh tu media library"
             >
               <CopyPlus className="size-4" />
@@ -1232,7 +1229,7 @@ export function RichTextEditor({
             </button>
             <label
               className={cn(
-                "inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl px-3 text-xs font-semibold text-[color:var(--text-main-theme)] transition hover:text-primary",
+                "inline-flex h-9 cursor-pointer items-center gap-2 px-3 text-xs font-semibold text-[color:var(--text-main-theme)] transition hover:text-primary",
                 isUploadingImage && "cursor-wait opacity-60",
                 !onImageUpload && "cursor-not-allowed opacity-40",
               )}
@@ -1248,7 +1245,7 @@ export function RichTextEditor({
                 disabled={!onImageUpload || isUploadingImage}
               />
             </label>
-            <div className="inline-flex h-9 items-center rounded-xl px-3 text-[11px] font-semibold text-[color:var(--text-muted-theme)]">
+            <div className="inline-flex h-9 items-center px-3 text-[11px] font-semibold text-[color:var(--text-muted-theme)]">
               Ctrl/Cmd + V
             </div>
           </div>
@@ -1285,12 +1282,12 @@ export function RichTextEditor({
               key={color}
               type="button"
               onClick={() => editor.chain().focus().setColor(color).run()}
-              className="size-7 rounded-full border theme-border-ghost transition-transform hover:scale-105"
+              className="size-7 border theme-border-ghost transition-colors hover:border-accent"
               style={{ backgroundColor: color }}
               title={color}
             />
           ))}
-          <label className="theme-panel-muted theme-border ml-2 inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs theme-muted">
+          <label className="ui-btn ui-btn-secondary ui-btn-sm ml-2">
             <span>Custom</span>
             <input
               type="color"
@@ -1300,7 +1297,7 @@ export function RichTextEditor({
                 setCustomColor(color);
                 editor.chain().focus().setColor(color).run();
               }}
-              className="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0"
+              className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
             />
           </label>
 
@@ -1316,15 +1313,15 @@ export function RichTextEditor({
                 editor.chain().focus().toggleHighlight({ color }).run();
               }}
               className={cn(
-                "size-7 rounded-full border theme-border-ghost transition-transform hover:scale-105",
+                "size-7 border theme-border-ghost transition-colors hover:border-accent",
                 currentHighlightColor === color &&
-                  "ring-2 ring-primary ring-offset-2 ring-offset-transparent",
+                  "outline outline-2 outline-offset-2 outline-accent",
               )}
               style={{ backgroundColor: color }}
               title={color}
             />
           ))}
-          <label className="theme-panel-muted theme-border inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs theme-muted">
+          <label className="ui-btn ui-btn-secondary ui-btn-sm">
             <span>Custom</span>
             <input
               type="color"
@@ -1334,7 +1331,7 @@ export function RichTextEditor({
                 setCustomHighlightColor(color);
                 editor.chain().focus().toggleHighlight({ color }).run();
               }}
-              className="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0"
+              className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
             />
           </label>
         </div>
@@ -1413,7 +1410,7 @@ export function RichTextEditor({
               <button
                 type="button"
                 onClick={() => applyTableCellBackground(null)}
-                className="theme-panel-muted theme-border inline-flex h-9 items-center rounded-2xl border px-3 text-xs font-semibold text-[color:var(--text-main-theme)]"
+                className="ui-btn ui-btn-secondary ui-btn-sm"
               >
                 Clear cell color
               </button>
@@ -1422,7 +1419,7 @@ export function RichTextEditor({
                   key={color}
                   type="button"
                   onClick={() => applyTableCellBackground(color)}
-                  className="size-7 rounded-full border theme-border-ghost transition-transform hover:scale-105"
+                  className="size-7 border theme-border-ghost transition-colors hover:border-accent"
                   style={{ backgroundColor: color }}
                   title={`Cell ${color}`}
                 />
@@ -1456,7 +1453,7 @@ export function RichTextEditor({
               transform: "translate(-50%, -100%)",
             }}
           >
-            <div className="theme-panel theme-border pointer-events-auto flex items-center gap-1 rounded-2xl border px-2 py-1.5 shadow-xl">
+            <div className="theme-panel theme-border pointer-events-auto flex items-center gap-1 border px-2 py-1.5">
               <ToolbarButton
                 label="Bold"
                 active={editor.isActive("bold")}
@@ -1510,7 +1507,7 @@ export function RichTextEditor({
               transform: "translate(-50%, -100%)",
             }}
           >
-            <div className="theme-panel theme-border pointer-events-auto flex items-center gap-1 rounded-2xl border px-2 py-1.5 shadow-xl">
+            <div className="theme-panel theme-border pointer-events-auto flex items-center gap-1 border px-2 py-1.5">
               <ToolbarButton
                 label="Add row above"
                 onClick={() => editor.chain().focus().addRowBefore().run()}
@@ -1556,7 +1553,7 @@ export function RichTextEditor({
               <button
                 type="button"
                 onClick={handleInsertRowAtHover}
-                className="theme-panel theme-border absolute z-30 inline-flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border shadow-xl transition hover:border-primary hover:text-primary"
+                className="theme-panel theme-border absolute z-30 inline-flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center border transition hover:border-primary hover:text-primary"
                 style={{
                   top: tableInsertControls.rowTop,
                   left:
@@ -1572,7 +1569,7 @@ export function RichTextEditor({
               <button
                 type="button"
                 onClick={handleInsertColumnAtHover}
-                className="theme-panel theme-border absolute z-30 inline-flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border shadow-xl transition hover:border-primary hover:text-primary"
+                className="theme-panel theme-border absolute z-30 inline-flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center border transition hover:border-primary hover:text-primary"
                 style={{
                   top:
                     tableInsertControls.columnTop -
@@ -1597,7 +1594,7 @@ export function RichTextEditor({
             Ctrl/Cmd+Shift+8 bullet list, Ctrl/Cmd+Alt+2 H2, Ctrl/Cmd+Alt+3 H3,
             Tab/Shift+Tab indent list, Ctrl/Cmd+V paste image.
           </p>
-          <label className="theme-panel-muted theme-border inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs text-[color:var(--text-main-theme)]">
+          <label className="ui-btn ui-btn-secondary ui-btn-sm">
             <span className="theme-muted font-semibold uppercase tracking-wide">
               Code language
             </span>
@@ -1626,8 +1623,8 @@ export function RichTextEditor({
       </div>
 
       {cropSession ? (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-6 backdrop-blur-sm">
-          <div className="theme-panel theme-border w-full max-w-5xl rounded-3xl border p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-6">
+          <div className="theme-panel theme-border w-full max-w-5xl border p-6">
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-[color:var(--text-main-theme)]">
@@ -1641,7 +1638,7 @@ export function RichTextEditor({
                 <button
                   type="button"
                   onClick={closeCropSession}
-                  className="theme-panel-muted theme-border rounded-2xl border px-4 py-2 text-sm font-semibold text-[color:var(--text-main-theme)]"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                 >
                   Cancel
                 </button>
@@ -1649,13 +1646,13 @@ export function RichTextEditor({
                   type="button"
                   onClick={() => void handleCropConfirm()}
                   disabled={isCroppingImage}
-                  className="theme-glow-button rounded-2xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
+                  className="ui-btn ui-btn-primary ui-btn-sm"
                 >
                   {isCroppingImage ? "Dang crop..." : "Apply crop"}
                 </button>
               </div>
             </div>
-            <div className="relative h-[460px] overflow-hidden rounded-3xl bg-slate-950">
+            <div className="relative h-[460px] overflow-hidden bg-slate-950">
               <Cropper
                 image={cropSession.sourceUrl}
                 crop={crop}
@@ -1687,8 +1684,8 @@ export function RichTextEditor({
       ) : null}
 
       {isMediaPickerOpen ? (
-        <div className="fixed inset-0 z-[78] flex items-center justify-center bg-slate-950/60 p-6 backdrop-blur-sm">
-          <div className="theme-panel theme-border w-full max-w-5xl rounded-3xl border p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[78] flex items-center justify-center bg-black/50 p-6">
+          <div className="theme-panel theme-border w-full max-w-5xl border p-6">
             <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
                 <h3 className="text-lg font-bold text-[color:var(--text-main-theme)]">
@@ -1703,21 +1700,21 @@ export function RichTextEditor({
                 <button
                   type="button"
                   onClick={() => void onRefreshMediaLibrary?.()}
-                  className="theme-panel-muted theme-border rounded-2xl border px-4 py-2 text-sm font-semibold text-[color:var(--text-main-theme)]"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                 >
                   Refresh
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsMediaPickerOpen(false)}
-                  className="theme-panel-muted theme-border rounded-2xl border px-4 py-2 text-sm font-semibold text-[color:var(--text-main-theme)]"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                 >
                   Close
                 </button>
               </div>
             </div>
 
-            <div className="theme-input mb-4 flex h-12 items-center rounded-2xl px-4">
+            <div className="theme-input mb-4 flex h-12 items-center px-4">
               <span className="theme-soft text-sm">Search</span>
               <input
                 type="text"
@@ -1729,7 +1726,7 @@ export function RichTextEditor({
             </div>
 
             {filteredMediaItems.length === 0 ? (
-              <div className="theme-panel-muted rounded-3xl p-8 text-center text-sm theme-muted">
+              <div className="theme-panel-muted p-8 text-center text-sm theme-muted">
                 Khong tim thay asset nao trong media library.
               </div>
             ) : (
@@ -1739,13 +1736,13 @@ export function RichTextEditor({
                     key={item.key}
                     type="button"
                     onClick={() => void handleSelectExistingMedia(item)}
-                    className="group overflow-hidden rounded-2xl border border-[color:var(--border-soft-theme)] bg-[color:var(--surface-muted)] text-left transition hover:border-primary"
+                    className="group overflow-hidden border border-[color:var(--border-soft-theme)] bg-[color:var(--surface-muted)] text-left transition hover:border-primary"
                   >
                     <div className="aspect-square overflow-hidden bg-[color:var(--surface-strong)]">
                       <img
                         src={getImageUrl(item.url)}
                         alt={item.key}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover"
                       />
                     </div>
                     <div className="p-3">

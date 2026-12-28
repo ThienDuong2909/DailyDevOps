@@ -7,6 +7,11 @@ module.exports = {
         './app/**/*.{js,ts,jsx,tsx,mdx}',
     ],
     theme: {
+        // Phase 9: thay hẳn thang bo góc mặc định — UI chỉ có góc vuông.
+        borderRadius: {
+            none: '0',
+            DEFAULT: 'var(--radius)',
+        },
         extend: {
             colors: {
                 // DESIGN.md canonical tokens (with RGB alpha support)
@@ -20,7 +25,9 @@ module.exports = {
                 'border-strong': 'rgb(var(--border-strong-rgb) / <alpha-value>)',
                 'accent': 'rgb(var(--accent-rgb) / <alpha-value>)',
                 'accent-hover': 'rgb(var(--accent-hover-rgb) / <alpha-value>)',
-                'accent-soft': 'rgb(var(--accent-soft-rgb) / <alpha-value>)',
+                'accent-soft': 'var(--accent-soft)',
+                'action': 'rgb(var(--action-rgb) / <alpha-value>)',
+                'action-hover': 'rgb(var(--action-hover-rgb) / <alpha-value>)',
                 'success': 'rgb(var(--success-rgb) / <alpha-value>)',
                 'warning': 'rgb(var(--warning-rgb) / <alpha-value>)',
                 'danger': 'rgb(var(--danger-rgb) / <alpha-value>)',
@@ -58,14 +65,10 @@ module.exports = {
                 'article': 'var(--width-article)',
                 'wide': 'var(--width-wide)',
             },
-            borderRadius: {
-                DEFAULT: 'var(--radius-sm)',
-                sm: 'var(--radius-sm)',
-                md: 'var(--radius-md)',
-                lg: 'var(--radius-lg)',
-                xl: '0.75rem',
-                '2xl': '1rem',
-                full: '9999px',
+            boxShadow: {
+                'control': 'var(--shadow-control)',
+                'control-hover': 'var(--shadow-control-hover)',
+                'panel': 'var(--shadow-panel)',
             },
         },
     },

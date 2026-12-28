@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { SquareCheck, TriangleAlert } from "lucide-react";
 import { Toaster } from "react-hot-toast";
 import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { SentryProvider } from "@/components/observability/sentry-provider";
@@ -10,6 +11,7 @@ import {
   buildWebsiteJsonLd,
 } from "@/lib/seo/public-metadata";
 import "./globals.css";
+import "@/components/ui/brush/brush.css";
 
 const siteUrl = SITE_URL;
 
@@ -40,6 +42,9 @@ export default async function RootLayout({
                                 } else {
                                     document.documentElement.classList.remove('dark');
                                 }
+                                if (localStorage.scene3d === 'off') {
+                                    document.documentElement.classList.add('no-3d');
+                                }
                             } catch (_) {}
                         `,
           }}
@@ -61,23 +66,33 @@ export default async function RootLayout({
         <Toaster
           position="top-right"
           toastOptions={{
+            className: "ui-toast",
             duration: 4000,
             style: {
-              background: "#1e293b",
-              color: "#fff",
-              border: "1px solid #283039",
+              background: "var(--surface)",
+              color: "var(--text)",
+              border: "1px solid var(--border-strong)",
+              borderBottom: "2px solid var(--accent)",
+              borderRadius: "var(--radius)",
+              boxShadow: "var(--shadow-panel)",
             },
             success: {
-              iconTheme: {
-                primary: "#22c55e",
-                secondary: "#fff",
-              },
+              style: { borderBottomColor: "var(--success)" },
+              icon: (
+                <SquareCheck
+                  className="size-5 shrink-0 text-success"
+                  aria-hidden="true"
+                />
+              ),
             },
             error: {
-              iconTheme: {
-                primary: "#ef4444",
-                secondary: "#fff",
-              },
+              style: { borderBottomColor: "var(--danger)" },
+              icon: (
+                <TriangleAlert
+                  className="size-5 shrink-0 text-danger"
+                  aria-hidden="true"
+                />
+              ),
             },
           }}
         />

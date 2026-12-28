@@ -15,6 +15,17 @@ export const dictionaries = {
       translationMissing: "Bài viết này chưa có bản dịch tiếng Anh.",
       switchToVietnamese: "Xem bản tiếng Việt",
     },
+    home: {
+      heroTitle: "DevOps, từ máy local lên",
+      heroAccent: "production",
+      heroBody:
+        "Ghi chép kỹ thuật tiếng Việt về Docker, CI/CD, Kubernetes, monitoring và bảo mật, theo hành trình đưa một ứng dụng từ Docker Compose lên Kubernetes.",
+      readLatest: "Đọc bài mới nhất",
+      pipelineLabel: "Các chặng triển khai và chuyên mục tương ứng",
+      runPipeline: "Chạy pipeline",
+      runningPipeline: "Đang chạy",
+      topicsTitle: "Khám phá theo chuyên mục",
+    },
     blog: {
       searchPlaceholder: "Tìm bài viết, công cụ và chủ đề...",
       suggestionsLoading: "Đang tìm gợi ý...",
@@ -122,6 +133,17 @@ export const dictionaries = {
       browseArticles: "Browse all articles",
       translationMissing: "This article is not available in English yet.",
       switchToVietnamese: "View Vietnamese version",
+    },
+    home: {
+      heroTitle: "DevOps, from localhost to",
+      heroAccent: "production",
+      heroBody:
+        "Engineering notes on Docker, CI/CD, Kubernetes, monitoring and security, following one application from Docker Compose to Kubernetes.",
+      readLatest: "Read the latest post",
+      pipelineLabel: "Delivery stages and their matching categories",
+      runPipeline: "Run pipeline",
+      runningPipeline: "Running",
+      topicsTitle: "Browse by category",
     },
     blog: {
       searchPlaceholder: "Search articles, tools, and topics...",

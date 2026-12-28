@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { Skeleton } from "@/components/shared/skeleton";
-import { Divider } from "@/components/ui/divider";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 import { apiClient } from "@/lib/api";
 import { withLocale } from "@/lib/i18n/config";
@@ -18,6 +18,8 @@ interface TagItem {
 
 const MAX_TAGS = 12;
 const POPULAR_LIMIT = 5;
+const BAR_SHAPES = ["line", "under3", "under"];
+const POPULAR_GRID = "grid grid-cols-1 gap-x-14 gap-y-7 md:grid-cols-2";
 
 function formatViews(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
@@ -156,114 +158,109 @@ export function TrendingToolsPanel({
     };
   }, [initialPopularPosts, locale]);
 
+  const topViews = Math.max(1, ...popularPosts.map((p) => p.viewCount ?? 0));
+
   return (
     <aside
       aria-label={
         locale === "vi" ? "Mục lục phụ trang chủ" : "Homepage sidebar"
       }
-      className="w-full shrink-0 lg:w-[280px]"
+      className="flex w-full flex-col gap-20 md:gap-24"
     >
-      <div className="space-y-8 lg:sticky lg:top-24">
-        {/* ── Most Read (SSR-backed) ── */}
-        {isLoadingPopular ? (
-          <section aria-busy="true">
-            <Skeleton className="mb-3 h-4 w-28 rounded" />
-            <div className="divide-y divide-border border-t border-border">
-              {Array.from({ length: POPULAR_LIMIT }, (_, i) => (
-                <div key={i} className="flex items-start gap-3 py-3.5">
-                  <Skeleton className="h-4 w-5 shrink-0 rounded" />
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <Skeleton className="h-4 w-full rounded" />
-                    <Skeleton className="h-3 w-24 rounded" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : popularPosts.length > 0 ? (
-          <section>
-            <h2 className="border-b border-border pb-3 text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
-              {dictionary.blog.popularMostRead}
-            </h2>
-            <ol className="divide-y divide-border">
-              {popularPosts.map((post, idx) => {
-                const formattedDate = new Date(
-                  post.updatedAt || post.publishedAt || post.createdAt,
-                ).toLocaleDateString(locale === "en" ? "en-US" : "vi-VN", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  timeZone: "Asia/Ho_Chi_Minh",
-                });
+      {/* ── Most Read (SSR-backed) ── */}
+      {isLoadingPopular ? (
+        <section aria-busy="true" className="space-y-8">
+          <Skeleton className="h-7 w-48" />
+          <div className={POPULAR_GRID}>
+            {Array.from({ length: POPULAR_LIMIT }, (_, i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : popularPosts.length > 0 ? (
+        <section className="space-y-8">
+          <SectionHeading title={dictionary.blog.popularMostRead} />
+          <ol className={POPULAR_GRID}>
+            {popularPosts.map((post, idx) => (
+              <li key={post.id}>
+                <Link
+                  href={withLocale(`/${post.slug}`, locale)}
+                  className="group flex items-baseline gap-4"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-6 shrink-0 text-2xl font-bold text-text-faint tabular-nums"
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="ui-link-title text-lg font-semibold leading-relaxed text-text">
+                      {post.title}
+                    </span>
+                    <span className="mt-1 block text-sm text-text-muted tabular-nums">
+                      {formatViews(post.viewCount)}{" "}
+                      {locale === "vi" ? "lượt xem" : "views"}
+                      {`, ${new Date(
+                        post.updatedAt || post.publishedAt || post.createdAt,
+                      ).toLocaleDateString(
+                        locale === "en" ? "en-US" : "vi-VN",
+                        {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                          timeZone: "Asia/Ho_Chi_Minh",
+                        },
+                      )}`}
+                    </span>
+                    {/* Vệt dài theo số lượt xem */}
+                    <span
+                      aria-hidden="true"
+                      className="brush-line mt-1.5 h-3.5"
+                      style={
+                        {
+                          "--ink": "var(--brush-wash)",
+                          "--shape": `var(--stroke-${BAR_SHAPES[idx % BAR_SHAPES.length]})`,
+                          width: `${Math.max(8, (post.viewCount / topViews) * 100)}%`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
-                return (
-                  <li key={post.id}>
-                    <Link
-                      href={withLocale(`/${post.slug}`, locale)}
-                      className="group flex items-start gap-3 rounded py-3.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 w-5 shrink-0 font-mono text-xs font-medium text-text-faint tabular-nums"
-                      >
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-medium leading-snug text-text transition-colors duration-150 group-hover:text-accent group-hover:underline group-hover:underline-offset-4">
-                          {post.title}
-                        </p>
-                        <div className="mt-1 flex items-center gap-1.5 text-xs text-text-faint tabular-nums">
-                          <span>
-                            {formatViews(post.viewCount)}{" "}
-                            {locale === "vi" ? "lượt xem" : "views"}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{formattedDate}</span>
-                        </div>
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        ) : null}
-
-        {popularPosts.length > 0 || isLoadingPopular ? (
-          <Divider className="lg:hidden" />
-        ) : null}
-
-        {/* ── Trending Topics / Tags (static, quiet, no infinite animation) ── */}
-        <section>
-          <h2 className="border-b border-border pb-3 text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
-            {dictionary.blog.trendingTools}
-          </h2>
-
-          {isLoadingTags ? (
-            <div className="mt-4 flex flex-wrap gap-2" aria-busy="true">
-              {Array.from({ length: 8 }, (_, i) => (
+      {/* ── Trending Topics / Tags ── */}
+      <section className="space-y-6">
+        <SectionHeading title={dictionary.blog.trendingTools} />
+        <div
+          className="flex flex-wrap gap-x-9 gap-y-1.5"
+          aria-busy={isLoadingTags || undefined}
+        >
+          {isLoadingTags
+            ? Array.from({ length: MAX_TAGS }, (_, i) => (
                 <Skeleton
                   key={i}
-                  className="h-9 rounded"
-                  style={{ width: 64 + (i % 3) * 20 }}
+                  className="my-2 h-7"
+                  style={{ width: 56 + (i % 4) * 18 }}
                 />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {tagList.map((tag) => (
+              ))
+            : tagList.map((tag) => (
                 <Link
                   key={tag.name}
                   href={withLocale(tag.href, locale)}
-                  className="inline-flex min-h-[36px] items-center rounded border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                  className="brush-tag"
                 >
                   {tag.name}
                 </Link>
               ))}
-            </div>
-          )}
-        </section>
-      </div>
+        </div>
+      </section>
     </aside>
   );
 }

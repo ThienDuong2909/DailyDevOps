@@ -21,7 +21,7 @@ export function AdminHeader({ onMenuClick }: Readonly<AdminHeaderProps>) {
       <div className="flex min-w-0 items-center gap-3">
         <button
           aria-label="Open admin navigation"
-          className="theme-panel-muted theme-border inline-flex size-10 items-center justify-center rounded-2xl border text-[color:var(--text-muted-theme)] transition-colors hover:text-[color:var(--text-main-theme)] lg:hidden"
+          className="ui-icon-btn ui-icon-btn-bordered lg:hidden"
           onClick={onMenuClick}
           type="button"
         >
@@ -38,12 +38,12 @@ export function AdminHeader({ onMenuClick }: Readonly<AdminHeaderProps>) {
       </div>
 
       <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
-        <div className="theme-input hidden h-10 w-64 items-center rounded-2xl px-3 transition-colors xl:flex">
+        <div className="theme-input hidden h-10 w-64 items-center px-3 transition-colors xl:flex">
           <span className="material-symbols-outlined theme-soft text-[20px]">
             search
           </span>
           <input
-            className="w-full border-none bg-transparent text-sm text-[color:var(--text-main-theme)] placeholder-[color:var(--text-soft-theme)] focus:ring-0"
+            className="w-full border-none bg-transparent text-sm text-[color:var(--text-main-theme)] placeholder-[color:var(--text-soft-theme)]"
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search articles, users..."
             type="text"
@@ -54,16 +54,16 @@ export function AdminHeader({ onMenuClick }: Readonly<AdminHeaderProps>) {
         <ThemeToggle />
         <button
           aria-label="Notifications"
-          className="theme-panel-muted relative flex size-10 items-center justify-center rounded-2xl border text-[color:var(--text-muted-theme)] transition-colors hover:text-[color:var(--text-main-theme)]"
+          className="ui-icon-btn ui-icon-btn-bordered relative"
           type="button"
         >
           <span className="material-symbols-outlined text-[20px]">
             notifications
           </span>
-          <span className="absolute right-2 top-2 size-2 rounded-full border border-[color:var(--surface-elevated)] bg-[#fa6238]" />
+          <span className="absolute right-2 top-2 size-2 border border-[color:var(--surface-elevated)] bg-danger" />
         </button>
         <Link
-          className="theme-glow-button hidden h-10 items-center gap-2 rounded-2xl px-4 text-sm font-bold transition-opacity hover:opacity-95 sm:flex"
+          className="ui-btn ui-btn-primary ui-btn-sm hidden sm:flex"
           href="/admin/articles/new"
         >
           <span className="material-symbols-outlined text-[18px]">add</span>

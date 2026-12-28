@@ -96,7 +96,7 @@ export function AboutPageContent({
   return (
     <div className="flex w-full max-w-[1056px] flex-col gap-12 pb-8">
       {/* ── Editorial Intro + Focus Areas ── */}
-      <section className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12">
+      <section className="brush-rule grid gap-10 pb-14 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12">
         <div className="space-y-5">
           <nav
             aria-label="Breadcrumb"
@@ -104,7 +104,7 @@ export function AboutPageContent({
           >
             <Link
               href={withLocale("/", locale)}
-              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-link-quiet -my-2 shrink-0 py-2"
             >
               {copy.breadcrumbHome}
             </Link>
@@ -132,24 +132,24 @@ export function AboutPageContent({
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href={withLocale("/category", locale)}
-              className="inline-flex min-h-[40px] items-center rounded-sm bg-accent px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              className="ui-btn ui-btn-primary"
             >
               {copy.readArticles}
             </Link>
             <Link
               href={withLocale("/newsletter", locale)}
-              className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-btn ui-btn-secondary"
             >
               {copy.joinNewsletter}
             </Link>
           </div>
         </div>
 
-        <aside className="rounded-md border border-border bg-surface p-6">
+        <aside className="ui-panel p-6">
           <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.focusAreas}
           </h2>
-          <ul className="mt-4 divide-y divide-border text-sm leading-relaxed text-text">
+          <ul className="mt-4 text-sm leading-relaxed text-text">
             {copy.coverageAreas.map((item, idx) => (
               <li
                 key={item}
@@ -171,10 +171,7 @@ export function AboutPageContent({
       {/* ── Editorial Values ── */}
       <section className="grid gap-8 md:grid-cols-3 md:gap-10">
         {copy.editorialValues.map((value) => (
-          <article
-            key={value.title}
-            className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0"
-          >
+          <article key={value.title} className="space-y-2.5">
             <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               {copy.editorialValue}
             </p>
@@ -189,7 +186,7 @@ export function AboutPageContent({
       </section>
 
       {/* ── Quiet Contact Callout ── */}
-      <section className="rounded-md border border-border bg-surface p-6 sm:p-8">
+      <section className="ui-panel p-6 sm:p-8">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
@@ -204,7 +201,7 @@ export function AboutPageContent({
           </div>
           <Link
             href={withLocale("/contact", locale)}
-            className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-sm border border-border-strong bg-bg px-4 text-sm font-medium text-text transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-btn ui-btn-secondary shrink-0"
           >
             {copy.contactCta}
           </Link>

@@ -1,0 +1,863 @@
+/* Phong cách nét bút lông (DESIGN.md §5) cho mọi trang công khai. Chỉ có hiệu
+   lực bên trong .brush: các class ui-* được vẽ lại bằng nét cọ, không viền,
+   không khung. Khu quản trị không có .brush nên giữ nguyên.
+   Nền của mỗi control là một nét SVG dùng làm mask, tô bằng biến màu nên
+   sáng/tối dùng chung một hình. */
+@import "./strokes.css";
+
+:root {
+  --brush-wash: #a9c0ff;
+  --brush-soft: #d3defc;
+  --brush-neutral: #e4e5e0;
+  --brush-panel: #e9effe;
+  --brush-popover: #dae4fd;
+  --brush-code: #eeefeb;
+  /* Lớp sơn lót ló ra sau ảnh; nền sáng không cần */
+  --brush-edge: transparent;
+  --brush-sweep: 240ms;
+}
+
+.dark {
+  --brush-wash: #2347a8;
+  --brush-soft: #1f3468;
+  --brush-neutral: #2b2c2a;
+  --brush-panel: #1a2542;
+  --brush-popover: #223155;
+  --brush-code: #1f201e;
+  --brush-edge: #2f55b8;
+}
+
+/* Màu trạng thái đậm hơn một bậc để chữ đủ tương phản trên nền sơn */
+html:not(.dark) .brush {
+  --success: #166534;
+  --success-rgb: 22 101 52;
+  --warning: #92400e;
+  --warning-rgb: 146 64 14;
+}
+
+/* ── Cơ chế chung: ::before là nét cọ, quét từ trái sang phải ────────────── */
+
+.brush
+  :is(
+    .ui-tab,
+    .ui-btn,
+    .ui-icon-btn,
+    .ui-item,
+    .ui-popover,
+    .ui-chip,
+    .ui-badge,
+    .brush-tag,
+    .brush-note,
+    button.ui-field
+  ) {
+  isolation: isolate;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Không tính độ ưu tiên, để class absolute, sticky ở nơi dùng vẫn thắng */
+:where(.brush)
+  :where(
+    .ui-tab,
+    .ui-btn,
+    .ui-icon-btn,
+    .ui-item,
+    .ui-chip,
+    .ui-badge,
+    .ui-panel,
+    .brush-tag,
+    .brush-note,
+    .article-copy blockquote,
+    .article-copy .macos-mockup,
+    .brush-rule,
+    .brush-rule-top,
+    button.ui-field
+  ) {
+  position: relative;
+}
+
+.brush
+  :is(
+    .ui-tab,
+    .ui-btn,
+    .ui-icon-btn,
+    .ui-item,
+    .ui-popover,
+    .ui-chip,
+    .ui-badge,
+    .brush-tag,
+    .brush-note,
+    button.ui-field
+  )::before,
+.brush-rule::after,
+.brush-rule-top::before,
+.brush hr,
+.brush-mark::before,
+.brush-line {
+  background: var(--ink);
+  -webkit-mask: var(--shape) 0 0 / 100% 100% no-repeat;
+  mask: var(--shape) 0 0 / 100% 100% no-repeat;
+}
+
+.brush
+  :is(
+    .ui-tab,
+    .ui-btn,
+    .ui-icon-btn,
+    .ui-item,
+    .ui-popover,
+    .ui-chip,
+    .ui-badge,
+    .brush-tag,
+    .brush-note,
+    button.ui-field
+  )::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--at);
+  clip-path: inset(0 var(--cut) 0 0);
+  transition:
+    clip-path var(--brush-sweep) ease-out,
+    background-color var(--duration-ui) ease;
+}
+
+.brush
+  :is(.ui-tab, .ui-icon-btn, .ui-item, .ui-chip, .brush-tag):is(
+    :hover,
+    [data-selected="true"],
+    [aria-current],
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-expanded="true"]
+  ) {
+  --cut: 0%;
+  background: none;
+  box-shadow: none;
+}
+
+/* ── Điều hướng: vệt gạch dưới, ba dáng khác nhau ────────────────────────── */
+
+.brush a.ui-tab {
+  --ink: var(--brush-wash);
+  --shape: var(--stroke-under);
+  --at: 24px 0 1px 2px;
+  --cut: 100%;
+  color: var(--text);
+}
+
+.brush a.ui-tab:nth-child(3n + 2) {
+  --shape: var(--stroke-under2);
+  --at: 23px -3px 1px 0;
+}
+
+.brush a.ui-tab:nth-child(3n) {
+  --shape: var(--stroke-under3);
+  --at: 25px -2px 2px 0;
+}
+
+.brush a.ui-tab[aria-current] {
+  --ink: var(--action);
+}
+
+/* ── Bộ lọc: vệt đầy phía sau chữ ────────────────────────────────────────── */
+
+.brush button.ui-tab {
+  --ink: var(--brush-neutral);
+  --shape: var(--stroke-dab2);
+  --at: 3px -6px 3px 0;
+  --cut: 100%;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.brush button.ui-tab:nth-child(even) {
+  --shape: var(--stroke-dab);
+  --at: 0 -4px 3px -2px;
+}
+
+.brush button.ui-tab[aria-pressed="true"] {
+  --ink: var(--action);
+  --shape: var(--stroke-btn2);
+  --at: 1px -12px 2px -9px;
+  background: none;
+  color: #ffffff;
+}
+
+/* ── Nút ─────────────────────────────────────────────────────────────────── */
+
+.brush .ui-btn {
+  --cut: 0%;
+  --at: -3px -13px -2px -9px;
+  min-height: 48px;
+  margin-inline: 9px 13px;
+  font-size: 1rem;
+  transform: none;
+}
+
+/* Nét vẽ lấn ra ngoài nên nút giãn hết bề ngang phải chừa lề */
+.brush .ui-btn.w-full {
+  width: calc(100% - 22px);
+}
+
+.brush .ui-btn-sm {
+  --at: -1px -12px 0 -8px;
+  min-height: 44px;
+  margin-inline: 5px 9px;
+  font-size: 0.875rem;
+}
+
+.brush .ui-btn-primary {
+  --ink: var(--action);
+  --shape: var(--stroke-btn);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.brush .ui-btn-primary:hover {
+  --ink: var(--action-hover);
+}
+
+.brush .ui-btn-danger {
+  --ink: #b91c1c;
+  --shape: var(--stroke-btn);
+}
+
+.brush .ui-btn-danger:hover {
+  --ink: #991b1b;
+}
+
+.brush .ui-btn-danger-outline {
+  --ink: color-mix(in srgb, var(--danger) 14%, var(--bg));
+  --shape: var(--stroke-btn2);
+}
+
+.brush .ui-btn-danger-outline:hover {
+  --ink: color-mix(in srgb, var(--danger) 24%, var(--bg));
+}
+
+.brush :is(.ui-btn-secondary, .ui-btn-ghost) {
+  --ink: var(--brush-neutral);
+  --shape: var(--stroke-btn2);
+  color: var(--text);
+}
+
+.brush .ui-btn-ghost {
+  --shape: var(--stroke-under3);
+  --at: 58% 4px 4px 0;
+  margin-inline: 0;
+  text-decoration: none;
+}
+
+.brush :is(.ui-btn-secondary, .ui-btn-ghost):hover {
+  --ink: var(--brush-soft);
+}
+
+.brush > header .ui-btn-secondary {
+  --ink: var(--brush-soft);
+  --shape: var(--stroke-dab);
+  --at: -3px -14px -4px -10px;
+  min-width: 104px;
+  min-height: 40px;
+  font-size: 0.9375rem;
+}
+
+.brush > header .ui-btn-secondary:hover {
+  --ink: var(--brush-wash);
+}
+
+.brush .ui-btn:disabled:not([aria-busy="true"]) {
+  --ink: var(--brush-neutral);
+  color: var(--text-muted);
+}
+
+.brush .ui-icon-btn {
+  --ink: var(--brush-soft);
+  --shape: var(--stroke-dab);
+  --at: 1px -5px 0 -3px;
+  --cut: 100%;
+}
+
+.brush .ui-icon-btn-bordered {
+  --ink: var(--brush-neutral);
+  --cut: 0%;
+}
+
+.brush .ui-icon-btn-bordered:is(:hover, [aria-expanded="true"]) {
+  --ink: var(--brush-soft);
+}
+
+.brush .ui-icon-btn-bordered:nth-child(even) {
+  --shape: var(--stroke-dab2);
+}
+
+/* Ô mở tìm kiếm: từ 640px trở lên là một dòng kẻ bằng cọ */
+@media (min-width: 640px) {
+  .brush .ui-search-trigger {
+    --shape: var(--stroke-line);
+    --at: 25px 0 2px 2px;
+  }
+}
+
+/* ── Menu và bảng nổi: một mảng sơn, mép xơ ──────────────────────────────── */
+
+.brush .ui-popover {
+  --ink: var(--brush-popover);
+  --shape: var(--stroke-panel);
+  --at: -14px -18px -16px -16px;
+  --cut: 0%;
+}
+
+.brush .ui-item {
+  --ink: var(--brush-wash);
+  --shape: var(--stroke-dab2);
+  --at: 1px -10px 1px -14px;
+  --cut: 100%;
+}
+
+.brush
+  .ui-item:is([aria-current], [aria-checked="true"], [aria-pressed="true"]):not(
+    :hover
+  ) {
+  --ink: var(--brush-soft);
+}
+
+.brush .ui-item:nth-child(even) {
+  --shape: var(--stroke-dab);
+}
+
+/* Chữ phụ trong hàng đang chọn theo màu chữ chính cho đủ tương phản */
+.brush
+  .ui-item:is(
+    :hover,
+    [data-selected="true"],
+    [aria-current],
+    [aria-checked="true"],
+    [aria-pressed="true"]
+  )
+  * {
+  color: inherit;
+}
+
+.brush
+  :is(.ui-popover, .ui-panel)
+  .ui-item:is(
+    [aria-current],
+    [aria-checked="true"],
+    [aria-pressed="true"],
+    [data-selected="true"]
+  ) {
+  --ink: var(--brush-wash);
+}
+
+.brush .ui-item.text-danger:hover {
+  --ink: color-mix(in srgb, var(--danger) 18%, var(--bg));
+}
+
+.brush :is(.overflow-y-auto, .ui-panel) .ui-item {
+  --shape: var(--stroke-btn2);
+  --at: 0 -8px 0 -12px;
+}
+
+/* Mục lục cuộn không có lề nên nét không được lấn ra ngoài */
+.brush ul.overflow-y-auto .ui-item {
+  --at: 1px 0;
+}
+
+/* ── Tấm sơn: hộp có nội dung dài ngắn tuỳ ý ───────────────────────────────
+   Mép trên, thân lặp theo chiều dọc, mép dưới nên không méo nét khi cao. */
+
+.brush :is(.ui-panel, .article-copy blockquote, .article-copy .macos-mockup) {
+  --ink: var(--brush-panel);
+  --at: -12px;
+  isolation: isolate;
+  border: 0;
+  background: none;
+}
+
+.brush
+  :is(
+    .ui-panel,
+    .article-copy blockquote,
+    .article-copy .macos-mockup
+  )::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--at);
+  padding: 39px 0;
+  background: var(--ink);
+  -webkit-mask:
+    var(--stroke-sheet-top) 0 0 / 100% 40px no-repeat border-box,
+    var(--stroke-sheet-end) 0 100% / 100% 40px no-repeat border-box,
+    var(--stroke-sheet-mid) 0 0 / 100% 180px repeat-y content-box;
+  mask:
+    var(--stroke-sheet-top) 0 0 / 100% 40px no-repeat border-box,
+    var(--stroke-sheet-end) 0 100% / 100% 40px no-repeat border-box,
+    var(--stroke-sheet-mid) 0 0 / 100% 180px repeat-y content-box;
+}
+
+@media (min-width: 768px) {
+  .brush .ui-panel {
+    --at: -14px -22px;
+  }
+}
+
+.brush .article-copy .macos-mockup {
+  --ink: var(--brush-code);
+}
+
+/* Bảng tìm kiếm đè lên trang nên sơn rộng hơn hẳn phần chữ */
+.brush[role="dialog"] .ui-panel {
+  --at: -18px -14px;
+}
+
+@media (min-width: 768px) {
+  .brush[role="dialog"] .ui-panel {
+    --at: -22px -38px;
+  }
+}
+
+/* Lời nhắn, khối phụ: một vệt nhạt cùng màu chữ */
+.brush .brush-note {
+  --ink: color-mix(in srgb, currentColor 11%, var(--bg));
+  --shape: var(--stroke-panel);
+  --at: -8px -10px;
+  --cut: 0%;
+}
+
+.brush .ui-panel .brush-note {
+  --ink: color-mix(in srgb, currentColor 11%, var(--brush-panel));
+}
+
+/* Chữ mờ trên nền sơn cần đậm hơn mới đủ tương phản */
+.brush :is(.ui-panel, .ui-popover, .ui-chip, .brush-note) {
+  --text-faint: var(--text-muted);
+  --text-faint-rgb: var(--text-muted-rgb);
+}
+
+/* Chấm mực: ảnh đại diện, icon */
+.brush-blob,
+.brush .ui-spinner {
+  -webkit-mask: var(--stroke-blob) 0 0 / 100% 100% no-repeat;
+  mask: var(--stroke-blob) 0 0 / 100% 100% no-repeat;
+}
+
+.brush-blob {
+  background: var(--brush-wash);
+}
+
+.brush .ui-spinner {
+  border: 0;
+  background: currentColor;
+}
+
+/* Thông báo nổi nằm ngoài .brush, và mang style viết thẳng từ app/layout.tsx */
+body:has(.brush) .ui-toast {
+  position: relative;
+  isolation: isolate;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+body:has(.brush) .ui-toast::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px -14px;
+  background: var(--brush-panel);
+  -webkit-mask: var(--stroke-panel) 0 0 / 100% 100% no-repeat;
+  mask: var(--stroke-panel) 0 0 / 100% 100% no-repeat;
+}
+
+/* Công tắc: rãnh là một vệt, núm là một chấm mực */
+.brush .ui-switch {
+  isolation: isolate;
+  border: 0;
+  background: none;
+}
+
+.brush .ui-switch::before,
+.brush .ui-switch::after {
+  -webkit-mask: var(--stroke-dab) 0 0 / 100% 100% no-repeat;
+  mask: var(--stroke-dab) 0 0 / 100% 100% no-repeat;
+}
+
+.brush .ui-switch::before {
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.brush .ui-switch::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2px -5px -2px -3px;
+  background: color-mix(in srgb, var(--text) 24%, var(--brush-panel));
+}
+
+.brush .ui-switch[aria-checked="true"]::after {
+  background: var(--action);
+}
+
+.brush .ui-kbd {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+/* ── Link ────────────────────────────────────────────────────────────────── */
+
+.brush :is(.ui-link, .ui-link-quiet, .ui-link-title) {
+  margin: 0 -0.3em 0 -0.15em;
+  padding: 0 0.3em 0.1em 0.15em;
+  background: var(--ink-title) 0 96% / 0% 46% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: none;
+  transition: background-size var(--brush-sweep) ease-out;
+}
+
+.brush .ui-link {
+  background-size: 100% 38%;
+}
+
+.brush :is(.ui-link, .ui-link-quiet, .ui-link-title):hover,
+.brush .group:hover .ui-link-title {
+  background-size: 100% 46%;
+}
+
+.brush :is(.ui-link-quiet, .ui-link-title):hover,
+.brush .group:hover .ui-link-title {
+  color: var(--text);
+}
+
+.brush .ui-mark {
+  margin: 0 -0.1em;
+  padding: 0 0.1em;
+  background: var(--ink-title) 0 100% / 100% 52% no-repeat;
+}
+
+/* ── Nhãn, ô nhập, vạch ngăn ─────────────────────────────────────────────── */
+
+.brush .ui-chip {
+  --ink: var(--brush-neutral);
+  --shape: var(--stroke-dab2);
+  --at: 3px -3px 3px -4px;
+  --cut: 0%;
+  color: var(--text);
+}
+
+.brush .ui-chip:nth-child(even) {
+  --shape: var(--stroke-dab);
+  --at: 1px -3px 2px -3px;
+}
+
+.brush .ui-chip:hover {
+  --ink: var(--brush-wash);
+}
+
+.brush
+  .ui-chip:is([aria-current], [aria-pressed="true"], [data-selected="true"]) {
+  --ink: var(--action);
+  --shape: var(--stroke-btn2);
+  color: #ffffff;
+}
+
+.brush
+  .ui-chip:is(
+    [aria-current],
+    [aria-pressed="true"],
+    [data-selected="true"],
+    :focus-visible
+  )
+  * {
+  color: inherit;
+}
+
+.brush
+  .ui-chip:is([aria-current], [aria-pressed="true"], [data-selected="true"])
+  .ui-mark {
+  background: none;
+  text-decoration: underline;
+}
+
+.brush .ui-chip:is(:disabled, [aria-disabled="true"]) {
+  --cut: 100%;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.brush .ui-badge {
+  --ink: color-mix(in srgb, currentColor 13%, var(--bg));
+  --shape: var(--stroke-dab2);
+  --at: -2px -4px;
+  --cut: 0%;
+}
+
+.brush .brush-tag {
+  --ink: var(--brush-neutral);
+  --shape: var(--stroke-under);
+  --at: 24px -9px 5px -6px;
+  --cut: 0%;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.brush .brush-tag:nth-child(3n + 2) {
+  --shape: var(--stroke-under2);
+}
+
+.brush .brush-tag:nth-child(3n) {
+  --shape: var(--stroke-under3);
+  --at: 27px -7px 6px -9px;
+}
+
+.brush .brush-tag:hover {
+  --ink: var(--brush-wash);
+}
+
+/* Ô nhập là một dòng kẻ bằng cọ, vẽ bằng nền vì input không có ::before */
+.brush .ui-field {
+  min-height: 52px;
+  border: 0;
+  background: var(--ink-line) 0 100% / 100% 16px no-repeat;
+  box-shadow: none;
+}
+
+.brush .ui-field:not(.pl-9, .pl-10) {
+  padding-left: 4px;
+}
+
+.brush textarea.ui-field {
+  padding-bottom: 24px;
+}
+
+.brush .ui-field:focus {
+  background-image: var(--ink-active);
+  background-size: 100% 22px;
+}
+
+.brush .ui-field:is([aria-invalid="true"], :user-invalid) {
+  background-image: var(--ink-error);
+}
+
+.brush .ui-field:disabled {
+  color: var(--text-muted);
+}
+
+/* Trình duyệt tự điền sẽ tô nền vuông và bỏ hình nền: giữ trong suốt, kẻ lại dòng */
+.brush .ui-field:autofill {
+  box-shadow: inset 0 -3px 0 var(--brush-wash);
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 99999s;
+}
+
+.brush button.ui-field {
+  --ink: var(--brush-neutral);
+  --shape: var(--stroke-line);
+  --at: 32px 0 -4px 0;
+  --cut: 0%;
+  background: none;
+}
+
+/* Vạch ngăn dưới hoặc trên một khối, và mọi thẻ hr */
+:where(.brush-rule, .brush-rule-top, .brush hr) {
+  --ink: var(--brush-neutral);
+  --shape: var(--stroke-line);
+}
+
+.brush-rule::after,
+.brush-rule-top::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 14px;
+  pointer-events: none;
+}
+
+.brush-rule::after {
+  bottom: -7px;
+}
+
+.brush-rule-top::before {
+  top: -7px;
+}
+
+.brush hr {
+  height: 14px;
+  border: 0;
+}
+
+/* Vệt tô sau một từ trong tiêu đề */
+.brush-mark {
+  --ink: var(--brush-wash);
+  --shape: var(--stroke-wide);
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+}
+
+.brush-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 22% -24% -10% -7%;
+}
+
+/* Vạch rời: màu từ --ink, dáng từ --shape, cỡ do nơi dùng đặt */
+.brush-line {
+  display: block;
+  transition: width var(--brush-sweep) ease-out;
+}
+
+.brush :is(.animate-pulse) {
+  -webkit-mask: var(--stroke-btn2) 0 0 / 100% 100% no-repeat;
+  mask: var(--stroke-btn2) 0 0 / 100% 100% no-repeat;
+}
+
+/* ── Ảnh bài viết nằm trong một vệt to ───────────────────────────────────── */
+
+.brush-photo {
+  position: relative;
+  isolation: isolate;
+  display: block;
+}
+
+.brush-photo::before,
+.brush-photo > * {
+  -webkit-mask: 0 0 / 100% 100% no-repeat;
+  mask: 0 0 / 100% 100% no-repeat;
+}
+
+.brush-photo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--brush-edge);
+  transform: translate(-7px, 6px);
+}
+
+.brush-photo > * {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* Ảnh bìa đầu bài giữ 16:9, nét chỉ ăn vào mép (hình cắt nằm trong strokes.css) */
+.brush-photo-cover > * {
+  aspect-ratio: 16 / 9;
+}
+
+.brush-photo-0::before,
+.brush-photo-0 > * {
+  -webkit-mask-image: url("./photo-0.svg");
+  mask-image: url("./photo-0.svg");
+}
+
+.brush-photo-1::before,
+.brush-photo-1 > * {
+  -webkit-mask-image: url("./photo-1.svg");
+  mask-image: url("./photo-1.svg");
+}
+
+.brush-photo-2::before,
+.brush-photo-2 > * {
+  -webkit-mask-image: url("./photo-2.svg");
+  mask-image: url("./photo-2.svg");
+}
+
+.brush-photo-3::before,
+.brush-photo-3 > * {
+  -webkit-mask-image: url("./photo-3.svg");
+  mask-image: url("./photo-3.svg");
+}
+
+/* ── Focus bàn phím: vệt mực đậm nhất, chữ đảo màu ─────────────────────────
+   Tiêu đề và link trong dòng chỉ gạch chân, để chữ luôn đọc được. */
+
+.brush
+  :is(
+    .ui-tab,
+    .ui-btn,
+    .ui-icon-btn,
+    .ui-item,
+    .ui-chip,
+    .brush-tag,
+    button.ui-field
+  ):focus-visible {
+  --ink: var(--text);
+  --cut: 0%;
+  color: var(--bg);
+  outline: none;
+}
+
+.brush
+  :is(
+    .ui-tab,
+    .ui-btn,
+    .ui-item,
+    .ui-chip,
+    .brush-tag,
+    button.ui-field
+  ):focus-visible {
+  --shape: var(--stroke-btn2);
+}
+
+.brush a.ui-tab:focus-visible {
+  --at: 0 -6px 0 -4px;
+}
+
+.brush .brush-tag:focus-visible {
+  --at: 2px -18px 2px -14px;
+}
+
+.brush button.ui-field:focus-visible {
+  --at: -4px -10px;
+}
+
+.brush .ui-search-trigger:focus-visible {
+  --shape: var(--stroke-btn);
+  --at: -2px -16px -2px -10px;
+}
+
+.brush
+  :is(.ui-tab, .ui-btn, .ui-icon-btn, .ui-item, button.ui-field):focus-visible
+  * {
+  color: inherit;
+}
+
+.brush a:focus-visible:has(.ui-link-title),
+.brush :is(.ui-link, .ui-link-quiet, .ui-link-title):focus-visible {
+  outline: none;
+}
+
+.brush a:focus-visible .ui-link-title,
+.brush :is(.ui-link, .ui-link-quiet, .ui-link-title):focus-visible {
+  padding-bottom: 0.3em;
+  background: var(--ink-focus) 0 100% / 100% 36% no-repeat;
+}
+
+/* Link nhảy tới nội dung: chỉ hiện khi focus, cũng là một vệt mực */
+.brush > a[href="#main-content"]:focus {
+  outline: none;
+  -webkit-mask: var(--stroke-btn) 0 0 / 100% 100% no-repeat;
+  mask: var(--stroke-btn) 0 0 / 100% 100% no-repeat;
+}
+
+/* Chế độ tương phản cao bỏ màu nền: trả lại khung focus chuẩn */
+@media (forced-colors: active) {
+  .brush :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}

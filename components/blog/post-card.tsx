@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
+import { photoShape } from "@/components/ui/brush/photo-shape";
 import { withLocale } from "@/lib/i18n/config";
 import { cn, getImageUrl } from "@/lib/utils";
 import type { Post } from "@/types";
@@ -104,10 +105,7 @@ function renderHighlightedText(text: string, query?: string): ReactNode {
       nodes.push(text.slice(cursor, start));
     }
     nodes.push(
-      <mark
-        key={`${start}-${end}-${idx}`}
-        className="rounded-sm bg-accent-soft px-0.5 text-text"
-      >
+      <mark key={`${start}-${end}-${idx}`} className="ui-mark text-text">
         {text.slice(start, end)}
       </mark>,
     );
@@ -158,6 +156,8 @@ export function PostCard({
   const publishedLabel = formatPublishedLabel(post, locale);
   const readingTime = post.readingTime || 5;
   const imageUrl = getImageUrl(post.featuredImage);
+  // Theo slug để một bài luôn giữ cùng dáng vệt ở mọi danh sách
+  const shape = photoShape(post.slug.length);
 
   if (variant === "row") {
     return (
@@ -167,17 +167,14 @@ export function PostCard({
             <div>
               <Link
                 href={categoryHref}
-                className="inline-block rounded text-xs font-semibold uppercase tracking-[0.06em] text-accent transition-colors duration-150 hover:text-accent-hover hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="ui-link-quiet inline-block py-1 text-xs font-semibold uppercase tracking-[0.06em] text-accent"
               >
                 {categoryName}
               </Link>
             </div>
 
             <h3 className="text-lg font-semibold leading-snug tracking-tight text-text sm:text-[1.1875rem]">
-              <Link
-                href={articleHref}
-                className="rounded transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-              >
+              <Link href={articleHref} className="ui-link-title">
                 {renderHighlightedText(post.title, highlightQuery)}
               </Link>
             </h3>
@@ -202,7 +199,8 @@ export function PostCard({
           {imageUrl ? (
             <div
               className={cn(
-                "relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-md border border-border bg-surface-muted sm:w-44 md:w-48",
+                "w-full shrink-0 sm:w-52 md:w-60",
+                shape,
                 imageClassName,
               )}
             >
@@ -210,11 +208,10 @@ export function PostCard({
               <img
                 src={imageUrl}
                 alt={post.title}
-                width={320}
-                height={180}
+                width={600}
+                height={400}
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
           ) : null}
@@ -224,42 +221,33 @@ export function PostCard({
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface transition-colors duration-150 hover:border-border-strong">
+    <article className="group flex h-full flex-col">
       {imageUrl ? (
-        <div
-          className={cn(
-            "relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-surface-muted",
-            imageClassName,
-          )}
-        >
+        <div className={cn(shape, imageClassName)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}
             alt={post.title}
-            width={640}
-            height={360}
+            width={600}
+            height={400}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
           />
         </div>
       ) : null}
 
-      <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+      <div className="flex flex-1 flex-col gap-2 pt-3">
         <div>
           <Link
             href={categoryHref}
-            className="inline-block rounded text-xs font-semibold uppercase tracking-[0.06em] text-accent transition-colors duration-150 hover:text-accent-hover hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="ui-link-quiet inline-block py-1 text-xs font-semibold uppercase tracking-[0.06em] text-accent"
           >
             {categoryName}
           </Link>
         </div>
 
         <h3 className="line-clamp-2 text-base font-semibold leading-snug tracking-tight text-text">
-          <Link
-            href={articleHref}
-            className="rounded transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-          >
+          <Link href={articleHref} className="ui-link-title">
             {renderHighlightedText(post.title, highlightQuery)}
           </Link>
         </h3>

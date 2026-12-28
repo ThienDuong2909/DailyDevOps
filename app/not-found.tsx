@@ -16,19 +16,19 @@ export default async function NotFoundPage() {
   const isVi = locale === "vi";
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-bg text-text">
+    <div className="brush flex min-h-screen w-full flex-col bg-bg text-text">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:h-10 focus:items-center focus:rounded focus:bg-accent focus:px-4 focus:text-sm focus:font-semibold focus:text-white dark:focus:text-bg focus:outline-none focus:ring-2 focus:ring-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:min-h-[44px] focus:items-center focus:bg-action focus:px-4 focus:text-sm focus:font-semibold focus:text-white"
       >
         {isVi ? "Chuyển đến nội dung chính" : "Skip to main content"}
       </a>
 
-      <header className="h-16 w-full border-b border-border bg-bg">
+      <header className="h-16 w-full bg-bg">
         <Container className="flex h-full items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 rounded py-1 text-text transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="group inline-flex min-h-[44px] items-center gap-2.5 py-1 text-text"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -39,16 +39,13 @@ export default async function NotFoundPage() {
               decoding="async"
               className="size-8 shrink-0 object-contain"
             />
-            <span className="text-base font-bold tracking-tight text-text">
+            <span className="ui-link-title py-1 text-base font-bold tracking-tight text-text">
               Daily <span className="text-accent">DevOps</span>
             </span>
           </Link>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/search"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded px-3 text-sm font-medium text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
+            <Link href="/search" className="ui-tab min-h-[40px] gap-2">
               <Search
                 className="size-4"
                 strokeWidth={1.75}
@@ -129,25 +126,25 @@ export default async function NotFoundPage() {
         </Container>
       </main>
 
-      <footer className="border-t border-border bg-bg py-6">
+      <footer className="bg-bg py-6">
         <Container className="flex flex-col items-start justify-between gap-2 text-xs text-text-faint sm:flex-row sm:items-center">
           <span>© 2026 Daily DevOps</span>
           <div className="flex items-center gap-4">
             <Link
               href="/category"
-              className="transition-colors hover:text-text hover:underline hover:underline-offset-4"
+              className="ui-link-quiet inline-flex min-h-[40px] items-center"
             >
               {isVi ? "Bài viết" : "Articles"}
             </Link>
             <Link
               href="/search"
-              className="transition-colors hover:text-text hover:underline hover:underline-offset-4"
+              className="ui-link-quiet inline-flex min-h-[40px] items-center"
             >
               {isVi ? "Tìm kiếm" : "Search"}
             </Link>
             <Link
               href="/about"
-              className="transition-colors hover:text-text hover:underline hover:underline-offset-4"
+              className="ui-link-quiet inline-flex min-h-[40px] items-center"
             >
               {isVi ? "Giới thiệu" : "About"}
             </Link>

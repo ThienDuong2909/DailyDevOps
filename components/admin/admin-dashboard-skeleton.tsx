@@ -1,37 +1,34 @@
-import { Skeleton } from '@/components/shared/skeleton';
+import { Skeleton } from "@/components/shared/skeleton";
 
 export function AdminDashboardSkeleton() {
-    return (
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-8">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 4 }).map((_, index) => (
-                    <div
-                        key={index}
-                        className="theme-panel rounded-2xl p-5"
-                    >
-                        <Skeleton className="h-4 w-28" />
-                        <Skeleton className="mt-5 h-8 w-24" />
-                        <Skeleton className="mt-3 h-4 w-20" />
-                    </div>
-                ))}
-            </div>
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                <div className="theme-panel rounded-2xl p-6 xl:col-span-2">
-                    <Skeleton className="h-6 w-48" />
-                    <Skeleton className="mt-6 h-[280px] w-full" />
-                </div>
-                <div className="theme-panel rounded-2xl p-4">
-                    <Skeleton className="h-[360px] w-full" />
-                </div>
-            </div>
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                <div className="theme-panel rounded-2xl p-6 xl:col-span-2">
-                    <Skeleton className="h-[320px] w-full" />
-                </div>
-                <div className="theme-panel rounded-2xl p-6">
-                    <Skeleton className="h-[320px] w-full" />
-                </div>
-            </div>
+  return (
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-8">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="theme-panel p-5">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="mt-5 h-8 w-24" />
+            <Skeleton className="mt-3 h-4 w-20" />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="theme-panel p-6 xl:col-span-2">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="mt-6 h-[280px] w-full" />
         </div>
-    );
+        <div className="theme-panel p-4">
+          <Skeleton className="h-[360px] w-full" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="theme-panel p-6 xl:col-span-2">
+          <Skeleton className="h-[320px] w-full" />
+        </div>
+        <div className="theme-panel p-6">
+          <Skeleton className="h-[320px] w-full" />
+        </div>
+      </div>
+    </div>
+  );
 }

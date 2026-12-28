@@ -444,7 +444,7 @@ function SearchPageContent() {
   return (
     <div className="flex w-full flex-col gap-8 pb-8 md:gap-10">
       {/* ── Quiet Search Header ── */}
-      <header className="space-y-5 border-b border-border pb-8">
+      <header className="brush-rule space-y-5 pb-8">
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {text.eyebrow}
@@ -477,17 +477,18 @@ function SearchPageContent() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder={text.placeholder}
-              className="min-h-[44px] w-full rounded-md border border-border-strong bg-surface py-2.5 pl-10 pr-10 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 sm:text-base"
+              className="ui-field pl-10 pr-12"
             />
             {inputValue ? (
               <button
                 type="button"
                 aria-label={text.clearSearch}
+                title={text.clearSearch}
                 onClick={() => {
                   setInputValue("");
                   updateSearch({ q: "" });
                 }}
-                className="absolute right-1.5 inline-flex size-8 items-center justify-center rounded-sm text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="ui-icon-btn absolute right-1.5"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -497,7 +498,7 @@ function SearchPageContent() {
             type="submit"
             variant="default"
             size="default"
-            className="min-h-[44px] shrink-0 px-6"
+            className="shrink-0 px-6"
           >
             {text.searchBtn}
           </Button>
@@ -505,7 +506,7 @@ function SearchPageContent() {
 
         {/* Quick Topic Shortcuts (shown on initial /search landing only; derived from active categories/tags with fixed min-height to prevent CLS) */}
         {!qParam ? (
-          <div className="flex min-h-[32px] flex-wrap items-center gap-x-2 gap-y-2 text-xs text-text-muted">
+          <div className="flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-2 text-xs text-text-muted">
             {isLoading ? (
               <>
                 <span className="font-medium text-text-faint">
@@ -514,7 +515,7 @@ function SearchPageContent() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <span
                     key={i}
-                    className="inline-block h-8 animate-pulse rounded-sm bg-surface-muted"
+                    className="inline-block h-11 animate-pulse bg-surface-muted md:h-10"
                     style={{ width: 64 + (i % 3) * 16 }}
                     aria-hidden="true"
                   />
@@ -533,7 +534,7 @@ function SearchPageContent() {
                       setInputValue(topic);
                       updateSearch({ q: topic });
                     }}
-                    className="inline-flex min-h-[32px] items-center rounded-sm border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-chip"
                   >
                     {topic}
                   </button>
@@ -561,7 +562,7 @@ function SearchPageContent() {
 
           {/* Active Category Chip */}
           {categoryParam ? (
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-accent/30 bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent">
+            <span className="brush-note inline-flex items-center gap-1.5 pl-3 text-xs font-medium text-accent [--at:2px_-4px]">
               <span>
                 {allCategories.find((c) => c.slug === categoryParam)?.name ||
                   categoryParam}
@@ -569,7 +570,7 @@ function SearchPageContent() {
               <button
                 type="button"
                 onClick={() => updateSearch({ category: null })}
-                className="inline-flex size-4 items-center justify-center rounded-sm hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="ui-icon-btn"
                 aria-label={text.clearCategory}
               >
                 <X className="size-3" aria-hidden="true" />
@@ -579,12 +580,12 @@ function SearchPageContent() {
 
           {/* Active Tag Chip */}
           {tagParam ? (
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface-muted px-2.5 py-1 text-xs font-medium text-text">
+            <span className="brush-note inline-flex items-center gap-1.5 pl-3 text-xs font-medium text-text [--at:2px_-4px]">
               <span>#{tagParam}</span>
               <button
                 type="button"
                 onClick={() => updateSearch({ tag: null })}
-                className="inline-flex size-4 items-center justify-center rounded-sm hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="ui-icon-btn"
                 aria-label={text.clearTag}
               >
                 <X className="size-3" aria-hidden="true" />
@@ -603,7 +604,7 @@ function SearchPageContent() {
                   sort: qParam ? "relevance" : "latest",
                 })
               }
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-sm px-2 text-xs font-medium text-text-muted transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-btn ui-btn-ghost ui-btn-sm gap-1.5"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
               {text.resetFilters}
@@ -617,13 +618,13 @@ function SearchPageContent() {
           aria-expanded={mobileFiltersOpen}
           aria-controls="search-filters-panel"
           onClick={() => setMobileFiltersOpen((prev) => !prev)}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-border-strong bg-surface px-3.5 text-xs font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
+          className="ui-btn ui-btn-secondary ui-btn-sm lg:hidden"
         >
           <SlidersHorizontal className="size-3.5" aria-hidden="true" />
           <span>{text.filtersTitle}</span>
           {hasActiveFilters ? (
             <span
-              className="size-1.5 rounded-full bg-accent"
+              className="brush-blob size-2.5 bg-action"
               aria-hidden="true"
             />
           ) : null}
@@ -641,7 +642,7 @@ function SearchPageContent() {
             mobileFiltersOpen ? "flex" : "hidden",
           )}
         >
-          <div className="space-y-6 rounded-md border border-border bg-surface p-5 lg:sticky lg:top-24">
+          <div className="ui-panel space-y-6 p-5 lg:sticky lg:top-24">
             {/* Sort */}
             <div className="space-y-2.5">
               <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
@@ -674,12 +675,7 @@ function SearchPageContent() {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => updateSearch({ sort: item.mode })}
-                        className={cn(
-                          "flex min-h-[38px] items-center justify-between rounded-sm px-2.5 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                          isSelected
-                            ? "bg-accent-soft font-semibold text-accent"
-                            : "font-medium text-text-muted hover:bg-surface-muted hover:text-text",
-                        )}
+                        className="ui-item justify-between px-3 text-left text-sm font-medium text-text-muted"
                       >
                         <span>{item.label}</span>
                         {isSelected ? (
@@ -694,7 +690,7 @@ function SearchPageContent() {
               </div>
             </div>
 
-            <hr className="border-border" />
+            <hr />
 
             {/* Categories */}
             <div className="space-y-2.5">
@@ -706,23 +702,18 @@ function SearchPageContent() {
                   <button
                     type="button"
                     onClick={() => updateSearch({ category: null })}
-                    className="rounded text-xs font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link inline-flex min-h-[40px] items-center text-xs font-medium"
                   >
                     {text.resetFilters}
                   </button>
                 ) : null}
               </div>
-              <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-0.5">
+              <div className="-mx-3 flex max-h-64 flex-col gap-1 overflow-y-auto px-3">
                 <button
                   type="button"
                   aria-pressed={!categoryParam}
                   onClick={() => updateSearch({ category: null })}
-                  className={cn(
-                    "flex min-h-[38px] items-center justify-between rounded-sm px-2.5 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                    !categoryParam
-                      ? "bg-accent-soft font-semibold text-accent"
-                      : "font-medium text-text-muted hover:bg-surface-muted hover:text-text",
-                  )}
+                  className="ui-item justify-between px-3 text-left text-sm font-medium text-text-muted"
                 >
                   <span>{text.allCategories}</span>
                   <span className="text-xs text-text-faint tabular-nums">
@@ -743,12 +734,8 @@ function SearchPageContent() {
                         })
                       }
                       className={cn(
-                        "flex min-h-[38px] items-center justify-between rounded-sm px-2.5 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                        isSelected
-                          ? "bg-accent-soft font-semibold text-accent"
-                          : count === 0
-                            ? "text-text-faint hover:bg-surface-muted hover:text-text-muted"
-                            : "font-medium text-text-muted hover:bg-surface-muted hover:text-text",
+                        "ui-item justify-between px-3 text-left text-sm font-medium",
+                        count === 0 ? "text-text-faint" : "text-text-muted",
                       )}
                     >
                       <span className="truncate pr-2">{category.name}</span>
@@ -763,7 +750,7 @@ function SearchPageContent() {
 
             {allTags.length > 0 ? (
               <>
-                <hr className="border-border" />
+                <hr />
 
                 {/* Tags */}
                 <div className="space-y-2.5">
@@ -775,13 +762,13 @@ function SearchPageContent() {
                       <button
                         type="button"
                         onClick={() => updateSearch({ tag: null })}
-                        className="rounded text-xs font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="ui-link inline-flex min-h-[40px] items-center text-xs font-medium"
                       >
                         {text.resetFilters}
                       </button>
                     ) : null}
                   </div>
-                  <div className="flex max-h-56 flex-wrap gap-1.5 overflow-y-auto pr-0.5">
+                  <div className="flex max-h-56 flex-wrap gap-1.5 overflow-y-auto">
                     {allTags.slice(0, 20).map((tag) => {
                       const isSelected =
                         tagParam.toLowerCase() === tag.name.toLowerCase();
@@ -795,12 +782,8 @@ function SearchPageContent() {
                             updateSearch({ tag: isSelected ? null : tag.name })
                           }
                           className={cn(
-                            "inline-flex min-h-[32px] items-center gap-1 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                            isSelected
-                              ? "border-accent bg-accent-soft font-semibold text-accent"
-                              : count === 0
-                                ? "border-border bg-surface-muted text-text-faint hover:text-text-muted"
-                                : "border-border bg-surface text-text-muted hover:border-border-strong hover:text-text",
+                            "ui-chip gap-1 text-xs",
+                            count === 0 && !isSelected && "text-text-faint",
                           )}
                         >
                           <span>#{tag.name}</span>
@@ -829,27 +812,24 @@ function SearchPageContent() {
           </h2>
 
           {isLoading ? (
-            <div className="divide-y divide-border" aria-busy="true">
+            <div aria-busy="true">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
                   key={i}
                   className="flex flex-col gap-4 py-6 first:pt-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
                 >
                   <div className="min-w-0 flex-1 space-y-2.5">
-                    <div className="h-3.5 w-20 animate-pulse rounded-sm bg-surface-muted" />
-                    <div className="h-5 w-4/5 animate-pulse rounded-sm bg-surface-muted" />
-                    <div className="h-4 w-full animate-pulse rounded-sm bg-surface-muted" />
-                    <div className="h-3.5 w-32 animate-pulse rounded-sm bg-surface-muted" />
+                    <div className="h-3.5 w-20 animate-pulse bg-surface-muted" />
+                    <div className="h-5 w-4/5 animate-pulse bg-surface-muted" />
+                    <div className="h-4 w-full animate-pulse bg-surface-muted" />
+                    <div className="h-3.5 w-32 animate-pulse bg-surface-muted" />
                   </div>
-                  <div className="aspect-[16/9] w-full shrink-0 animate-pulse rounded-md bg-surface-muted sm:w-44 md:w-48" />
+                  <div className="aspect-[3/2] w-full shrink-0 animate-pulse bg-surface-muted sm:w-52 md:w-60" />
                 </div>
               ))}
             </div>
           ) : loadError ? (
-            <div
-              role="alert"
-              className="rounded-md border border-border bg-surface px-6 py-10 text-center"
-            >
+            <div role="alert" className="ui-panel px-6 py-10 text-center">
               <AlertCircle
                 className="mx-auto size-6 text-danger"
                 aria-hidden="true"
@@ -872,14 +852,14 @@ function SearchPageContent() {
                 </Button>
                 <Link
                   href={withLocale("/category", locale)}
-                  className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="ui-btn ui-btn-secondary"
                 >
                   {text.browseCategories}
                 </Link>
               </div>
             </div>
           ) : filteredPosts.length === 0 ? (
-            <div className="rounded-md border border-border bg-surface px-6 py-12 text-center">
+            <div className="ui-panel px-6 py-12 text-center">
               <h3 className="text-lg font-semibold text-text">
                 {text.noResultsTitle}
               </h3>
@@ -908,7 +888,7 @@ function SearchPageContent() {
               ) : null}
 
               {suggestedTopics.length > 0 ? (
-                <div className="mt-6 flex flex-col items-center gap-3 border-t border-border pt-6">
+                <div className="mt-6 flex flex-col items-center gap-3 pt-2">
                   <span className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
                     {text.suggestedTopicsTitle}
                   </span>
@@ -925,7 +905,7 @@ function SearchPageContent() {
                             tag: null,
                           });
                         }}
-                        className="inline-flex min-h-[36px] items-center rounded-sm border border-border-strong bg-surface px-3 py-1 text-xs font-medium text-text transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="ui-chip"
                       >
                         {topic}
                       </button>
@@ -936,7 +916,7 @@ function SearchPageContent() {
             </div>
           ) : (
             <>
-              <div className="divide-y divide-border">
+              <div>
                 {paginatedPosts.map((post) => (
                   <PostCard
                     key={post.id}
@@ -950,7 +930,7 @@ function SearchPageContent() {
               {totalPages > 1 ? (
                 <nav
                   aria-label={text.paginationLabel}
-                  className="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+                  className="brush-rule-top flex flex-col gap-4 pt-7 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <p className="text-sm text-text-muted tabular-nums">
                     {text.pageProgress(currentPage, totalPages)}
@@ -960,7 +940,7 @@ function SearchPageContent() {
                       type="button"
                       onClick={() => updateSearch({ page: currentPage - 1 })}
                       disabled={currentPage <= 1}
-                      className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-3.5 text-sm font-medium text-text transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-45"
+                      className="ui-chip text-sm"
                     >
                       {text.prev}
                     </button>
@@ -979,12 +959,7 @@ function SearchPageContent() {
                             type="button"
                             aria-current={isActive ? "page" : undefined}
                             onClick={() => updateSearch({ page: p })}
-                            className={cn(
-                              "inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border px-3 text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                              isActive
-                                ? "border-accent bg-accent text-white"
-                                : "border-border-strong bg-surface text-text hover:border-accent hover:text-accent",
-                            )}
+                            className="ui-chip min-w-[40px] justify-center text-sm tabular-nums"
                           >
                             {p}
                           </button>
@@ -1011,7 +986,7 @@ function SearchPageContent() {
                       type="button"
                       onClick={() => updateSearch({ page: currentPage + 1 })}
                       disabled={currentPage >= totalPages}
-                      className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-3.5 text-sm font-medium text-text transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-45"
+                      className="ui-chip text-sm"
                     >
                       {text.next}
                     </button>
@@ -1031,19 +1006,19 @@ export function SearchPageClient() {
     <Suspense
       fallback={
         <div className="flex w-full flex-col gap-8 pb-8">
-          <div className="space-y-4 border-b border-border pb-8">
-            <div className="h-3.5 w-20 animate-pulse rounded-sm bg-surface-muted" />
-            <div className="h-9 w-56 animate-pulse rounded-sm bg-surface-muted" />
-            <div className="h-11 max-w-2xl animate-pulse rounded-md bg-surface-muted" />
+          <div className="space-y-4 pb-8">
+            <div className="h-3.5 w-20 animate-pulse bg-surface-muted" />
+            <div className="h-9 w-56 animate-pulse bg-surface-muted" />
+            <div className="h-11 max-w-2xl animate-pulse bg-surface-muted" />
           </div>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[248px_minmax(0,1fr)]">
-            <div className="h-80 animate-pulse rounded-md bg-surface-muted" />
-            <div className="divide-y divide-border">
+            <div className="h-80 animate-pulse bg-surface-muted" />
+            <div>
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="space-y-2.5 py-6 first:pt-2">
-                  <div className="h-3.5 w-20 animate-pulse rounded-sm bg-surface-muted" />
-                  <div className="h-5 w-4/5 animate-pulse rounded-sm bg-surface-muted" />
-                  <div className="h-4 w-full animate-pulse rounded-sm bg-surface-muted" />
+                  <div className="h-3.5 w-20 animate-pulse bg-surface-muted" />
+                  <div className="h-5 w-4/5 animate-pulse bg-surface-muted" />
+                  <div className="h-4 w-full animate-pulse bg-surface-muted" />
                 </div>
               ))}
             </div>

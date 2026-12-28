@@ -236,28 +236,28 @@ export default function AccountPage() {
   const statusBadgeClass = (status: string) => {
     switch (status) {
       case "PUBLISHED":
-        return "border-green-500/30 bg-green-500/10 text-green-300";
+        return "border-green-500/30 bg-green-500/10 text-green-800 dark:text-green-300";
       case "REVIEW":
-        return "border-violet-500/30 bg-violet-500/10 text-violet-200";
+        return "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300";
       case "SCHEDULED":
-        return "border-blue-500/30 bg-blue-500/10 text-blue-200";
+        return "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300";
       case "ARCHIVED":
-        return "border-gray-500/30 bg-gray-500/10 text-gray-300";
+        return "border-gray-500/30 bg-gray-500/10 text-gray-700 dark:text-gray-300";
       default:
-        return "border-yellow-500/30 bg-yellow-500/10 text-yellow-200";
+        return "border-yellow-500/30 bg-yellow-500/10 text-yellow-800 dark:text-yellow-300";
     }
   };
 
   const commentStatusBadgeClass = (status: string) => {
     switch (status) {
       case "APPROVED":
-        return "border-green-500/30 bg-green-500/10 text-green-300";
+        return "border-green-500/30 bg-green-500/10 text-green-800 dark:text-green-300";
       case "SPAM":
-        return "border-red-500/30 bg-red-500/10 text-red-300";
+        return "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300";
       case "TRASH":
-        return "border-gray-500/30 bg-gray-500/10 text-gray-300";
+        return "border-gray-500/30 bg-gray-500/10 text-gray-700 dark:text-gray-300";
       default:
-        return "border-yellow-500/30 bg-yellow-500/10 text-yellow-200";
+        return "border-yellow-500/30 bg-yellow-500/10 text-yellow-800 dark:text-yellow-300";
     }
   };
 
@@ -461,36 +461,34 @@ export default function AccountPage() {
   if (!isInitialized || !user) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <span className="size-10 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+        <span className="ui-spinner size-8 text-accent" />
       </div>
     );
   }
 
   return (
-    <div className="flex w-full max-w-[1120px] flex-col gap-8">
-      <section className="rounded-[32px] bg-slate-950 px-6 py-10 text-white shadow-xl md:px-10 md:py-14">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
+    <div className="flex w-full max-w-[1056px] flex-col gap-12">
+      <section className="brush-rule pb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
           My Account
         </p>
-        <h1 className="mt-3 text-3xl font-black tracking-tight md:text-5xl">
+        <h1 className="mt-3 text-[clamp(1.875rem,4vw,2.625rem)] font-bold leading-[1.18] tracking-tight text-text">
           Manage your profile and account security
         </h1>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 md:text-base">
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-text-muted">
           Update your public author profile, rotate your password, and access
           privacy controls from one place.
         </p>
       </section>
 
-      <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark">
+      <section className="ui-panel p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               Editorial Workflow
             </p>
-            <h2 className="mt-2 text-2xl font-bold text-text-main dark:text-white">
-              My Articles
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-7 text-text-sub dark:text-gray-400">
+            <h2 className="mt-2 text-2xl font-bold text-text">My Articles</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-text-muted">
               Theo doi cac bai viet gan day cua ban qua cac trang thai draft,
               review, schedule va publish.
             </p>
@@ -498,13 +496,13 @@ export default function AccountPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/admin/articles/new"
-              className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-bold text-white transition-colors hover:bg-primary/90"
+              className="ui-btn ui-btn-primary ui-btn-sm"
             >
               New Article
             </Link>
             <Link
               href="/admin/articles"
-              className="inline-flex h-10 items-center rounded-lg border border-border-dark bg-[#1e293b] px-4 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary"
+              className="ui-btn ui-btn-secondary ui-btn-sm"
             >
               Open Editorial Workspace
             </Link>
@@ -512,42 +510,39 @@ export default function AccountPage() {
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-5">
-          <div className="rounded-2xl border border-gray-200 px-4 py-4 dark:border-gray-800">
-            <p className="text-xs uppercase tracking-wide text-text-sub dark:text-gray-400">
+          <div className="py-2">
+            <p className="text-xs uppercase tracking-wide text-text-muted">
               Total
             </p>
-            <p className="mt-2 text-2xl font-bold text-text-main dark:text-white">
+            <p className="mt-2 text-2xl font-bold text-text">
               {formatNumber(myPostsTotal)}
             </p>
           </div>
           {["DRAFT", "REVIEW", "SCHEDULED", "PUBLISHED"].map((status) => (
-            <div
-              key={status}
-              className="rounded-2xl border border-gray-200 px-4 py-4 dark:border-gray-800"
-            >
-              <p className="text-xs uppercase tracking-wide text-text-sub dark:text-gray-400">
+            <div key={status} className="py-2">
+              <p className="text-xs uppercase tracking-wide text-text-muted">
                 {status}
               </p>
-              <p className="mt-2 text-2xl font-bold text-text-main dark:text-white">
+              <p className="mt-2 text-2xl font-bold text-text">
                 {formatNumber(postStatusCounts[status] || 0)}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+        <div className="mt-6">
           {isLoadingPosts ? (
-            <div className="p-6 text-sm text-text-sub dark:text-gray-400">
+            <div className="p-6 text-sm text-text-muted">
               Dang tai bai viet cua ban...
             </div>
           ) : myPosts.length === 0 ? (
-            <div className="p-6 text-sm text-text-sub dark:text-gray-400">
+            <div className="p-6 text-sm text-text-muted">
               Ban chua co bai viet nao. Hay bat dau bang mot draft moi.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
-                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-text-sub dark:bg-[#111418] dark:text-gray-400">
+                <thead className="text-xs uppercase tracking-wide text-text-muted">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Article</th>
                     <th className="px-4 py-3 font-semibold">Status</th>
@@ -556,38 +551,38 @@ export default function AccountPage() {
                     <th className="px-4 py-3 font-semibold">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                <tbody className="divide-y divide-border">
                   {myPosts.map((post) => (
                     <tr key={post.id}>
                       <td className="px-4 py-4">
                         <div>
-                          <p className="font-semibold text-text-main dark:text-white">
+                          <p className="font-semibold text-text">
                             {post.title}
                           </p>
-                          <p className="mt-1 text-xs text-text-sub dark:text-gray-400">
+                          <p className="mt-1 text-xs text-text-muted">
                             /{post.slug}
                           </p>
                         </div>
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${statusBadgeClass(
+                          className={`ui-badge ${statusBadgeClass(
                             post.status,
                           )}`}
                         >
                           {post.status}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-sm text-text-sub dark:text-gray-400">
+                      <td className="px-4 py-4 text-sm text-text-muted">
                         {formatDate(post.updatedAt)}
                       </td>
-                      <td className="px-4 py-4 text-sm text-text-sub dark:text-gray-400">
+                      <td className="px-4 py-4 text-sm text-text-muted">
                         {formatNumber(post.viewCount || 0)}
                       </td>
                       <td className="px-4 py-4">
                         <Link
                           href={`/admin/articles/${post.id}`}
-                          className="text-sm font-semibold text-primary hover:text-blue-600"
+                          className="ui-link text-sm font-semibold"
                         >
                           Open
                         </Link>
@@ -601,50 +596,48 @@ export default function AccountPage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark">
+      <section className="ui-panel p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-500">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               Reader Feedback
             </p>
-            <h2 className="mt-2 text-2xl font-bold text-text-main dark:text-white">
-              Comment Inbox
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-7 text-text-sub dark:text-gray-400">
+            <h2 className="mt-2 text-2xl font-bold text-text">Comment Inbox</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-text-muted">
               Theo doi comment moi tren bai viet cua ban va xem trang thai
               moderation hien tai.
             </p>
           </div>
           <Link
             href="/admin/comments"
-            className="inline-flex h-10 items-center rounded-lg border border-border-dark bg-[#1e293b] px-4 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary"
+            className="ui-btn ui-btn-secondary ui-btn-sm"
           >
             Open Comment Workspace
           </Link>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-gray-200 px-4 py-4 dark:border-gray-800">
-          <p className="text-xs uppercase tracking-wide text-text-sub dark:text-gray-400">
+        <div className="mt-6">
+          <p className="text-xs uppercase tracking-wide text-text-muted">
             Total feedback items
           </p>
-          <p className="mt-2 text-2xl font-bold text-text-main dark:text-white">
+          <p className="mt-2 text-2xl font-bold text-text">
             {formatNumber(commentInboxTotal)}
           </p>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+        <div className="mt-6">
           {isLoadingComments ? (
-            <div className="p-6 text-sm text-text-sub dark:text-gray-400">
+            <div className="p-6 text-sm text-text-muted">
               Dang tai comment inbox...
             </div>
           ) : commentInbox.length === 0 ? (
-            <div className="p-6 text-sm text-text-sub dark:text-gray-400">
+            <div className="p-6 text-sm text-text-muted">
               Chua co comment nao tren bai viet cua ban.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
-                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-text-sub dark:bg-[#111418] dark:text-gray-400">
+                <thead className="text-xs uppercase tracking-wide text-text-muted">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Comment</th>
                     <th className="px-4 py-3 font-semibold">Post</th>
@@ -652,34 +645,34 @@ export default function AccountPage() {
                     <th className="px-4 py-3 font-semibold">Created</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                <tbody className="divide-y divide-border">
                   {commentInbox.map((comment) => (
                     <tr key={comment.id}>
                       <td className="px-4 py-4">
                         <div>
-                          <p className="text-sm font-semibold text-text-main dark:text-white">
+                          <p className="text-sm font-semibold text-text">
                             {comment.user
                               ? `${comment.user.firstName} ${comment.user.lastName}`
                               : comment.authorName || "Anonymous"}
                           </p>
-                          <p className="mt-1 line-clamp-2 max-w-xl text-xs text-text-sub dark:text-gray-400">
+                          <p className="mt-1 line-clamp-2 max-w-xl text-xs text-text-muted">
                             {comment.content}
                           </p>
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-sm text-text-sub dark:text-gray-400">
+                      <td className="px-4 py-4 text-sm text-text-muted">
                         {comment.post?.title || "--"}
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${commentStatusBadgeClass(
+                          className={`ui-badge ${commentStatusBadgeClass(
                             comment.status,
                           )}`}
                         >
                           {comment.status}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-sm text-text-sub dark:text-gray-400">
+                      <td className="px-4 py-4 text-sm text-text-muted">
                         {formatDate(comment.createdAt)}
                       </td>
                     </tr>
@@ -691,17 +684,12 @@ export default function AccountPage() {
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <form
-          onSubmit={handleProfileSave}
-          className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark"
-        >
-          <h2 className="text-xl font-bold text-text-main dark:text-white">
-            Profile Details
-          </h2>
+      <section className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+        <form onSubmit={handleProfileSave} className="ui-panel p-6">
+          <h2 className="text-xl font-bold text-text">Profile Details</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-text-main dark:text-white">
+              <label className="mb-2 block text-sm font-medium text-text">
                 First Name
               </label>
               <input
@@ -712,12 +700,12 @@ export default function AccountPage() {
                     firstName: event.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                className="ui-field"
                 required
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-text-main dark:text-white">
+              <label className="mb-2 block text-sm font-medium text-text">
                 Last Name
               </label>
               <input
@@ -728,17 +716,17 @@ export default function AccountPage() {
                     lastName: event.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                className="ui-field"
                 required
               />
             </div>
           </div>
           <div className="mt-5">
-            <label className="mb-2 block text-sm font-medium text-text-main dark:text-white">
+            <label className="mb-2 block text-sm font-medium text-text">
               Avatar URL
             </label>
             <div className="mb-3 flex items-center gap-4">
-              <div className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-lg font-bold text-primary">
+              <div className="brush-blob flex size-20 shrink-0 items-center justify-center font-mono text-lg font-semibold text-text">
                 {profileForm.avatar ? (
                   <img
                     src={getImageUrl(profileForm.avatar)}
@@ -750,12 +738,12 @@ export default function AccountPage() {
                   "U"
                 )}
               </div>
-              <label className="inline-flex cursor-pointer items-center rounded-lg border border-border-dark bg-[#1e293b] px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary">
+              <label className="ui-btn ui-btn-secondary ui-btn-sm">
                 {isUploadingAvatar ? "Dang upload..." : "Upload avatar"}
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp,image/gif"
-                  className="hidden"
+                  className="sr-only"
                   onChange={(event) => void handleAvatarUpload(event)}
                   disabled={isUploadingAvatar}
                 />
@@ -769,12 +757,12 @@ export default function AccountPage() {
                   avatar: event.target.value,
                 }))
               }
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+              className="ui-field"
               placeholder="https://..."
             />
           </div>
           <div className="mt-5">
-            <label className="mb-2 block text-sm font-medium text-text-main dark:text-white">
+            <label className="mb-2 block text-sm font-medium text-text">
               Bio
             </label>
             <textarea
@@ -786,36 +774,34 @@ export default function AccountPage() {
                 }))
               }
               rows={5}
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+              className="ui-field"
               placeholder="Share your DevOps background and focus areas..."
             />
           </div>
           <button
             type="submit"
             disabled={isSavingProfile}
-            className="mt-6 inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90 disabled:opacity-60"
+            className="ui-btn ui-btn-primary mt-6"
           >
             {isSavingProfile ? "Dang luu..." : "Save Profile"}
           </button>
           {publicProfilePath ? (
-            <div className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-[#111418]">
-              <p className="text-xs font-semibold uppercase tracking-wide text-text-sub dark:text-gray-400">
+            <div className="brush-rule-top mt-8 pt-6">
+              <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
                 Public Profile
               </p>
-              <p className="mt-2 text-sm text-text-main dark:text-white">
-                {publicProfilePath}
-              </p>
+              <p className="mt-2 text-sm text-text">{publicProfilePath}</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <a
                   href={publicProfilePath}
-                  className="inline-flex h-10 items-center rounded-lg border border-border-dark bg-[#1e293b] px-4 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                 >
                   View public profile
                 </a>
                 <button
                   type="button"
                   onClick={() => void handleCopyProfileLink()}
-                  className="inline-flex h-10 items-center rounded-lg border border-border-dark bg-[#1e293b] px-4 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                 >
                   Copy profile link
                 </button>
@@ -824,14 +810,12 @@ export default function AccountPage() {
           ) : null}
         </form>
 
-        <div className="space-y-6">
-          <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark">
-            <h2 className="text-xl font-bold text-text-main dark:text-white">
-              Account Summary
-            </h2>
+        <div className="space-y-12">
+          <div className="ui-panel p-6">
+            <h2 className="text-xl font-bold text-text">Account Summary</h2>
             <div className="mt-5 space-y-4">
               <div className="mb-3 flex items-center gap-3">
-                <div className="flex size-12 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-sm font-bold text-primary">
+                <div className="brush-blob flex size-14 shrink-0 items-center justify-center font-mono text-sm font-semibold text-text">
                   {user.avatar ? (
                     <img
                       src={getImageUrl(user.avatar)}
@@ -844,24 +828,19 @@ export default function AccountPage() {
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-text-main dark:text-white">
+                  <p className="text-sm font-semibold text-text">
                     {user.firstName} {user.lastName}
                   </p>
-                  <p className="text-sm text-text-sub dark:text-gray-400">
-                    {user.email}
-                  </p>
+                  <p className="text-sm text-text-muted">{user.email}</p>
                 </div>
               </div>
               <div className="grid gap-3">
                 {profileStats.map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-2xl border border-gray-200 px-4 py-3 dark:border-gray-800"
-                  >
-                    <p className="text-xs uppercase tracking-wide text-text-sub dark:text-gray-400">
+                  <div key={item.label} className="py-1">
+                    <p className="text-xs uppercase tracking-wide text-text-muted">
                       {item.label}
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-text-main dark:text-white">
+                    <p className="mt-1 text-sm font-semibold text-text">
                       {item.value}
                     </p>
                   </div>
@@ -870,22 +849,22 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark">
+          <div className="ui-panel p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-text-main dark:text-white">
+                <h2 className="text-xl font-bold text-text">
                   Multi-Factor Authentication
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-text-sub dark:text-gray-400">
+                <p className="mt-2 text-sm leading-6 text-text-muted">
                   Bao ve tai khoan bang ma TOTP 6 so tu Google Authenticator,
                   1Password, Authy hoac ung dung tuong tu.
                 </p>
               </div>
               <span
-                className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
+                className={`ui-badge ${
                   user.mfaEnabled
-                    ? "border-green-500/30 bg-green-500/10 text-green-300"
-                    : "border-yellow-500/30 bg-yellow-500/10 text-yellow-200"
+                    ? "border-green-500/30 bg-green-500/10 text-green-800 dark:text-green-300"
+                    : "border-yellow-500/30 bg-yellow-500/10 text-yellow-800 dark:text-yellow-300"
                 }`}
               >
                 {user.mfaEnabled ? "Enabled" : "Not enabled"}
@@ -893,7 +872,7 @@ export default function AccountPage() {
             </div>
 
             {["ADMIN", "MODERATOR", "EDITOR"].includes(user.role) ? (
-              <div className="mt-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-text-main dark:text-white">
+              <div className="brush-note mt-6 p-4 text-sm text-text">
                 MFA duoc khuyen nghi rat cao cho tai khoan co quyen quan tri va
                 bien tap.
               </div>
@@ -906,28 +885,28 @@ export default function AccountPage() {
                     type="button"
                     onClick={() => void handleSetupMfa()}
                     disabled={isLoadingMfaSetup}
-                    className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90 disabled:opacity-60"
+                    className="ui-btn ui-btn-primary"
                   >
                     {isLoadingMfaSetup ? "Dang tao QR..." : "Set Up MFA"}
                   </button>
                 ) : (
                   <form onSubmit={handleEnableMfa} className="space-y-4">
-                    <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-[#111418]">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-text-sub dark:text-gray-400">
+                    <div className="brush-rule-top pt-6">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
                         Step 1
                       </p>
-                      <p className="mt-2 text-sm text-text-main dark:text-white">
+                      <p className="mt-2 text-sm text-text">
                         Scan ma QR nay bang authenticator app cua ban.
                       </p>
                       <img
                         src={mfaSetup.qrCodeDataUrl}
                         alt="MFA QR code"
-                        className="mt-4 h-56 w-56 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-700"
+                        className="mt-4 h-56 w-56 bg-white p-3"
                       />
-                      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-text-sub dark:text-gray-400">
+                      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-text-muted">
                         Manual entry key
                       </p>
-                      <p className="mt-2 break-all rounded-xl border border-dashed border-gray-300 px-3 py-3 font-mono text-sm text-text-main dark:border-gray-700 dark:text-white">
+                      <p className="mt-2 break-all py-1 font-mono text-sm text-text">
                         {mfaSetup.secret}
                       </p>
                     </div>
@@ -939,7 +918,7 @@ export default function AccountPage() {
                         onChange={(event) =>
                           setMfaEnablePassword(event.target.value)
                         }
-                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                        className="ui-field"
                         placeholder="Current password"
                         required
                       />
@@ -954,7 +933,7 @@ export default function AccountPage() {
                         }
                         inputMode="numeric"
                         maxLength={6}
-                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 font-mono text-sm tracking-[0.3em] text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                        className="ui-field font-mono tracking-[0.3em]"
                         placeholder="123456"
                         required
                       />
@@ -964,14 +943,14 @@ export default function AccountPage() {
                       <button
                         type="submit"
                         disabled={isEnablingMfa}
-                        className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-bold text-white transition-colors hover:bg-primary/90 disabled:opacity-60"
+                        className="ui-btn ui-btn-primary"
                       >
                         {isEnablingMfa ? "Dang bat MFA..." : "Enable MFA"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setMfaSetup(null)}
-                        className="inline-flex h-11 items-center rounded-lg border border-gray-300 px-5 text-sm font-semibold text-text-main transition-colors hover:border-primary hover:text-primary dark:border-gray-700 dark:text-white"
+                        className="ui-btn ui-btn-secondary"
                       >
                         Cancel setup
                       </button>
@@ -981,7 +960,7 @@ export default function AccountPage() {
               </div>
             ) : (
               <form onSubmit={handleDisableMfa} className="mt-5 space-y-4">
-                <p className="text-sm leading-6 text-text-sub dark:text-gray-400">
+                <p className="text-sm leading-6 text-text-muted">
                   De tat MFA, xac nhan lai mat khau hien tai va nhap ma 6 so moi
                   nhat tu authenticator app.
                 </p>
@@ -991,7 +970,7 @@ export default function AccountPage() {
                   onChange={(event) =>
                     setMfaDisablePassword(event.target.value)
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                  className="ui-field"
                   placeholder="Current password"
                   required
                 />
@@ -1004,14 +983,14 @@ export default function AccountPage() {
                   }
                   inputMode="numeric"
                   maxLength={6}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 font-mono text-sm tracking-[0.3em] text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                  className="ui-field font-mono tracking-[0.3em]"
                   placeholder="123456"
                   required
                 />
                 <button
                   type="submit"
                   disabled={isDisablingMfa}
-                  className="inline-flex h-11 items-center rounded-lg border border-red-500/30 bg-red-500/10 px-5 text-sm font-semibold text-red-400 transition-colors hover:bg-red-500/15 disabled:opacity-60"
+                  className="ui-btn ui-btn-danger-outline"
                 >
                   {isDisablingMfa ? "Dang tat MFA..." : "Disable MFA"}
                 </button>
@@ -1019,13 +998,8 @@ export default function AccountPage() {
             )}
           </div>
 
-          <form
-            onSubmit={handlePasswordChange}
-            className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-surface-dark"
-          >
-            <h2 className="text-xl font-bold text-text-main dark:text-white">
-              Change Password
-            </h2>
+          <form onSubmit={handlePasswordChange} className="ui-panel p-6">
+            <h2 className="text-xl font-bold text-text">Change Password</h2>
             <div className="mt-5 space-y-4">
               <input
                 type="password"
@@ -1036,7 +1010,7 @@ export default function AccountPage() {
                     currentPassword: event.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                className="ui-field"
                 placeholder="Current password"
                 required
               />
@@ -1049,7 +1023,7 @@ export default function AccountPage() {
                     newPassword: event.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                className="ui-field"
                 placeholder="New password"
                 minLength={6}
                 required
@@ -1063,7 +1037,7 @@ export default function AccountPage() {
                     confirmPassword: event.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-text-main focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-[#111418] dark:text-white"
+                className="ui-field"
                 placeholder="Confirm new password"
                 minLength={6}
                 required
@@ -1072,7 +1046,7 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={isChangingPassword}
-              className="mt-6 inline-flex h-11 items-center rounded-lg border border-border-dark bg-[#1e293b] px-5 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+              className="ui-btn ui-btn-secondary mt-6"
             >
               {isChangingPassword ? "Dang doi mat khau..." : "Change Password"}
             </button>

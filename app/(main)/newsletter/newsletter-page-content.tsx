@@ -71,7 +71,7 @@ export function NewsletterPageContent({
   return (
     <div className="flex w-full max-w-[1056px] flex-col gap-12 pb-8">
       {/* ── Editorial Header + Quiet Signup Form ── */}
-      <section className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-12">
+      <section className="brush-rule grid gap-10 pb-14 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-12">
         <div className="space-y-5">
           <nav
             aria-label="Breadcrumb"
@@ -79,7 +79,7 @@ export function NewsletterPageContent({
           >
             <Link
               href={withLocale("/", locale)}
-              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-link-quiet -my-2 shrink-0 py-2"
             >
               {copy.breadcrumbHome}
             </Link>
@@ -114,7 +114,7 @@ export function NewsletterPageContent({
           </ul>
         </div>
 
-        <div className="rounded-md border border-border bg-surface p-6">
+        <div className="ui-panel p-6">
           <h2 className="text-lg font-semibold tracking-tight text-text">
             {copy.joinTitle}
           </h2>
@@ -134,7 +134,7 @@ export function NewsletterPageContent({
 
       {/* ── Three Quiet Pillars ── */}
       <section className="grid gap-8 md:grid-cols-3 md:gap-10">
-        <article className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0">
+        <article className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.whatYouGet}
           </p>
@@ -146,7 +146,7 @@ export function NewsletterPageContent({
           </p>
         </article>
 
-        <article className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0">
+        <article className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.readingModes}
           </p>
@@ -157,14 +157,14 @@ export function NewsletterPageContent({
             {copy.rssBody}
           </p>
           <Link
-            className="inline-flex min-h-[36px] items-center rounded text-sm font-medium text-accent underline underline-offset-4 transition-colors duration-150 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link inline-flex min-h-[40px] items-center text-sm font-medium"
             href={withLocale("/rss.xml", locale)}
           >
             {copy.rssCta} →
           </Link>
         </article>
 
-        <article className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0">
+        <article className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.subscriberControl}
           </p>

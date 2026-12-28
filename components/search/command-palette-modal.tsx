@@ -347,7 +347,7 @@ export function CommandPaletteModal({
       />
 
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[9999] flex justify-center px-4 pt-14 sm:px-6 sm:pt-20"
+        className="brush pointer-events-none fixed inset-x-0 top-0 z-[9999] flex justify-center px-4 pt-14 sm:px-6 sm:pt-20"
         role="dialog"
         aria-modal="true"
         aria-label={locale === "vi" ? "Tìm kiếm bài viết" : "Search articles"}
@@ -356,7 +356,7 @@ export function CommandPaletteModal({
           ref={modalRef}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            "pointer-events-auto relative z-[10000] flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-border-strong bg-surface shadow-sm transition-all duration-150 ease-out",
+            "ui-panel pointer-events-auto relative z-[10000] flex max-h-[82vh] w-full max-w-2xl flex-col transition-[opacity,transform] duration-150 ease-out",
             isAnimating
               ? "translate-y-0 opacity-100"
               : "-translate-y-2 opacity-0 pointer-events-none",
@@ -364,7 +364,7 @@ export function CommandPaletteModal({
           onKeyDown={handleKeyDown}
         >
           {/* Search Input Bar */}
-          <div className="relative flex items-center border-b border-border px-4 py-3 sm:px-5">
+          <div className="brush-rule flex items-center px-4 py-3 focus-within:[--ink:var(--action)] sm:px-5">
             <Search
               className="size-[18px] shrink-0 text-text-muted"
               strokeWidth={1.75}
@@ -377,7 +377,7 @@ export function CommandPaletteModal({
               id="command-palette-input"
               ref={inputRef}
               type="text"
-              className="flex-1 border-none bg-transparent px-3 text-base font-normal text-text placeholder:text-text-faint focus:outline-none focus:ring-0"
+              className="min-h-[44px] min-w-0 flex-1 border-none bg-transparent px-3 text-base font-normal text-text focus:outline-none focus:ring-0"
               placeholder={
                 locale === "vi"
                   ? "Tìm kiếm bài viết, chuyên mục, công nghệ..."
@@ -401,7 +401,7 @@ export function CommandPaletteModal({
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                className="mr-2 inline-flex size-8 items-center justify-center rounded text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="ui-icon-btn mr-1"
                 aria-label={locale === "vi" ? "Xóa tìm kiếm" : "Clear search"}
               >
                 <X className="size-4" aria-hidden="true" />
@@ -411,7 +411,7 @@ export function CommandPaletteModal({
             <button
               type="button"
               onClick={() => handleClose(true)}
-              className="hidden items-center rounded border border-border bg-surface-muted px-2 py-1 font-mono text-[11px] font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:inline-flex"
+              className="ui-chip hidden font-mono text-[11px] sm:inline-flex"
               aria-label={
                 locale === "vi"
                   ? "Đóng tìm kiếm (Escape)"
@@ -425,7 +425,7 @@ export function CommandPaletteModal({
           {/* Scrollable Results Area */}
           <div
             ref={listRef}
-            className="custom-scrollbar flex-1 overflow-y-auto p-2 sm:p-3"
+            className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-2 pt-4 sm:p-3 sm:pt-4"
           >
             {/* Default State: Popular Keywords */}
             {!query.trim() ? (
@@ -442,7 +442,7 @@ export function CommandPaletteModal({
                         setQuery(keyword);
                         inputRef.current?.focus();
                       }}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-text transition-colors duration-150 hover:border-border-strong hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="ui-chip gap-1"
                     >
                       <span className="text-text-faint" aria-hidden="true">
                         #
@@ -489,12 +489,8 @@ export function CommandPaletteModal({
                             ),
                           })
                         }
-                        className={cn(
-                          "flex min-h-[40px] w-full items-center justify-between rounded px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                          isSelected
-                            ? "border-l-2 border-accent bg-surface-muted font-medium text-text"
-                            : "text-text hover:bg-surface-muted",
-                        )}
+                        data-selected={isSelected}
+                        className="ui-item w-full justify-between px-3 py-2 text-left text-sm text-text"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <Folder
@@ -506,7 +502,7 @@ export function CommandPaletteModal({
                               part.match ? (
                                 <mark
                                   key={idx}
-                                  className="rounded bg-accent-soft px-0.5 font-semibold text-accent"
+                                  className="ui-mark font-semibold"
                                 >
                                   {part.text}
                                 </mark>
@@ -555,21 +551,14 @@ export function CommandPaletteModal({
                             ),
                           })
                         }
-                        className={cn(
-                          "inline-flex min-h-[34px] items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                          isSelected
-                            ? "border-accent bg-accent-soft font-semibold text-accent"
-                            : "border-border bg-surface-muted text-text hover:border-border-strong",
-                        )}
+                        data-selected={isSelected}
+                        className="ui-chip gap-1"
                       >
                         <Hash className="size-3 shrink-0" aria-hidden="true" />
                         <span>
                           {nameParts.map((part, idx) =>
                             part.match ? (
-                              <mark
-                                key={idx}
-                                className="rounded bg-accent-soft px-0.5 font-semibold text-accent"
-                              >
+                              <mark key={idx} className="ui-mark font-semibold">
                                 {part.text}
                               </mark>
                             ) : (
@@ -614,12 +603,8 @@ export function CommandPaletteModal({
                             href: withLocale(`/${post.slug}`, locale),
                           })
                         }
-                        className={cn(
-                          "flex w-full flex-col rounded px-3 py-2.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                          isSelected
-                            ? "border-l-2 border-accent bg-surface-muted"
-                            : "hover:bg-surface-muted",
-                        )}
+                        data-selected={isSelected}
+                        className="ui-item w-full flex-col items-stretch px-3 py-2.5 text-left"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-2">
@@ -632,7 +617,7 @@ export function CommandPaletteModal({
                                 part.match ? (
                                   <mark
                                     key={`t-${idx}`}
-                                    className="rounded bg-accent-soft px-0.5 font-semibold text-accent"
+                                    className="ui-mark font-semibold"
                                   >
                                     {part.text}
                                   </mark>
@@ -644,7 +629,7 @@ export function CommandPaletteModal({
                           </div>
 
                           {post.category ? (
-                            <span className="shrink-0 rounded border border-border bg-surface px-1.5 py-0.5 text-[11px] font-medium text-text-muted">
+                            <span className="shrink-0 text-[11px] font-medium text-text-muted">
                               {post.category.name}
                             </span>
                           ) : null}
@@ -656,7 +641,7 @@ export function CommandPaletteModal({
                               part.match ? (
                                 <mark
                                   key={`e-${idx}`}
-                                  className="rounded bg-accent-soft px-0.5 font-medium text-accent"
+                                  className="ui-mark font-semibold"
                                 >
                                   {part.text}
                                 </mark>
@@ -691,21 +676,15 @@ export function CommandPaletteModal({
           </div>
 
           {/* Modal Footer */}
-          <div className="flex items-center justify-between border-t border-border bg-surface-muted px-4 py-2.5 text-xs text-text-muted">
+          <div className="brush-rule-top flex items-center justify-between px-4 pb-2.5 pt-3 text-xs text-text-muted">
             <div className="hidden items-center gap-4 sm:flex">
               <span className="flex items-center gap-1">
-                <kbd className="rounded border border-border bg-surface px-1 py-0.5 font-mono text-[10px] text-text-faint">
-                  ↑
-                </kbd>
-                <kbd className="rounded border border-border bg-surface px-1 py-0.5 font-mono text-[10px] text-text-faint">
-                  ↓
-                </kbd>
+                <kbd className="ui-kbd">↑</kbd>
+                <kbd className="ui-kbd">↓</kbd>
                 <span>{locale === "vi" ? "Di chuyển" : "Navigate"}</span>
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-text-faint">
-                  ↵
-                </kbd>
+                <kbd className="ui-kbd">↵</kbd>
                 <span>{locale === "vi" ? "Mở" : "Select"}</span>
               </span>
             </div>
@@ -722,11 +701,10 @@ export function CommandPaletteModal({
                     ),
                   );
                 }}
-                className={cn(
-                  "ml-auto inline-flex items-center gap-1.5 rounded px-2 py-1 font-medium text-accent underline-offset-4 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                  selectableItems[selectedIndex]?.type === "view-all" &&
-                    "bg-accent-soft underline",
-                )}
+                data-selected={
+                  selectableItems[selectedIndex]?.type === "view-all"
+                }
+                className="ui-chip ml-auto gap-1.5"
               >
                 <span>
                   {locale === "vi" ? "Xem tất cả kết quả" : "View all results"}

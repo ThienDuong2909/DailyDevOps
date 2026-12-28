@@ -32,19 +32,20 @@ function AdminNavLink({
   return (
     <Link
       href={item.href}
+      aria-current={active ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
-        "group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-all",
+        "group flex items-center gap-3 border-l-2 px-3 py-2 transition-colors duration-150",
         active
-          ? "border-primary/20 bg-primary/10 text-[color:var(--text-main-theme)] shadow-sm"
-          : "theme-muted hover:border-[color:var(--border-soft-theme)] hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--text-main-theme)]",
+          ? "border-accent bg-accent-soft text-text"
+          : "theme-muted border-transparent hover:border-border-strong hover:bg-[color:var(--surface-muted)] hover:text-[color:var(--text-main-theme)]",
       )}
     >
       <span
         className={cn(
-          "material-symbols-outlined flex size-9 shrink-0 items-center justify-center rounded-lg text-[20px] transition-colors",
+          "material-symbols-outlined !flex size-9 shrink-0 items-center justify-center text-[20px] transition-colors",
           active
-            ? "bg-primary text-white"
+            ? "bg-action text-white"
             : "bg-[color:var(--surface-muted)] text-[color:var(--text-muted-theme)] group-hover:text-primary",
         )}
       >
@@ -93,7 +94,7 @@ export function AdminSidebar({
     >
       <div className="flex min-h-0 flex-1 flex-col p-5">
         <div className="mb-5 flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+          <div className="flex size-11 shrink-0 items-center justify-center bg-primary/10 text-primary">
             <span className="material-symbols-outlined">
               admin_panel_settings
             </span>
@@ -130,10 +131,10 @@ export function AdminSidebar({
           ))}
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[#fa6238] transition-colors hover:bg-[color:var(--surface-muted)]"
+            className="flex w-full items-center gap-3 px-3 py-2.5 text-danger transition-colors hover:bg-[color:var(--surface-muted)]"
             type="button"
           >
-            <span className="material-symbols-outlined flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-[20px]">
+            <span className="material-symbols-outlined !flex size-9 shrink-0 items-center justify-center bg-red-500/10 text-[20px]">
               logout
             </span>
             <span className="text-sm font-semibold">Logout</span>

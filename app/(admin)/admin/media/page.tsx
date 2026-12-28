@@ -291,11 +291,11 @@ export default function AdminMediaPage() {
   }, []);
 
   return (
-    <div className="theme-surface min-h-[calc(100vh-3rem)] overflow-hidden rounded-[28px]">
-      <div className="theme-border border-b bg-[color:color-mix(in_srgb,var(--surface-base)_85%,transparent)] backdrop-blur-xl">
+    <div className="theme-surface min-h-[calc(100vh-3rem)] overflow-hidden">
+      <div className="theme-border border-b bg-[color:color-mix(in_srgb,var(--surface-base)_85%,transparent)]">
         <div className="flex flex-col gap-5 px-6 py-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20">
+            <div className="flex size-12 items-center justify-center bg-accent-soft text-blue-700 dark:text-blue-300">
               <span className="material-symbols-outlined text-[26px]">
                 perm_media
               </span>
@@ -315,7 +315,7 @@ export default function AdminMediaPage() {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="theme-input flex h-12 w-full items-center rounded-2xl px-4 sm:w-[360px]">
+            <div className="theme-input flex h-12 w-full items-center px-4 sm:w-[360px]">
               <span className="material-symbols-outlined theme-soft">
                 search
               </span>
@@ -324,10 +324,10 @@ export default function AdminMediaPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search media key or filename..."
-                className="w-full bg-transparent px-3 text-sm text-[color:var(--text-main-theme)] placeholder-[color:var(--text-soft-theme)] focus:outline-none"
+                className="w-full bg-transparent px-3 text-sm text-[color:var(--text-main-theme)] placeholder-[color:var(--text-soft-theme)]"
               />
             </div>
-            <label className="theme-glow-button inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 text-sm font-bold transition hover:opacity-90">
+            <label className="ui-btn ui-btn-primary">
               <span className="material-symbols-outlined text-[20px]">
                 upload
               </span>
@@ -347,7 +347,7 @@ export default function AdminMediaPage() {
       <div className="grid gap-0 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="theme-border border-r p-6">
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="theme-panel rounded-3xl p-5">
+            <div className="theme-panel p-5">
               <p className="theme-soft text-[11px] font-bold uppercase tracking-[0.24em]">
                 All Assets
               </p>
@@ -355,7 +355,7 @@ export default function AdminMediaPage() {
                 {stats.count}
               </p>
             </div>
-            <div className="theme-panel rounded-3xl p-5">
+            <div className="theme-panel p-5">
               <p className="theme-soft text-[11px] font-bold uppercase tracking-[0.24em]">
                 Storage Used
               </p>
@@ -363,7 +363,7 @@ export default function AdminMediaPage() {
                 {formatBytes(stats.totalSize)}
               </p>
             </div>
-            <div className="theme-panel rounded-3xl p-5">
+            <div className="theme-panel p-5">
               <p className="theme-soft text-[11px] font-bold uppercase tracking-[0.24em]">
                 Search Scope
               </p>
@@ -373,7 +373,7 @@ export default function AdminMediaPage() {
             </div>
           </div>
 
-          <div className="theme-panel mt-6 flex flex-col gap-4 rounded-3xl p-5">
+          <div className="theme-panel mt-6 flex flex-col gap-4 p-5">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap gap-2">
                 {filterOptions.map((option) => {
@@ -384,11 +384,8 @@ export default function AdminMediaPage() {
                       key={option.value}
                       type="button"
                       onClick={() => setActiveFilter(option.value)}
-                      className={`rounded-full px-4 py-2 text-xs font-bold tracking-tight transition ${
-                        isActive
-                          ? "bg-blue-600 text-white"
-                          : "theme-panel-muted text-[color:var(--text-muted-theme)] hover:text-[color:var(--text-main-theme)]"
-                      }`}
+                      aria-pressed={isActive}
+                      className="ui-chip"
                     >
                       {option.label}
                     </button>
@@ -399,18 +396,18 @@ export default function AdminMediaPage() {
               <button
                 type="button"
                 onClick={() => void fetchMediaLibrary()}
-                className="theme-panel-muted theme-border-ghost inline-flex h-11 items-center justify-center rounded-2xl border px-4 text-sm font-semibold text-[color:var(--text-main-theme)] transition hover:border-blue-400/40"
+                className="ui-btn ui-btn-secondary"
               >
                 Refresh Library
               </button>
             </div>
 
             {loading ? (
-              <div className="theme-panel-muted rounded-3xl p-6 text-sm theme-muted">
+              <div className="theme-panel-muted p-6 text-sm theme-muted">
                 Dang tai media library...
               </div>
             ) : filteredItems.length === 0 ? (
-              <div className="rounded-3xl border border-dashed p-8 text-center text-sm theme-muted theme-border-ghost theme-panel-muted">
+              <div className="border border-dashed p-8 text-center text-sm theme-muted theme-border-ghost theme-panel-muted">
                 Chua co asset nao khop voi bo loc hien tai.
               </div>
             ) : (
@@ -430,25 +427,25 @@ export default function AdminMediaPage() {
                       key={item.key}
                       type="button"
                       onClick={() => setSelectedKey(item.key)}
-                      className={`group overflow-hidden rounded-[12px] border bg-slate-950 text-left transition ${
+                      aria-pressed={isSelected}
+                      className={`group overflow-hidden border bg-surface text-left transition-colors ${
                         isSelected
-                          ? "border-blue-500/60 ring-2 ring-blue-500/30"
-                          : "theme-border-ghost bg-[color:var(--surface-elevated)] hover:border-blue-400/30"
+                          ? "border-accent outline outline-2 outline-accent"
+                          : "theme-border-ghost hover:border-accent"
                       }`}
                     >
                       <div className="relative aspect-square overflow-hidden bg-[color:var(--surface-strong)]">
                         <img
                           src={getImageUrl(item.url)}
                           alt={item.key}
-                          className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                          className="h-full w-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--surface-elevated)] via-transparent to-transparent opacity-55" />
-                        <span className="absolute right-2 top-2 rounded-full bg-slate-950/80 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300 backdrop-blur">
+                        <span className="ui-badge absolute right-2 top-2 bg-surface uppercase">
                           {extension || "asset"}
                         </span>
                         {isSelected ? (
-                          <div className="absolute inset-0 flex items-center justify-center bg-blue-500/15">
-                            <span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-slate-950">
+                          <div className="absolute inset-0 flex items-center justify-center bg-accent-soft">
+                            <span className="ui-badge border-accent bg-surface uppercase text-accent">
                               Selected
                             </span>
                           </div>
@@ -462,19 +459,17 @@ export default function AdminMediaPage() {
           </div>
         </section>
 
-        <aside className="min-h-full bg-[color:color-mix(in_srgb,var(--surface-base)_80%,transparent)] p-6 backdrop-blur-xl">
+        <aside className="min-h-full bg-[color:color-mix(in_srgb,var(--surface-base)_80%,transparent)] p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[color:var(--text-main-theme)]">
               File Details
             </h2>
-            <span className="theme-border-ghost theme-soft rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em]">
-              Preview
-            </span>
+            <span className="ui-badge uppercase">Preview</span>
           </div>
 
           {selectedItem ? (
             <div className="mt-6 space-y-6">
-              <div className="theme-panel overflow-hidden rounded-[24px]">
+              <div className="theme-panel overflow-hidden">
                 <div className="aspect-square overflow-hidden">
                   <img
                     src={getImageUrl(selectedItem.url)}
@@ -486,7 +481,7 @@ export default function AdminMediaPage() {
 
               <div className="space-y-5">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-blue-400">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-blue-700 dark:text-blue-300">
                     Filename
                   </p>
                   <p className="mt-2 break-all text-sm font-bold text-[color:var(--text-main-theme)]">
@@ -533,17 +528,17 @@ export default function AdminMediaPage() {
                   </p>
                 </div>
 
-                <div className="theme-panel-muted rounded-3xl p-4">
+                <div className="theme-panel-muted p-4">
                   <p className="theme-soft text-[10px] font-bold uppercase tracking-[0.24em]">
                     Asset Metadata
                   </p>
                   <div className="mt-4 space-y-3">
                     <div className="theme-muted flex items-center gap-2 text-xs">
-                      <span className="h-2 w-2 rounded-full bg-blue-500" />
+                      <span className="h-2 w-2 bg-blue-500" />
                       Original format preserved
                     </div>
                     <div className="theme-muted flex items-center gap-2 text-xs">
-                      <span className="h-2 w-2 rounded-full bg-sky-300" />
+                      <span className="h-2 w-2 bg-sky-300" />
                       Served via internal media proxy
                     </div>
                   </div>
@@ -553,7 +548,7 @@ export default function AdminMediaPage() {
                   <button
                     type="button"
                     onClick={() => void handleCopy(selectedItem)}
-                    className="theme-panel-muted theme-border-ghost inline-flex h-11 items-center justify-center gap-2 rounded-2xl border text-sm font-bold text-[color:var(--text-main-theme)] transition hover:opacity-90"
+                    className="ui-btn ui-btn-secondary"
                   >
                     <span className="material-symbols-outlined text-[18px]">
                       content_copy
@@ -564,7 +559,7 @@ export default function AdminMediaPage() {
                     href={getImageUrl(selectedItem.url)}
                     target="_blank"
                     rel="noreferrer"
-                    className="theme-panel-muted theme-border-ghost inline-flex h-11 items-center justify-center gap-2 rounded-2xl border text-sm font-bold text-[color:var(--text-main-theme)] transition hover:opacity-90"
+                    className="ui-btn ui-btn-secondary"
                   >
                     <span className="material-symbols-outlined text-[18px]">
                       open_in_new
@@ -575,7 +570,7 @@ export default function AdminMediaPage() {
                     type="button"
                     onClick={() => void handleDelete(selectedItem)}
                     disabled={deletingKey === selectedItem.key}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-red-500/20 bg-red-500/10 text-sm font-bold text-red-200 transition hover:bg-red-500/15 disabled:opacity-60"
+                    className="ui-btn ui-btn-danger-outline"
                   >
                     <span className="material-symbols-outlined text-[18px]">
                       delete
@@ -588,7 +583,7 @@ export default function AdminMediaPage() {
               </div>
             </div>
           ) : (
-            <div className="theme-panel-muted theme-border-ghost mt-6 rounded-[24px] border border-dashed p-6 text-sm theme-muted">
+            <div className="theme-panel-muted theme-border-ghost mt-6 border border-dashed p-6 text-sm theme-muted">
               Chon mot asset de xem chi tiet.
             </div>
           )}

@@ -17,14 +17,14 @@ export function BlogFooter() {
   const { settings } = useSiteSettings();
 
   return (
-    <footer className="mt-16 w-full border-t border-border bg-bg">
+    <footer className="mt-16 w-full bg-bg">
       <Container className="py-12 md:py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           {/* Site identity & utility links */}
           <div className="flex max-w-sm flex-col gap-4">
             <Link
               href={withLocale("/", locale)}
-              className="inline-flex w-fit items-center gap-2.5 rounded text-text transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              className="group inline-flex min-h-[40px] w-fit items-center gap-2.5 text-text"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -35,7 +35,7 @@ export function BlogFooter() {
                 decoding="async"
                 className="size-6 shrink-0 object-contain"
               />
-              <span className="text-base font-bold tracking-tight text-text">
+              <span className="ui-link-title py-1 text-base font-bold tracking-tight text-text">
                 Daily <span className="text-accent">DevOps</span>
               </span>
             </Link>
@@ -49,7 +49,7 @@ export function BlogFooter() {
                 href={withLocale("/about", locale)}
                 aria-label={dictionary.common.about}
                 title={dictionary.common.about}
-                className="inline-flex size-10 items-center justify-center rounded border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="ui-icon-btn ui-icon-btn-bordered"
               >
                 <Globe
                   className="size-4"
@@ -61,7 +61,7 @@ export function BlogFooter() {
                 href={withLocale("/newsletter", locale)}
                 aria-label={dictionary.common.newsletter}
                 title={dictionary.common.newsletter}
-                className="inline-flex size-10 items-center justify-center rounded border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="ui-icon-btn ui-icon-btn-bordered"
               >
                 <Mail
                   className="size-4"
@@ -73,7 +73,7 @@ export function BlogFooter() {
                 href="/rss.xml"
                 aria-label="RSS Feed"
                 title="RSS Feed"
-                className="inline-flex size-10 items-center justify-center rounded border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="ui-icon-btn ui-icon-btn-bordered"
               >
                 <Rss className="size-4" strokeWidth={1.75} aria-hidden="true" />
               </Link>
@@ -93,7 +93,7 @@ export function BlogFooter() {
                 <li key={`${item.href}-${item.label}`}>
                   <Link
                     href={withLocale(item.href, locale)}
-                    className="inline-flex min-h-[32px] items-center rounded text-sm text-text-muted transition-colors duration-150 hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link-quiet inline-flex min-h-[40px] items-center text-sm text-text-muted"
                   >
                     {item.label}
                   </Link>
@@ -115,7 +115,7 @@ export function BlogFooter() {
                 <li key={`${item.href}-${item.label}`}>
                   <Link
                     href={withLocale(item.href, locale)}
-                    className="inline-flex min-h-[32px] items-center rounded text-sm text-text-muted transition-colors duration-150 hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link-quiet inline-flex min-h-[40px] items-center text-sm text-text-muted"
                   >
                     {item.label}
                   </Link>

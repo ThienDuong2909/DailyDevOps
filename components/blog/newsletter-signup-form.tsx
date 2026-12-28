@@ -164,8 +164,7 @@ export function NewsletterSignupForm({
   };
 
   const helperColorClassName = getHelperColorClassName(status, tone);
-  const baseInputClass =
-    "min-h-[40px] w-full min-w-0 rounded-sm border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
+  const baseInputClass = "ui-field min-w-0";
 
   return (
     <div className={className}>
@@ -223,11 +222,7 @@ export function NewsletterSignupForm({
         </div>
 
         <Button
-          className={cn(
-            "min-h-[40px] shrink-0 rounded-sm px-5",
-            stacked && "w-full",
-            buttonClassName,
-          )}
+          className={cn("shrink-0 px-5", stacked && "w-full", buttonClassName)}
           disabled={isSubmitting}
           loading={isSubmitting}
           type="submit"
@@ -250,12 +245,12 @@ export function NewsletterSignupForm({
       </p>
 
       {status === "success" && confirmationUrl ? (
-        <div className="mt-3 rounded-sm border border-border bg-surface-muted px-3.5 py-3">
+        <div className="brush-note mt-5 px-3.5 py-3">
           <p className="text-xs leading-5 text-text-muted">
             {dictionary.newsletterForm.confirmNow}
           </p>
           <Link
-            className="mt-1.5 inline-flex rounded text-xs font-semibold text-accent underline underline-offset-4 transition-colors duration-150 hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link mt-1.5 text-xs font-semibold"
             href={confirmationUrl}
           >
             {dictionary.newsletterForm.openConfirmationLink}

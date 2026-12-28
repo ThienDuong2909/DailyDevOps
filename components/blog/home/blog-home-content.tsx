@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDictionary } from "@/components/i18n/locale-provider";
 import { BlogHero } from "@/components/blog/home/blog-hero";
+import { FeaturedPost } from "@/components/blog/home/featured-post";
 import { BlogPostFeed } from "@/components/blog/home/blog-post-feed";
 import { BlogTopics } from "@/components/blog/home/blog-topics";
 import { NewsletterCta } from "@/components/blog/home/newsletter-cta";
+import { TopicGrid } from "@/components/blog/home/topic-grid";
 import { TrendingToolsPanel } from "@/components/blog/home/trending-tools-panel";
-import { Divider } from "@/components/ui/divider";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { useBlogPosts } from "@/hooks/use-blog-posts";
 import { apiClient } from "@/lib/api";
 import type { Category, Post } from "@/types";
@@ -31,8 +33,7 @@ export function BlogHomeContent({
     hasInitialCategories ? initialCategories : [],
   );
   const [isLoadingTopics, setIsLoadingTopics] = useState(!hasInitialCategories);
-  const { featuredPost, isFallback, isLoading, posts } =
-    useBlogPosts(initialPosts);
+  const { featuredPost, isLoading, posts } = useBlogPosts(initialPosts);
 
   useEffect(() => {
     if (Array.isArray(initialCategories) && initialCategories.length > 0) {
@@ -112,30 +113,26 @@ export function BlogHomeContent({
   }, [featuredPost, posts, selectedTopic]);
 
   return (
-    <div className="flex w-full max-w-[1056px] flex-col gap-10 py-2 md:gap-12 md:py-4">
-      <BlogHero isLoading={isLoading} post={featuredPost} />
+    <div className="flex w-full max-w-[1056px] flex-col gap-20 pb-8 pt-2 md:gap-24">
+      <BlogHero categories={categories} post={featuredPost} />
 
-      <div className="space-y-8">
+      <section className="space-y-8">
+        <SectionHeading title={dictionary.blog.recentPosts} />
         <BlogTopics
           isLoading={isLoadingTopics}
           onSelect={setSelectedTopic}
           selectedTopic={selectedTopic}
           topics={topics}
         />
+        {selectedTopic === "all" ? (
+          <FeaturedPost isLoading={isLoading} post={featuredPost} />
+        ) : null}
+        <BlogPostFeed isLoading={isLoading} posts={feedPosts} />
+      </section>
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
-          <div className="min-w-0">
-            <BlogPostFeed
-              isFallback={isFallback}
-              isLoading={isLoading}
-              posts={feedPosts}
-            />
-          </div>
-          <TrendingToolsPanel initialPopularPosts={initialPopularPosts} />
-        </div>
-      </div>
+      {categories.length > 0 ? <TopicGrid categories={categories} /> : null}
 
-      <Divider />
+      <TrendingToolsPanel initialPopularPosts={initialPopularPosts} />
 
       <NewsletterCta />
     </div>

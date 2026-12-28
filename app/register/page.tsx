@@ -61,40 +61,35 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white min-h-screen flex flex-col relative overflow-hidden">
-      <div
-        className="absolute inset-0 z-0 opacity-40 dark:opacity-20 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(#137fec 0.5px, transparent 0.5px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <div className="w-full max-w-[520px] overflow-hidden rounded-xl border border-[#dbe0e6] bg-white shadow-lg dark:border-gray-700 dark:bg-[#1a232e]">
-          <div className="flex flex-col items-center px-8 pb-4 pt-10 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-              <UserPlus className="size-9 text-primary" aria-hidden="true" />
+    <div className="brush flex min-h-screen flex-col bg-bg text-text">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+        <div className="ui-panel w-full max-w-[520px]">
+          <div className="flex flex-col items-center px-5 pb-6 pt-8 text-center sm:px-8">
+            <div className="brush-blob mb-4 flex size-16 items-center justify-center">
+              <UserPlus className="size-6 text-text" aria-hidden="true" />
             </div>
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-[#111418] dark:text-white">
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-text sm:text-[1.75rem]">
               Create your DevOps Daily account
             </h1>
-            <p className="pt-2 text-base font-normal leading-normal text-[#617589] dark:text-gray-400">
+            <p className="pt-2 text-base leading-relaxed text-text-muted">
               Register as an author account, then verify your email before
               signing in.
             </p>
           </div>
 
-          <div className="px-8 pb-10">
+          <div className="px-5 pb-8 sm:px-8">
             <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
               <div className="grid gap-5 md:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium leading-normal text-[#111418] dark:text-gray-200">
+                  <label
+                    htmlFor="register-first-name"
+                    className="text-sm font-medium leading-normal text-text"
+                  >
                     First Name
                   </label>
                   <input
-                    aria-label="First Name"
-                    className="form-input h-12 rounded-lg border border-[#dbe0e6] bg-white px-4 text-base text-[#111418] transition-all focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/50 dark:border-gray-600 dark:bg-[#1a232e] dark:text-white"
+                    id="register-first-name"
+                    className="ui-field"
                     required
                     value={formData.firstName}
                     onChange={(event) =>
@@ -106,12 +101,15 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium leading-normal text-[#111418] dark:text-gray-200">
+                  <label
+                    htmlFor="register-last-name"
+                    className="text-sm font-medium leading-normal text-text"
+                  >
                     Last Name
                   </label>
                   <input
-                    aria-label="Last Name"
-                    className="form-input h-12 rounded-lg border border-[#dbe0e6] bg-white px-4 text-base text-[#111418] transition-all focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/50 dark:border-gray-600 dark:bg-[#1a232e] dark:text-white"
+                    id="register-last-name"
+                    className="ui-field"
                     required
                     value={formData.lastName}
                     onChange={(event) =>
@@ -122,12 +120,15 @@ export default function RegisterPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium leading-normal text-[#111418] dark:text-gray-200">
+                <label
+                  htmlFor="register-email"
+                  className="text-sm font-medium leading-normal text-text"
+                >
                   Email Address
                 </label>
                 <input
-                  aria-label="Email Address"
-                  className="form-input h-12 rounded-lg border border-[#dbe0e6] bg-white px-4 text-base text-[#111418] transition-all focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/50 dark:border-gray-600 dark:bg-[#1a232e] dark:text-white"
+                  id="register-email"
+                  className="ui-field"
                   required
                   type="email"
                   value={formData.email}
@@ -138,12 +139,15 @@ export default function RegisterPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium leading-normal text-[#111418] dark:text-gray-200">
+                <label
+                  htmlFor="register-password"
+                  className="text-sm font-medium leading-normal text-text"
+                >
                   Password
                 </label>
                 <input
-                  aria-label="Password"
-                  className="form-input h-12 rounded-lg border border-[#dbe0e6] bg-white px-4 text-base text-[#111418] transition-all focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/50 dark:border-gray-600 dark:bg-[#1a232e] dark:text-white"
+                  id="register-password"
+                  className="ui-field"
                   minLength={6}
                   required
                   type="password"
@@ -155,12 +159,12 @@ export default function RegisterPage() {
               </div>
 
               {message ? (
-                <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-[#111418] dark:text-gray-200">
+                <div role="status" className="brush-note p-3 text-sm text-text">
                   {message}
                   {verificationUrl ? (
                     <div className="mt-2">
                       <Link
-                        className="font-semibold text-primary hover:text-blue-600"
+                        className="ui-link font-semibold"
                         href={verificationUrl}
                       >
                         Open verification link
@@ -171,7 +175,7 @@ export default function RegisterPage() {
               ) : null}
 
               <Button
-                className="h-12 w-full rounded-lg text-base font-bold tracking-[0.015em]"
+                className="w-full text-base"
                 disabled={isSubmitting}
                 loading={isSubmitting}
                 type="submit"
@@ -182,7 +186,7 @@ export default function RegisterPage() {
 
             <div className="mt-6 text-center">
               <Link
-                className="text-sm text-[#617589] transition-colors hover:text-[#111418] dark:text-gray-400 dark:hover:text-white"
+                className="ui-link inline-flex min-h-[44px] items-center text-sm"
                 href="/login"
               >
                 Already have an account? Sign in
@@ -193,8 +197,6 @@ export default function RegisterPage() {
               <ResendVerificationForm defaultEmail={formData.email} />
             </div>
           </div>
-
-          <div className="h-1.5 w-full bg-gradient-to-r from-blue-400 via-primary to-blue-600" />
         </div>
       </div>
     </div>

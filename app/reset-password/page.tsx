@@ -63,37 +63,33 @@ function ResetPasswordPageContent() {
   };
 
   return (
-    <div className="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white min-h-screen flex flex-col relative overflow-hidden">
-      <div
-        className="absolute inset-0 z-0 opacity-40 dark:opacity-20 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(#137fec 0.5px, transparent 0.5px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <div className="w-full max-w-[480px] bg-white dark:bg-[#1a232e] rounded-xl shadow-lg border border-[#dbe0e6] dark:border-gray-700 overflow-hidden">
-          <div className="flex flex-col items-center pt-10 pb-4 px-8 text-center">
-            <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <ShieldCheck className="size-9 text-primary" aria-hidden="true" />
+    <div className="brush flex min-h-screen flex-col bg-bg text-text">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+        <div className="ui-panel w-full max-w-[480px]">
+          <div className="flex flex-col items-center px-5 pb-6 pt-8 text-center sm:px-8">
+            <div className="brush-blob mb-4 flex size-16 items-center justify-center">
+              <ShieldCheck className="size-6 text-text" aria-hidden="true" />
             </div>
-            <h1 className="text-[#111418] dark:text-white tracking-tight text-[28px] font-bold leading-tight">
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-text sm:text-[1.75rem]">
               Choose a new password
             </h1>
-            <p className="text-[#617589] dark:text-gray-400 text-base font-normal leading-normal pt-2">
+            <p className="pt-2 text-base leading-relaxed text-text-muted">
               Create a new password for your DevOps Daily account.
             </p>
           </div>
 
-          <div className="px-8 pb-10">
+          <div className="px-5 pb-8 sm:px-8">
             <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
               <div className="flex flex-col gap-2">
-                <label className="text-[#111418] dark:text-gray-200 text-sm font-medium leading-normal">
+                <label
+                  htmlFor="reset-password"
+                  className="text-text text-sm font-medium leading-normal"
+                >
                   New Password
                 </label>
                 <input
-                  className="form-input flex w-full resize-none overflow-hidden rounded-lg text-[#111418] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-[#dbe0e6] dark:border-gray-600 bg-white dark:bg-[#1a232e] focus:border-primary h-12 placeholder:text-[#617589] px-4 text-base font-normal leading-normal transition-all"
+                  id="reset-password"
+                  className="ui-field"
                   placeholder="Enter a new password"
                   type="password"
                   value={password}
@@ -104,11 +100,15 @@ function ResetPasswordPageContent() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-[#111418] dark:text-gray-200 text-sm font-medium leading-normal">
+                <label
+                  htmlFor="reset-confirm"
+                  className="text-text text-sm font-medium leading-normal"
+                >
                   Confirm Password
                 </label>
                 <input
-                  className="form-input flex w-full resize-none overflow-hidden rounded-lg text-[#111418] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-[#dbe0e6] dark:border-gray-600 bg-white dark:bg-[#1a232e] focus:border-primary h-12 placeholder:text-[#617589] px-4 text-base font-normal leading-normal transition-all"
+                  id="reset-confirm"
+                  className="ui-field"
                   placeholder="Re-enter your new password"
                   type="password"
                   value={confirmPassword}
@@ -119,7 +119,7 @@ function ResetPasswordPageContent() {
               </div>
 
               {message ? (
-                <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-[#111418] dark:text-gray-200">
+                <div role="status" className="brush-note p-3 text-sm text-text">
                   {message}
                 </div>
               ) : null}
@@ -127,7 +127,7 @@ function ResetPasswordPageContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary hover:bg-blue-600 disabled:bg-primary/60 text-white text-base font-bold leading-normal tracking-[0.015em] transition-colors shadow-md shadow-blue-500/20"
+                className="ui-btn ui-btn-primary w-full"
               >
                 {isSubmitting ? "Resetting password..." : "Reset password"}
               </button>
@@ -135,15 +135,13 @@ function ResetPasswordPageContent() {
 
             <div className="mt-6 text-center">
               <Link
-                className="text-sm text-[#617589] hover:text-[#111418] dark:text-gray-400 dark:hover:text-white transition-colors"
+                className="ui-link inline-flex min-h-[44px] items-center text-sm"
                 href="/login"
               >
                 Back to sign in
               </Link>
             </div>
           </div>
-
-          <div className="h-1.5 w-full bg-gradient-to-r from-blue-400 via-primary to-blue-600" />
         </div>
       </div>
     </div>
@@ -154,8 +152,8 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-background-light dark:bg-background-dark">
-          <span className="size-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+        <div className="brush flex min-h-screen items-center justify-center bg-bg">
+          <span className="ui-spinner size-8 text-accent" />
         </div>
       }
     >

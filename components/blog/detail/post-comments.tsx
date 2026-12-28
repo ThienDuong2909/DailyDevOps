@@ -37,7 +37,7 @@ export function PostComments({
   return (
     <section
       aria-label={isVi ? "Thảo luận" : "Discussion"}
-      className="mt-14 border-t border-border pt-10"
+      className="brush-rule-top mt-16 pt-10"
     >
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
         <div>
@@ -65,7 +65,7 @@ export function PostComments({
         </Button>
       </div>
 
-      <div className="mb-8 rounded-md border border-border bg-surface p-5 sm:p-6">
+      <div className="ui-panel mb-10 p-5 sm:p-6">
         {isAuthenticated ? (
           <div className="mb-4 flex items-center gap-2 text-sm text-text-muted">
             <UserCircle2
@@ -86,7 +86,7 @@ export function PostComments({
               <input
                 id="comment-author-name"
                 type="text"
-                className="h-10 min-h-[40px] w-full rounded border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+                className="ui-field"
                 placeholder={isVi ? "Tên của bạn" : "Your name"}
                 value={form.authorName}
                 onChange={(e) =>
@@ -101,7 +101,7 @@ export function PostComments({
               <input
                 id="comment-author-email"
                 type="email"
-                className="h-10 min-h-[40px] w-full rounded border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+                className="ui-field"
                 placeholder={isVi ? "Email của bạn" : "Your email"}
                 value={form.authorEmail}
                 onChange={(e) =>
@@ -118,7 +118,7 @@ export function PostComments({
           </label>
           <textarea
             id="comment-content"
-            className="w-full rounded border border-border-strong bg-bg px-3.5 py-2.5 text-sm leading-relaxed text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+            className="ui-field"
             placeholder={
               isVi ? "Viết bình luận của bạn..." : "Leave a comment..."
             }
@@ -159,7 +159,7 @@ export function PostComments({
       </div>
 
       {approvedCount > 0 ? (
-        <ol className="divide-y divide-border border-t border-border">
+        <ol>
           {post.comments.map((comment: any) => {
             const displayName = comment.user
               ? `${comment.user.firstName} ${comment.user.lastName}`.trim()
@@ -169,7 +169,7 @@ export function PostComments({
               <li key={comment.id} className="flex gap-3.5 py-5">
                 <div
                   aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-muted font-mono text-xs font-semibold text-text-muted"
+                  className="brush-blob flex size-10 shrink-0 items-center justify-center font-mono text-xs font-semibold text-text"
                 >
                   {getInitials(displayName)}
                 </div>
@@ -194,7 +194,7 @@ export function PostComments({
           })}
         </ol>
       ) : (
-        <div className="flex flex-col items-center rounded-md border border-border bg-surface py-10 text-center">
+        <div className="ui-panel flex flex-col items-center py-10 text-center">
           <MessageCircle
             className="mb-2.5 size-7 text-text-faint"
             strokeWidth={1.5}

@@ -17,7 +17,7 @@ export function NewsletterSection() {
   return (
     <section
       aria-label={dictionary.blog.newsletterCtaTitle}
-      className="mt-12 rounded-md border border-border bg-surface p-6 sm:p-8"
+      className="ui-panel mt-16 p-6 sm:p-8"
     >
       <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
         {isVi ? "Tiếp tục cập nhật" : "Continue learning"}

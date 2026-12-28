@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Eye, EyeOff, Terminal } from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Terminal } from "lucide-react";
 import toast from "react-hot-toast";
 import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -107,60 +107,64 @@ export default function LoginPage() {
 
   if (!isInitialized && isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background-light dark:bg-background-dark">
-        <span className="size-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+      <div className="flex min-h-screen items-center justify-center bg-bg">
+        <span className="ui-spinner size-8 text-accent" />
       </div>
     );
   }
 
   return (
-    <div className="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white min-h-screen flex flex-col relative overflow-hidden">
-      {/* Background Decoration */}
-      <div
-        className="absolute inset-0 z-0 opacity-40 dark:opacity-20 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(#137fec 0.5px, transparent 0.5px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-
+    <div className="brush flex min-h-screen flex-col bg-bg text-text">
       {/* Main Layout Container */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
         {/* Login Card */}
-        <div className="w-full max-w-[480px] bg-white dark:bg-[#1a232e] rounded-xl shadow-lg border border-[#dbe0e6] dark:border-gray-700 overflow-hidden">
+        <div className="ui-panel w-full max-w-[480px]">
           {/* Header Section */}
-          <div className="flex flex-col items-center pt-10 pb-4 px-8 text-center">
-            <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <Terminal className="size-9 text-primary" aria-hidden="true" />
+          <div className="flex flex-col items-center px-5 pb-6 pt-8 text-center sm:px-8">
+            <div className="brush-blob mb-4 flex size-16 items-center justify-center">
+              <Terminal className="size-6 text-text" aria-hidden="true" />
             </div>
-            <h1 className="text-[#111418] dark:text-white tracking-tight text-[28px] font-bold leading-tight">
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-text sm:text-[1.75rem]">
               Sign in to DevOps Blog
             </h1>
-            <p className="text-[#617589] dark:text-gray-400 text-base font-normal leading-normal pt-2">
+            <p className="pt-2 text-base leading-relaxed text-text-muted">
               Continue to your workspace. We will route you to the right area
               based on your role.
             </p>
           </div>
 
           {/* Form Section */}
-          <div className="px-8 pb-10">
+          <div className="px-5 pb-8 sm:px-8">
             <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
               {/* Error Message */}
               {error && (
-                <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 text-sm">
-                  {error}
+                <div
+                  id="login-error"
+                  role="alert"
+                  className="brush-note flex items-start gap-2 p-3 text-sm text-danger"
+                >
+                  <AlertCircle
+                    className="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{error}</span>
                 </div>
               )}
 
               {!mfaStep ? (
                 <>
                   <div className="flex flex-col gap-2">
-                    <label className="text-[#111418] dark:text-gray-200 text-sm font-medium leading-normal">
+                    <label
+                      htmlFor="login-email"
+                      className="text-text text-sm font-medium leading-normal"
+                    >
                       Email Address
                     </label>
                     <input
-                      aria-label="Email Address"
-                      className="form-input flex w-full resize-none overflow-hidden rounded-lg text-[#111418] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-[#dbe0e6] dark:border-gray-600 bg-white dark:bg-[#1a232e] focus:border-primary h-12 placeholder:text-[#617589] px-4 text-base font-normal leading-normal transition-all"
+                      id="login-email"
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={error ? "login-error" : undefined}
+                      className="ui-field"
                       placeholder="you@devopsblog.com"
                       type="email"
                       value={formData.email}
@@ -173,14 +177,19 @@ export default function LoginPage() {
 
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center">
-                      <label className="text-[#111418] dark:text-gray-200 text-sm font-medium leading-normal">
+                      <label
+                        htmlFor="login-password"
+                        className="text-text text-sm font-medium leading-normal"
+                      >
                         Password
                       </label>
                     </div>
-                    <div className="relative flex w-full items-center rounded-lg">
+                    <div className="relative">
                       <input
-                        aria-label="Password"
-                        className="form-input flex w-full resize-none overflow-hidden rounded-lg text-[#111418] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-[#dbe0e6] dark:border-gray-600 bg-white dark:bg-[#1a232e] focus:border-primary h-12 placeholder:text-[#617589] px-4 pr-12 text-base font-normal leading-normal transition-all"
+                        id="login-password"
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? "login-error" : undefined}
+                        className="ui-field pr-12"
                         placeholder="Enter your password"
                         type={showPassword ? "text" : "password"}
                         value={formData.password}
@@ -189,20 +198,29 @@ export default function LoginPage() {
                         }
                         required
                       />
-                      <div
-                        className="absolute right-0 top-0 bottom-0 flex items-center justify-center pr-4 cursor-pointer text-[#617589] hover:text-primary transition-colors"
+                      <button
+                        type="button"
+                        className="ui-icon-btn absolute inset-y-0 right-0.5 my-auto"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={
+                          showPassword ? "Hide characters" : "Show characters"
+                        }
+                        title={
+                          showPassword ? "Hide characters" : "Show characters"
+                        }
+                        aria-pressed={showPassword}
+                        aria-controls="login-password"
                       >
                         {showPassword ? (
                           <EyeOff className="size-5" aria-hidden="true" />
                         ) : (
                           <Eye className="size-5" aria-hidden="true" />
                         )}
-                      </div>
+                      </button>
                     </div>
                     <div className="flex justify-end">
                       <Link
-                        className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                        className="ui-link inline-flex min-h-[40px] items-center text-sm font-medium"
                         href="/forgot-password"
                       >
                         Forgot password?
@@ -211,14 +229,14 @@ export default function LoginPage() {
                   </div>
                 </>
               ) : (
-                <div className="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
+                <div className="space-y-4">
                   <div>
-                    <p className="text-sm font-semibold text-[#111418] dark:text-white">
+                    <p className="text-sm font-semibold text-text">
                       Two-step verification
                     </p>
-                    <p className="mt-1 text-sm text-[#617589] dark:text-gray-400">
+                    <p className="mt-1 text-sm text-text-muted">
                       Enter the 6-digit code from your authenticator app for{" "}
-                      <span className="font-semibold text-[#111418] dark:text-white">
+                      <span className="font-semibold text-text">
                         {mfaStep.email}
                       </span>
                       .
@@ -226,7 +244,7 @@ export default function LoginPage() {
                   </div>
                   <input
                     aria-label="Authentication Code"
-                    className="form-input flex h-12 w-full resize-none overflow-hidden rounded-lg border border-[#dbe0e6] bg-white px-4 text-base font-semibold tracking-[0.35em] text-[#111418] placeholder:text-[#617589] focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary/50 dark:border-gray-600 dark:bg-[#1a232e] dark:text-white"
+                    className="ui-field tracking-[0.35em]"
                     placeholder="123456"
                     inputMode="numeric"
                     maxLength={6}
@@ -261,7 +279,7 @@ export default function LoginPage() {
                   type="submit"
                   disabled={isLoading}
                   loading={isLoading}
-                  className="h-12 w-full rounded-lg text-base font-bold leading-normal tracking-[0.015em] shadow-md shadow-blue-500/20"
+                  className="w-full text-base"
                 >
                   <span className="truncate">{submitButtonLabel}</span>
                 </Button>
@@ -270,16 +288,13 @@ export default function LoginPage() {
 
             {/* Footer/Copyright */}
             <div className="mt-8 text-center">
-              <p className="mb-2 text-sm text-[#617589] dark:text-gray-400">
+              <p className="mb-2 text-sm text-text-muted">
                 Need an account?{" "}
-                <Link
-                  className="font-semibold text-primary hover:text-primary/80"
-                  href="/register"
-                >
+                <Link className="ui-link font-semibold" href="/register">
                   Register here
                 </Link>
               </p>
-              <p className="text-xs text-[#617589] dark:text-gray-500">
+              <p className="text-xs text-text-muted">
                 © 2026 DevOps Blog. All rights reserved.
               </p>
             </div>
@@ -290,15 +305,12 @@ export default function LoginPage() {
               </div>
             ) : null}
           </div>
-
-          {/* Decorative Bottom Bar */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-blue-400 via-primary to-blue-600" />
         </div>
 
         {/* Additional Links */}
         <div className="mt-6 text-center">
           <Link
-            className="text-sm text-[#617589] hover:text-[#111418] dark:text-gray-400 dark:hover:text-white transition-colors flex items-center gap-1"
+            className="ui-link-quiet inline-flex min-h-[44px] items-center gap-1.5 text-sm"
             href="/"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />

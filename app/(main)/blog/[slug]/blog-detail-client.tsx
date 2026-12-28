@@ -297,7 +297,7 @@ export default function BlogDetailClient({
       >
         <Link
           href={withLocale("/", locale)}
-          className="shrink-0 rounded transition-colors duration-150 hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="ui-link-quiet -my-2 shrink-0 py-2"
         >
           {dictionary.common.home}
         </Link>
@@ -309,7 +309,7 @@ export default function BlogDetailClient({
           <>
             <Link
               href={withLocale(`/category/${post.category.slug}`, locale)}
-              className="shrink-0 rounded transition-colors duration-150 hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-link-quiet -my-2 shrink-0 py-2"
             >
               {post.category.name}
             </Link>
@@ -332,7 +332,7 @@ export default function BlogDetailClient({
               <div className="mb-3">
                 <Link
                   href={withLocale(`/category/${post.category.slug}`, locale)}
-                  className="inline-block rounded text-xs font-semibold uppercase tracking-[0.06em] text-accent transition-colors duration-150 hover:text-accent-hover hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                  className="ui-link-quiet inline-block py-1 text-xs font-semibold uppercase tracking-[0.06em] text-accent"
                 >
                   {post.category.name}
                 </Link>
@@ -350,7 +350,7 @@ export default function BlogDetailClient({
             ) : null}
 
             {/* Meta bar */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 py-1">
               <div className="flex min-w-0 items-center gap-3">
                 {authorAvatarUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -360,12 +360,12 @@ export default function BlogDetailClient({
                     width={36}
                     height={36}
                     decoding="async"
-                    className="size-9 shrink-0 rounded-full border border-border object-cover"
+                    className="brush-blob size-11 shrink-0 object-cover"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-muted font-mono text-xs font-semibold text-text-muted"
+                    className="brush-blob flex size-11 shrink-0 items-center justify-center font-mono text-xs font-semibold text-text"
                   >
                     {getInitials(authorName)}
                   </span>
@@ -377,7 +377,7 @@ export default function BlogDetailClient({
                       `/author/${buildAuthorUsername(post.author.firstName, post.author.lastName)}`,
                       locale,
                     )}
-                    className="block truncate rounded text-sm font-semibold text-text transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="ui-link-quiet block truncate text-sm font-semibold"
                   >
                     {authorName}
                   </Link>
@@ -411,7 +411,6 @@ export default function BlogDetailClient({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-[40px] px-3.5"
                 onClick={() => {
                   handleShare(
                     typeof navigator.share === "function" ? "native" : "copy",
@@ -431,7 +430,7 @@ export default function BlogDetailClient({
 
           {/* Cover image (LCP) */}
           {coverUrl ? (
-            <figure className="mb-10 overflow-hidden rounded-md border border-border bg-surface-muted">
+            <figure className="brush-photo brush-photo-cover -mx-2 mb-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={coverUrl}
@@ -441,7 +440,6 @@ export default function BlogDetailClient({
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
-                className="aspect-[16/9] w-full object-cover"
               />
             </figure>
           ) : null}
@@ -450,9 +448,9 @@ export default function BlogDetailClient({
           {derivedTocItems.length > 0 ? (
             <details
               ref={mobileTocDetailsRef}
-              className="group mb-8 rounded-md border border-border bg-surface lg:hidden"
+              className="ui-panel group mb-8 lg:hidden"
             >
-              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-text">
                 <span className="inline-flex items-center gap-2">
                   <List
                     className="size-4 text-text-muted"
@@ -471,7 +469,7 @@ export default function BlogDetailClient({
               </summary>
               <nav
                 aria-label={dictionary.blog.onThisPage}
-                className="border-t border-border px-3 py-2"
+                className="px-3 pb-3"
               >
                 <ul className="space-y-0.5">
                   {derivedTocItems.map((item) => (
@@ -486,7 +484,7 @@ export default function BlogDetailClient({
                           scrollToHeading(item.id);
                         }}
                         className={cn(
-                          "flex min-h-[38px] w-full items-center rounded px-2.5 py-1.5 text-left text-sm text-text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                          "ui-item w-full px-2.5 text-left text-sm text-text-muted",
                           item.level === 3 && "pl-6 text-[13px]",
                         )}
                       >
@@ -508,7 +506,7 @@ export default function BlogDetailClient({
 
           {/* End-of-article Tags & Share */}
           {post.tags && post.tags.length > 0 ? (
-            <footer className="mt-10 border-t border-border pt-6">
+            <footer className="mt-10">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mr-1 text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
                   {isVi ? "Thẻ:" : "Tags:"}
@@ -524,7 +522,7 @@ export default function BlogDetailClient({
                           : `/search?tag=${encodeURIComponent(tag.name)}`,
                         locale,
                       )}
-                      className="inline-flex min-h-[36px] items-center rounded border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="ui-chip"
                     >
                       #{tag.name}
                     </Link>
@@ -538,12 +536,12 @@ export default function BlogDetailClient({
           {visibleRelated.length > 0 ? (
             <section
               aria-label={dictionary.blog.continueReading}
-              className="mt-12 border-t border-border pt-10"
+              className="brush-rule-top mt-12 pt-10"
             >
               <h2 className="mb-4 text-xl font-bold tracking-tight text-text sm:text-2xl">
                 {dictionary.blog.continueReading}
               </h2>
-              <div className="divide-y divide-border border-t border-border">
+              <div>
                 {visibleRelated.map((item) => (
                   <PostCard key={item.id} post={item} variant="row" />
                 ))}
@@ -634,9 +632,8 @@ export default function BlogDetailClient({
           color: var(--accent);
         }
         .article-copy .heading-anchor-link:focus-visible {
-          outline: 2px solid var(--accent);
+          outline: 2px solid var(--focus);
           outline-offset: 2px;
-          border-radius: 3px;
         }
         .article-copy p {
           margin-bottom: 1.25rem;
@@ -668,49 +665,39 @@ export default function BlogDetailClient({
           font-style: italic;
         }
         .article-copy hr {
-          border: 0;
-          border-top: 1px solid var(--border);
           margin: 2rem 0;
         }
-        .article-copy a {
+        .article-copy a:not(.heading-anchor-link) {
+          padding-bottom: 0.1em;
+          background: var(--ink-title) 0 96% / 100% 38% no-repeat;
+          -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
           color: var(--accent);
-          text-decoration: underline;
-          text-underline-offset: 0.22em;
-          text-decoration-color: color-mix(
-            in srgb,
-            var(--accent) 45%,
-            transparent
-          );
-          transition:
-            color 0.15s ease,
-            text-decoration-color 0.15s ease;
+          text-decoration: none;
+          transition: color 0.15s ease;
         }
-        .article-copy a:hover {
-          color: var(--accent-hover);
-          text-decoration-color: currentColor;
+        .article-copy a:not(.heading-anchor-link):hover {
+          background-size: 100% 52%;
+          color: var(--text);
         }
-        .article-copy a:focus-visible {
-          outline: 2px solid var(--accent);
-          outline-offset: 2px;
-          border-radius: 3px;
+        .article-copy a:not(.heading-anchor-link):focus-visible {
+          background: var(--ink-focus) 0 100% / 100% 36% no-repeat;
+          outline: none;
         }
         .article-copy blockquote {
-          margin: 1.5rem 0;
-          border-left: 3px solid var(--accent);
-          border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-          background: var(--surface-muted);
-          padding: 0.9rem 1.15rem;
-          color: var(--text-muted);
+          margin: 2rem 0;
+          padding: 0.75rem 1.15rem;
+          color: var(--text);
         }
         .article-copy blockquote p:last-child {
           margin-bottom: 0;
         }
         .article-copy code {
-          background: var(--code-bg);
+          background: var(--ink-code) 50% 50% / 100% 122% no-repeat;
+          -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
           color: var(--text);
-          border: 1px solid var(--border);
-          border-radius: 4px;
-          padding: 0.12em 0.36em;
+          padding: 0.2em 0.35em;
           font-family: var(--font-mono);
           font-size: 0.875em;
           font-weight: 400;
@@ -720,7 +707,6 @@ export default function BlogDetailClient({
           max-width: 100%;
           overflow-x: auto;
           border: 0;
-          border-radius: 0;
           background: transparent;
           color: inherit;
         }
@@ -728,7 +714,6 @@ export default function BlogDetailClient({
           display: block;
           background: transparent;
           border: 0;
-          border-radius: 0;
           color: inherit;
           padding: 1rem 1.15rem;
           white-space: pre;
@@ -737,11 +722,7 @@ export default function BlogDetailClient({
           font-weight: 400;
         }
         .article-copy .macos-mockup {
-          margin: 1.75rem 0;
-          overflow: hidden;
-          border: 1px solid var(--border);
-          border-radius: var(--radius-md);
-          background: var(--code-bg);
+          margin: 2.25rem 0;
           color: var(--text);
           font-family: var(--font-mono);
           overflow-wrap: normal;
@@ -749,13 +730,11 @@ export default function BlogDetailClient({
         }
         .article-copy .macos-titlebar {
           display: flex;
-          min-height: 2.35rem;
+          min-height: 40px;
           align-items: center;
           justify-content: space-between;
           gap: 0.75rem;
-          border-bottom: 1px solid var(--border);
-          background: var(--surface);
-          padding: 0.35rem 0.65rem 0.35rem 1rem;
+          padding: 0.25rem 0.9rem 0 1.15rem;
         }
         .article-copy .macos-window-dots {
           display: none;
@@ -765,7 +744,7 @@ export default function BlogDetailClient({
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          color: var(--text-faint);
+          color: var(--text-muted);
           font-family: var(--font-mono);
           font-size: 0.72rem;
           font-weight: 600;
@@ -774,35 +753,32 @@ export default function BlogDetailClient({
         }
         .article-copy .copy-code-btn {
           display: inline-flex;
-          min-height: 30px;
+          min-height: 40px;
           align-items: center;
-          border: 1px solid var(--border-strong);
-          border-radius: var(--radius-sm);
-          background: var(--surface);
+          border: 0;
+          background: transparent;
           color: var(--text-muted);
           cursor: pointer;
           font-family: var(--font-sans);
           font-size: 0.75rem;
           font-weight: 500;
           line-height: 1;
-          padding: 0 0.65rem;
-          transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease,
-            color 0.15s ease;
+          padding: 0 0.75rem;
+          transition: color 0.14s ease;
         }
         .article-copy .copy-code-btn:hover {
-          background: var(--surface-muted);
+          background: var(--ink-title) 50% 70% / calc(100% - 0.5rem) 0.7rem
+            no-repeat;
           color: var(--text);
         }
         .article-copy .copy-code-btn:focus-visible {
-          outline: 2px solid var(--accent);
-          outline-offset: 2px;
+          background: var(--ink-focus) 50% 78% / calc(100% - 0.5rem) 0.7rem
+            no-repeat;
+          outline: none;
           color: var(--text);
         }
         .article-copy .code-wrapper-scroll {
           overflow-x: auto;
-          background: var(--code-bg);
           color: var(--text);
           -webkit-overflow-scrolling: touch;
         }
@@ -819,8 +795,6 @@ export default function BlogDetailClient({
           height: auto;
         }
         .article-copy img {
-          border-radius: var(--radius-md);
-          border: 1px solid var(--border);
           margin: 1.75rem auto;
         }
         .article-copy figcaption {
@@ -861,8 +835,8 @@ export default function BlogDetailClient({
         .article-copy .tableWrapper table {
           margin: 0;
         }
-        .article-copy thead {
-          border-bottom: 1px solid var(--border-strong);
+        .article-copy thead tr {
+          background: var(--ink-line) 0 100% / 100% 12px no-repeat;
         }
         .article-copy th,
         .article-copy td {
@@ -872,7 +846,7 @@ export default function BlogDetailClient({
           vertical-align: top;
         }
         .article-copy th {
-          background: var(--surface-muted);
+          border: 0;
           color: var(--text);
           font-weight: 600;
           font-size: 0.8125rem;
@@ -884,6 +858,11 @@ export default function BlogDetailClient({
         .article-copy td p:last-child,
         .article-copy th p:last-child {
           margin-bottom: 0;
+        }
+        @media (max-width: 767px) {
+          .article-copy .copy-code-btn {
+            min-height: 44px;
+          }
         }
         @media (max-width: 640px) {
           .article-copy {

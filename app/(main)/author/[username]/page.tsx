@@ -139,15 +139,17 @@ export default async function AuthorPage({
         };
 
   return (
-    <div className="flex w-full max-w-[1280px] flex-col gap-8">
-      <section className="rounded-[28px] border border-gray-200 bg-white px-6 py-8 shadow-sm dark:border-gray-800 dark:bg-surface-dark md:px-8">
+    <div className="flex w-full max-w-[1056px] flex-col gap-10 pb-8">
+      <section className="brush-rule pb-8">
         <div className="flex flex-col gap-5 md:flex-row md:items-center">
-          <div className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-2xl font-bold text-primary">
+          <div className="brush-blob flex size-24 shrink-0 items-center justify-center font-mono text-xl font-semibold text-text">
             {author.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={getImageUrl(author.avatar)}
                 alt={authorName}
+                width={80}
+                height={80}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -155,33 +157,31 @@ export default async function AuthorPage({
             )}
           </div>
           <div className="flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               {copy.label}
             </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-text-main dark:text-white">
+            <h1 className="mt-2 text-[clamp(1.875rem,4vw,2.5rem)] font-bold leading-[1.18] tracking-[-0.015em] text-text">
               {authorName}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm text-text-sub dark:text-gray-400">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-muted sm:text-base">
               {copy.description}
             </p>
           </div>
-          <div className="inline-flex items-center rounded-full border border-gray-200 bg-background-light px-4 py-2 text-sm font-medium text-text-sub dark:border-gray-700 dark:bg-background-dark dark:text-gray-300">
+          <div className="text-sm text-text-faint tabular-nums">
             {copy.count}
           </div>
         </div>
       </section>
 
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-300 bg-white/70 px-6 py-12 text-center dark:border-gray-700 dark:bg-surface-dark/60">
-          <h2 className="text-lg font-semibold text-text-main dark:text-white">
+        <div className="ui-panel px-6 py-12 text-center">
+          <h2 className="text-base font-semibold text-text">
             {copy.emptyTitle}
           </h2>
-          <p className="mt-2 text-sm text-text-sub dark:text-gray-400">
-            {copy.emptyBody}
-          </p>
+          <p className="mt-2 text-sm text-text-muted">{copy.emptyBody}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}

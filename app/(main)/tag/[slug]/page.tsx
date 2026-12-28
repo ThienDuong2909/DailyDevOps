@@ -175,14 +175,14 @@ export default async function TagPage({
   return (
     <div className="flex w-full max-w-[1056px] flex-col gap-10 pb-8 md:gap-12">
       {/* ── Quiet Tag Header ── */}
-      <header className="space-y-4 border-b border-border pb-8">
+      <header className="brush-rule space-y-4 pb-8">
         <nav
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted"
         >
           <Link
             href={withLocale("/", resolvedLocale)}
-            className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link-quiet -my-2 shrink-0 py-2"
           >
             {copy.breadcrumbHome}
           </Link>
@@ -192,7 +192,7 @@ export default async function TagPage({
           />
           <Link
             href={withLocale("/category", resolvedLocale)}
-            className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link-quiet -my-2 shrink-0 py-2"
           >
             {copy.breadcrumbArticles}
           </Link>
@@ -231,7 +231,7 @@ export default async function TagPage({
           </h2>
 
           {posts.length === 0 ? (
-            <div className="rounded-md border border-border bg-surface px-6 py-12 text-center">
+            <div className="ui-panel px-6 py-12 text-center">
               <h3 className="text-base font-semibold text-text">
                 {copy.emptyTitle}
               </h3>
@@ -241,20 +241,20 @@ export default async function TagPage({
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href={withLocale("/category", resolvedLocale)}
-                  className="inline-flex min-h-[40px] items-center rounded-sm bg-accent px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                  className="ui-btn ui-btn-primary"
                 >
                   {copy.browseCategories}
                 </Link>
                 <Link
                   href={withLocale("/", resolvedLocale)}
-                  className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="ui-btn ui-btn-secondary"
                 >
                   {copy.backHome}
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-border">
+            <div>
               {posts.map((post) => (
                 <PostCard key={post.id} post={post} variant="row" />
               ))}
@@ -263,7 +263,7 @@ export default async function TagPage({
         </section>
 
         {/* ── Quiet Static Related Tags Sidebar ── */}
-        <aside className="min-w-0 border-t border-border pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <aside className="brush-rule-top min-w-0 pt-8 lg:pt-0 lg:before:hidden">
           <div className="space-y-6 lg:sticky lg:top-24">
             {relatedTags.length > 0 ? (
               <section aria-labelledby="related-tags-heading">
@@ -280,7 +280,7 @@ export default async function TagPage({
                       <Link
                         key={item.id}
                         href={withLocale(`/tag/${cleanSlug}`, resolvedLocale)}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                        className="ui-chip gap-1"
                       >
                         <span className="text-text-faint" aria-hidden="true">
                           #
@@ -299,10 +299,10 @@ export default async function TagPage({
               </section>
             ) : null}
 
-            <div className="border-t border-border pt-6">
+            <div>
               <Link
                 href={withLocale("/category", resolvedLocale)}
-                className="inline-flex min-h-[40px] items-center rounded text-sm font-medium text-accent transition-colors duration-150 hover:text-accent-hover hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="ui-link inline-flex min-h-[40px] items-center text-sm font-medium"
               >
                 {copy.viewAllCategories} →
               </Link>

@@ -115,7 +115,7 @@ export function DataRightsPanel() {
   };
 
   return (
-    <section className="rounded-md border border-border bg-surface p-6">
+    <section className="ui-panel p-6">
       <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
         {copy.eyebrow}
       </p>
@@ -136,7 +136,7 @@ export function DataRightsPanel() {
             type="button"
             onClick={() => void handleExport()}
             disabled={isExporting}
-            className="inline-flex min-h-[40px] items-center rounded-sm bg-accent px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60"
+            className="ui-btn ui-btn-primary"
           >
             {isExporting ? copy.exporting : copy.exportBtn}
           </button>
@@ -144,7 +144,7 @@ export function DataRightsPanel() {
             type="button"
             onClick={() => void handleDeleteRequest()}
             disabled={isSubmittingDeleteRequest}
-            className="inline-flex min-h-[40px] items-center rounded-sm border border-danger/40 bg-surface px-4 text-sm font-medium text-danger transition-colors duration-150 hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:opacity-60"
+            className="ui-btn ui-btn-danger-outline"
           >
             {isSubmittingDeleteRequest ? copy.deleting : copy.deleteBtn}
           </button>

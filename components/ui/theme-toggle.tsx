@@ -48,9 +48,9 @@ export function ThemeToggle({
     }
   };
 
-  // Reserve exact 40x40 space before hydration to avoid CLS and mismatch
+  // Reserve the exact button size before hydration to avoid CLS and mismatch
   if (!theme) {
-    return <div className="size-10 shrink-0" aria-hidden="true" />;
+    return <div className="size-11 shrink-0 md:size-10" aria-hidden="true" />;
   }
 
   const label =
@@ -66,7 +66,7 @@ export function ThemeToggle({
     <button
       type="button"
       onClick={toggleTheme}
-      className="inline-flex size-10 shrink-0 items-center justify-center rounded border border-border bg-surface text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      className="ui-icon-btn"
       aria-label={label}
       title={label}
     >

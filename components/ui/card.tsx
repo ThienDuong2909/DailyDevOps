@@ -8,10 +8,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
-      className={cn(
-        "overflow-hidden rounded-md border border-border bg-surface text-text",
-        className,
-      )}
+      className={cn("ui-panel overflow-hidden text-text", className)}
       {...props}
     >
       {children}

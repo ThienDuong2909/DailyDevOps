@@ -11,6 +11,7 @@ import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { CommandPaletteModal } from "@/components/search/command-palette-modal";
 import { Container } from "@/components/ui/container";
 import { Divider } from "@/components/ui/divider";
+import { SceneToggle } from "@/components/ui/scene-toggle";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 import type { SiteLocale } from "@/lib/i18n/config";
@@ -83,11 +84,7 @@ function LocaleSwitch({
 
   if (mobile) {
     return (
-      <div
-        role="group"
-        aria-label="Language"
-        className="grid grid-cols-2 gap-1 rounded border border-border bg-surface-muted p-1"
-      >
+      <div role="group" aria-label="Language" className="grid grid-cols-2">
         {locales.map((l) => {
           const active = locale === l.code;
           return (
@@ -99,10 +96,8 @@ function LocaleSwitch({
               aria-busy={isSwitchingLocale || undefined}
               onClick={() => switchLocale(l.code)}
               className={cn(
-                "min-h-[40px] rounded px-3 py-2 text-sm transition-colors duration-150 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                active
-                  ? "border border-border-strong bg-surface font-semibold text-text"
-                  : "text-text-muted hover:text-text",
+                "ui-tab justify-center disabled:cursor-wait disabled:opacity-60",
+                active && "bg-accent-soft",
               )}
               aria-label={`Switch to ${l.label}`}
             >
@@ -124,7 +119,7 @@ function LocaleSwitch({
         aria-haspopup="menu"
         aria-busy={isSwitchingLocale || undefined}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-10 min-w-[56px] shrink-0 items-center justify-center gap-1.5 rounded border border-border bg-surface px-2.5 text-xs font-semibold text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        className="ui-icon-btn ui-icon-btn-bordered w-auto min-w-[56px] gap-1.5 px-2.5 text-xs font-semibold disabled:cursor-wait disabled:opacity-60"
         aria-label="Switch language"
         title={`Language: ${currentLocale.label}`}
       >
@@ -141,7 +136,7 @@ function LocaleSwitch({
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-12 z-50 w-40 overflow-hidden rounded-md border border-border bg-surface p-1 shadow-sm"
+          className="ui-popover absolute right-0 top-12 z-50 w-40"
         >
           {locales.map((item) => {
             const active = item.code === locale;
@@ -159,12 +154,7 @@ function LocaleSwitch({
                     switchLocale(item.code);
                   }
                 }}
-                className={cn(
-                  "flex min-h-[38px] w-full items-center justify-between gap-2 rounded px-2.5 py-2 text-left text-sm transition-colors duration-150 disabled:cursor-wait disabled:opacity-60 focus-visible:bg-surface-muted focus-visible:outline-none",
-                  active
-                    ? "bg-surface-muted font-semibold text-text"
-                    : "text-text-muted hover:bg-surface-muted hover:text-text",
-                )}
+                className="ui-item w-full justify-between gap-2 px-3 py-2 text-left text-sm text-text disabled:cursor-wait disabled:opacity-60"
               >
                 <span>{item.label}</span>
                 {active ? (
@@ -220,13 +210,13 @@ function MobileHeaderMenu({
       />
       <div
         id="mobile-nav-menu"
-        className="absolute left-0 right-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface shadow-sm lg:hidden"
+        className="absolute left-0 right-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto bg-bg shadow-panel lg:hidden"
       >
         <Container className="flex flex-col gap-4 py-4">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="flex min-h-[44px] w-full items-center gap-2.5 rounded border border-border-strong bg-surface-muted px-3 text-left text-sm text-text-muted transition-colors duration-150 hover:border-text-faint hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-field flex items-center gap-2.5 text-left text-text-muted hover:text-text"
           >
             <Search
               className="size-4 shrink-0 text-text-muted"
@@ -235,9 +225,7 @@ function MobileHeaderMenu({
             <span className="flex-1 truncate">
               {dictionary.blog.searchPlaceholder || "Tìm kiếm bài viết..."}
             </span>
-            <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-text-faint">
-              Ctrl K
-            </kbd>
+            <kbd className="ui-kbd">Ctrl K</kbd>
           </button>
 
           <nav
@@ -255,10 +243,8 @@ function MobileHeaderMenu({
                   aria-current={active ? "page" : undefined}
                   onClick={onClose}
                   className={cn(
-                    "flex min-h-[44px] items-center rounded px-3 py-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                    active
-                      ? "border-l-2 border-accent bg-surface-muted font-semibold text-text"
-                      : "font-medium text-text-muted hover:bg-surface-muted hover:text-text",
+                    "ui-item min-h-[44px] px-3 py-2 text-sm",
+                    active ? "text-text" : "font-medium text-text-muted",
                   )}
                 >
                   {item.label}
@@ -272,10 +258,10 @@ function MobileHeaderMenu({
               }
               onClick={onClose}
               className={cn(
-                "flex min-h-[44px] items-center rounded px-3 py-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "ui-item min-h-[44px] px-3 py-2 text-sm",
                 isNavItemActive(pathname, "/category")
-                  ? "border-l-2 border-accent bg-surface-muted font-semibold text-text"
-                  : "font-medium text-text-muted hover:bg-surface-muted hover:text-text",
+                  ? "text-text"
+                  : "font-medium text-text-muted",
               )}
             >
               {dictionary.common.allArticles}
@@ -291,6 +277,10 @@ function MobileHeaderMenu({
               isSwitchingLocale={isSwitchingLocale}
               mobile
             />
+            {/* Header dưới 390px không đủ chỗ cho nút 3D */}
+            {stripLocaleFromPath(pathname) === "/" ? (
+              <SceneToggle withLabel className="min-[390px]:hidden" />
+            ) : null}
             <div className="sm:hidden">
               <HeaderAuthButton fullWidth onNavigate={onClose} />
             </div>
@@ -307,6 +297,7 @@ export function BlogHeader() {
   const locale = useLocale();
   const dictionary = useDictionary();
   const { settings } = useSiteSettings();
+  const isHome = stripLocaleFromPath(pathname) === "/";
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -395,12 +386,12 @@ export function BlogHeader() {
     locale === "vi" ? "Tìm kiếm (Ctrl + K)" : "Search (Ctrl + K)";
 
   return (
-    <header className="sticky top-0 z-40 h-16 w-full border-b border-border bg-bg">
+    <header className="sticky top-0 z-40 h-16 w-full bg-bg">
       <Container className="flex h-full items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-6 lg:gap-8">
           <Link
             href={withLocale("/", locale)}
-            className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded py-1 text-text transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="group inline-flex min-h-[44px] min-w-0 shrink-0 items-center gap-2.5 py-1 text-text"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -411,7 +402,7 @@ export function BlogHeader() {
               decoding="async"
               className="size-8 shrink-0 object-contain"
             />
-            <span className="truncate text-base font-bold tracking-tight text-text sm:text-[1.0625rem]">
+            <span className="ui-link-title truncate py-1 text-base font-bold tracking-tight text-text sm:text-[1.0625rem]">
               Daily <span className="text-accent">DevOps</span>
             </span>
           </Link>
@@ -429,12 +420,8 @@ export function BlogHeader() {
                   key={`${item.href}-${item.label}`}
                   href={withLocale(item.href, locale)}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative inline-flex h-10 items-center whitespace-nowrap rounded px-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg xl:px-2.5",
-                    active
-                      ? "font-semibold text-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-accent xl:after:inset-x-2.5"
-                      : "font-medium text-text-muted hover:text-text",
-                  )}
+                  data-label={item.label}
+                  className="ui-tab min-h-[40px] px-2 xl:px-2.5"
                 >
                   {item.label}
                 </Link>
@@ -452,7 +439,8 @@ export function BlogHeader() {
             onMouseEnter={() => loadSearchIndex(locale)}
             aria-haspopup="dialog"
             aria-label={searchAriaLabel}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded border border-border bg-surface text-left text-text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:w-44 sm:justify-start sm:px-3 lg:w-40 xl:w-52"
+            title={searchAriaLabel}
+            className="ui-search-trigger ui-icon-btn ui-icon-btn-bordered gap-2 text-left sm:w-44 sm:justify-start sm:px-3 lg:w-40 xl:w-52"
           >
             <Search
               className="size-[18px] shrink-0 sm:size-4"
@@ -462,9 +450,7 @@ export function BlogHeader() {
             <span className="hidden flex-1 truncate text-xs font-normal sm:inline">
               {locale === "vi" ? "Tìm kiếm..." : "Search..."}
             </span>
-            <kbd className="hidden items-center rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-text-faint sm:inline-flex">
-              ⌘K
-            </kbd>
+            <kbd className="ui-kbd hidden sm:inline-flex">⌘K</kbd>
           </button>
 
           <LocaleSwitch
@@ -472,7 +458,11 @@ export function BlogHeader() {
             switchLocale={switchLocale}
             isSwitchingLocale={isSwitchingLocale}
           />
-          <ThemeToggle />
+          <div className="flex">
+            {/* Chỉ trang chủ có hình 3D */}
+            {isHome ? <SceneToggle className="max-[389px]:hidden" /> : null}
+            <ThemeToggle />
+          </div>
 
           <div className="hidden sm:block">
             <HeaderAuthButton />
@@ -490,7 +480,12 @@ export function BlogHeader() {
                 ? dictionary.header.closeMenu
                 : dictionary.header.openMenu
             }
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded border border-border bg-surface text-text transition-colors duration-150 hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:hidden"
+            title={
+              mobileMenuOpen
+                ? dictionary.header.closeMenu
+                : dictionary.header.openMenu
+            }
+            className="ui-icon-btn ui-icon-btn-bordered text-text lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="size-5" strokeWidth={1.75} aria-hidden="true" />

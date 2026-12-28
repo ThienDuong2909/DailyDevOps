@@ -169,7 +169,7 @@ export default function CategoriesAdminPage() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
-        <section className="theme-panel rounded-2xl p-6 shadow-sm">
+        <section className="theme-panel p-6">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-[color:var(--text-main-theme)]">
@@ -207,7 +207,7 @@ export default function CategoriesAdminPage() {
                     name: event.target.value,
                   }))
                 }
-                className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                className="ui-field"
                 placeholder="Automation"
               />
             </div>
@@ -227,7 +227,7 @@ export default function CategoriesAdminPage() {
                     slug: event.target.value,
                   }))
                 }
-                className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                className="ui-field"
                 placeholder="automation"
               />
             </div>
@@ -248,7 +248,7 @@ export default function CategoriesAdminPage() {
                   }))
                 }
                 rows={4}
-                className="theme-input w-full resize-none rounded-2xl px-3 py-2 text-sm"
+                className="ui-field resize-none"
                 placeholder="Mo ta ngan cho category nay..."
               />
             </div>
@@ -271,7 +271,7 @@ export default function CategoriesAdminPage() {
                         color: event.target.value,
                       }))
                     }
-                    className="h-10 w-12 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                    className="h-10 w-12 shrink-0 cursor-pointer border-0 bg-transparent p-0"
                     title="Chon mau tu day mau"
                   />
                   <input
@@ -283,7 +283,7 @@ export default function CategoriesAdminPage() {
                         color: event.target.value,
                       }))
                     }
-                    className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                    className="ui-field"
                     placeholder="#0ea5e9"
                   />
                 </div>
@@ -304,7 +304,7 @@ export default function CategoriesAdminPage() {
                       icon: event.target.value,
                     }))
                   }
-                  className="theme-input w-full rounded-2xl px-3 py-2 text-sm"
+                  className="ui-field"
                   placeholder="bolt"
                 />
               </div>
@@ -312,14 +312,14 @@ export default function CategoriesAdminPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="theme-glow-button inline-flex h-10 items-center rounded-2xl px-4 text-sm font-bold disabled:opacity-50"
+              className="ui-btn ui-btn-primary ui-btn-sm"
             >
               {submitLabel}
             </button>
           </form>
         </section>
 
-        <section className="theme-panel rounded-2xl p-6 shadow-sm">
+        <section className="theme-panel p-6">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-[color:var(--text-main-theme)]">
@@ -335,11 +335,11 @@ export default function CategoriesAdminPage() {
           </div>
 
           {loading ? (
-            <div className="theme-panel-muted rounded-2xl p-4 text-sm theme-muted">
+            <div className="theme-panel-muted p-4 text-sm theme-muted">
               Dang tai category...
             </div>
           ) : categories.length === 0 ? (
-            <div className="theme-panel-muted rounded-2xl p-4 text-sm theme-muted">
+            <div className="theme-panel-muted p-4 text-sm theme-muted">
               Chua co category nao.
             </div>
           ) : (
@@ -347,13 +347,13 @@ export default function CategoriesAdminPage() {
               {categories.map((category) => (
                 <article
                   key={category.id}
-                  className="theme-panel-muted theme-border rounded-2xl border p-4"
+                  className="theme-panel-muted theme-border border p-4"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex items-center gap-3">
                         <span
-                          className="inline-flex size-3 rounded-full border border-white/20"
+                          className="inline-flex size-3 border border-white/20"
                           style={{
                             backgroundColor: category.color || "#3b82f6",
                           }}
@@ -387,7 +387,7 @@ export default function CategoriesAdminPage() {
                       <button
                         type="button"
                         onClick={() => void handleDelete(category)}
-                        className="text-sm text-red-400 hover:text-red-300"
+                        className="text-sm text-red-700 dark:text-red-300 hover:text-red-300"
                       >
                         Xoa
                       </button>

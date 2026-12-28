@@ -94,7 +94,7 @@ function NewsletterConfirmPageContent() {
 
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-6 pb-8">
-      <section className="rounded-md border border-border bg-surface p-6 sm:p-8">
+      <section className="ui-panel p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
           {copy.eyebrow}
         </p>
@@ -121,13 +121,13 @@ function NewsletterConfirmPageContent() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={withLocale("/newsletter", locale)}
-            className="inline-flex min-h-[40px] items-center rounded-sm bg-accent px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="ui-btn ui-btn-primary"
           >
             {copy.backToNewsletter}
           </Link>
           <Link
             href={withLocale("/", locale)}
-            className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-btn ui-btn-secondary"
           >
             {copy.goHome}
           </Link>
@@ -142,8 +142,8 @@ export default function NewsletterConfirmPage() {
     <Suspense
       fallback={
         <div className="flex w-full max-w-[720px] flex-col gap-6 pb-8">
-          <section className="rounded-md border border-border bg-surface p-6 sm:p-8">
-            <div className="h-24 animate-pulse rounded-sm bg-surface-muted" />
+          <section className="ui-panel p-6 sm:p-8">
+            <div className="h-24 animate-pulse bg-surface-muted" />
           </section>
         </div>
       }

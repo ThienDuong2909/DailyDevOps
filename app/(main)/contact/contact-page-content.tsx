@@ -171,13 +171,12 @@ export function ContactPageContent() {
     }
   };
 
-  const inputClassName =
-    "min-h-[40px] w-full rounded-sm border border-border-strong bg-bg px-3.5 py-2 text-sm text-text placeholder:text-text-faint transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
+  const inputClassName = "ui-field";
 
   return (
     <div className="flex w-full max-w-[1056px] flex-col gap-12 pb-8">
       {/* ── Editorial Intro + Contact Form ── */}
-      <section className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start lg:gap-12">
+      <section className="brush-rule grid gap-10 pb-14 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start lg:gap-12">
         <div className="space-y-5">
           <nav
             aria-label="Breadcrumb"
@@ -185,7 +184,7 @@ export function ContactPageContent() {
           >
             <Link
               href={withLocale("/", locale)}
-              className="rounded transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ui-link-quiet -my-2 shrink-0 py-2"
             >
               {copy.breadcrumbHome}
             </Link>
@@ -211,10 +210,7 @@ export function ContactPageContent() {
           </p>
         </div>
 
-        <form
-          className="rounded-md border border-border bg-surface p-6"
-          onSubmit={handleSubmit}
-        >
+        <form className="ui-panel p-6" onSubmit={handleSubmit}>
           <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
             {copy.sendLabel}
           </h2>
@@ -318,10 +314,8 @@ export function ContactPageContent() {
                 role={status === "error" ? "alert" : "status"}
                 aria-live={status === "error" ? "assertive" : "polite"}
                 className={cn(
-                  "rounded-sm border px-3.5 py-2.5 text-sm leading-relaxed",
-                  status === "success"
-                    ? "border-success/30 bg-surface-muted text-success"
-                    : "border-danger/30 bg-surface-muted text-danger",
+                  "brush-note px-3.5 py-2.5 text-sm leading-relaxed",
+                  status === "success" ? "text-success" : "text-danger",
                 )}
               >
                 {feedback}
@@ -331,7 +325,7 @@ export function ContactPageContent() {
             <p className="text-xs leading-5 text-text-muted">{copy.helpText}</p>
 
             <Button
-              className="min-h-[42px] w-full rounded-sm"
+              className="w-full"
               disabled={isSubmitting}
               loading={isSubmitting}
               type="submit"
@@ -345,10 +339,7 @@ export function ContactPageContent() {
       {/* ── Channels ── */}
       <section className="grid gap-8 md:grid-cols-3 md:gap-10">
         {copy.channels.map((channel) => (
-          <article
-            key={channel.title}
-            className="space-y-2.5 border-t border-border pt-6 md:border-t-0 md:pt-0"
-          >
+          <article key={channel.title} className="space-y-2.5">
             <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
               {copy.contactPath}
             </p>
@@ -366,25 +357,25 @@ export function ContactPageContent() {
       </section>
 
       {/* ── Related Routes ── */}
-      <section className="border-t border-border pt-8">
+      <section className="brush-rule-top pt-8">
         <p className="text-xs font-semibold uppercase tracking-[0.06em] text-text-faint">
           {copy.relatedRoutes}
         </p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
           <Link
-            className="inline-flex min-h-[36px] items-center rounded text-sm font-medium text-accent underline-offset-4 transition-colors duration-150 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link inline-flex min-h-[40px] items-center text-sm font-medium"
             href={withLocale("/newsletter", locale)}
           >
             {copy.newsletter}
           </Link>
           <Link
-            className="inline-flex min-h-[36px] items-center rounded text-sm font-medium text-accent underline-offset-4 transition-colors duration-150 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link inline-flex min-h-[40px] items-center text-sm font-medium"
             href={withLocale("/about", locale)}
           >
             {copy.about}
           </Link>
           <Link
-            className="inline-flex min-h-[36px] items-center rounded text-sm font-medium text-accent underline-offset-4 transition-colors duration-150 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ui-link inline-flex min-h-[40px] items-center text-sm font-medium"
             href={withLocale("/privacy-policy", locale)}
           >
             {copy.privacy}

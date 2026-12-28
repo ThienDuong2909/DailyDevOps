@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BlogHomeContent } from "@/components/blog/home/blog-home-content";
+import { BlogHomeEntry } from "@/components/blog/home/home-entry";
 import {
   fetchCategories,
   fetchPublishedPosts,
@@ -29,7 +29,7 @@ export default async function MainHomePage({
   ]);
 
   return (
-    <BlogHomeContent
+    <BlogHomeEntry
       initialPosts={posts}
       initialCategories={categories}
       initialPopularPosts={popularPosts}
