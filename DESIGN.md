@@ -1,419 +1,302 @@
-# DESIGN.md — DailyDevOps Minimalism
+# DESIGN.md — DailyDevOps
 
-Hệ thiết kế cho đợt refactor/redesign `dailydevops.blog`. Mọi thay đổi giao
-diện phải bám file này. Nếu một đề xuất đẹp nhưng phá các nguyên tắc dưới
-đây, nguyên tắc thắng.
+Nguồn sự thật duy nhất về giao diện `dailydevops.blog`. Người hoặc AI thêm trang,
+thêm tính năng hay sửa giao diện đều theo file này. Đề xuất đẹp nhưng trái quy tắc
+ở đây thì quy tắc thắng; muốn đổi quy tắc phải được chủ repo duyệt và sửa file này
+trong cùng thay đổi.
 
-## 1. Định hướng
+| Cần gì                                   | Mở file                                                  |
+| ---------------------------------------- | -------------------------------------------------------- |
+| Quy tắc chung, màu, chữ, bố cục          | File này                                                 |
+| Đoạn mã nút, form, menu, danh sách       | [`docs/design/components.md`](docs/design/components.md) |
+| Khung trang mới và các bước đăng ký URL  | [`docs/design/pages.md`](docs/design/pages.md)           |
+| Nét vẽ, khung ảnh, biểu tượng, cách sinh | [`docs/design/assets.md`](docs/design/assets.md)         |
 
-DailyDevOps là blog kỹ thuật cho kỹ sư DevOps. Minimalism ở đây không phải
-là trống rỗng hay lạnh lẽo, mà là:
+## 1. Nhìn trước khi làm
 
-- **Nội dung là nhân vật chính.** Typography, khoảng trắng và thứ bậc thông
-  tin tạo cảm giác chuyên nghiệp; không dùng gradient, glassmorphism, blob,
-  shadow nặng hay animation phô diễn.
-- **Đọc như tài liệu kỹ thuật tốt.** Quét nhanh được tiêu đề, mục lục, code,
-  bảng, cảnh báo và kết luận. Trang bài viết phải dễ đọc liên tục 10–20 phút.
-- **Ít màu, dùng có kỷ luật.** Nền trung tính, chữ gần đen/trắng, một màu
-  accent duy nhất cho link, trạng thái active và điểm nhấn nhỏ.
-- **Góc vuông, ranh giới rõ (Phase 9).** Mọi thành phần có góc 0. Phần bấm
-  được nhận ra nhờ viền mảnh, cạnh dưới 2px, gạch chân, accent, nền hover rất
-  nhạt và shadow mờ theo cấp, không nhờ bo góc. Quy tắc viền này nay chỉ còn
-  áp cho khu quản trị; mọi trang công khai thay viền bằng nét bút lông, xem §5.
-- **Nhanh là một phần của thiết kế.** Không webfont nặng, không thư viện UI
-  lớn, không ảnh trang trí vài MB, không JavaScript cho việc CSS làm được.
-- **Tiếng Việt phải đẹp.** Font và line-height phải hiển thị tốt dấu tiếng
-  Việt; không để dấu bị cắt, không dùng letter-spacing âm quá mức cho tiêu đề
-  tiếng Việt.
+Mở các ảnh sau để thấy phong cách trước khi viết dòng mã đầu tiên:
 
-Từ khóa cảm giác: _tĩnh, rõ, chính xác, đáng tin, giống một cuốn sổ tay kỹ
-thuật được biên tập kỹ_. Tránh cảm giác: landing page SaaS, dashboard quản
-trị, trang tin tức dày đặc, blog cá nhân màu mè.
+- [Trang chủ](docs/design/images/page-home.webp),
+  [danh sách bài](docs/design/images/page-home-posts.webp),
+  [nền tối](docs/design/images/page-home-dark.webp)
+- [Bài viết](docs/design/images/page-article.webp),
+  [thân bài](docs/design/images/page-article-body.webp),
+  [thân bài nền tối](docs/design/images/page-article-dark.webp)
+- [Bảng tìm kiếm](docs/design/images/page-palette.webp),
+  [mobile](docs/design/images/mobile.webp)
+- [Thành phần](docs/design/images/components-1-light.webp),
+  [nét vẽ](docs/design/images/assets-strokes-light.webp)
 
-## 2. Design tokens
+Site có hai ngôn ngữ hình ảnh, không trộn vào nhau:
 
-Dùng CSS custom properties làm nguồn sự thật duy nhất. Tên token có thể map
-sang hệ thống hiện có của repo, nhưng giá trị phải giữ đúng tinh thần dưới
-đây và không hard-code rải rác trong component.
+| Khu vực                                        | Phong cách                            | Nhận biết trong code                |
+| ---------------------------------------------- | ------------------------------------- | ----------------------------------- |
+| Trang công khai, đăng nhập, 404, bảng tìm kiếm | Vệt bút lông: không viền, không khung | Có phần tử cha mang class `brush`   |
+| Khu quản trị `app/(admin)`                     | Góc vuông, viền mảnh (mục 10)         | Không có class `brush` ở bất kỳ đâu |
 
-```css
-:root {
-  /* Màu — light */
-  --bg: #fbfbfa;
-  --surface: #ffffff;
-  --surface-muted: #f4f4f2;
-  --text: #1c1c1a;
-  --text-muted: #5f5f5a;
-  --text-faint: #6f6f69; /* chữ phụ nhỏ nhất, vẫn đạt AA trên --bg */
-  --border: #e5e5e0;
-  --border-strong: #d4d4ce;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: rgba(29, 78, 216, 0.08); /* nền hover/selected */
-  --focus: #1d4ed8;
-  --action: #1d4ed8; /* nền nút chính, luôn đi với chữ trắng */
-  --action-hover: #1e40af;
-  --action-edge: #172f86; /* cạnh dưới nút chính */
-  --code-bg: #f4f4f2;
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #b91c1c;
+### Luật nhanh
 
-  /* Chữ */
-  --font-sans:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  --font-mono:
-    ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Liberation Mono",
-    monospace;
+1. Dùng lại class `ui-*`, `brush-*` và component có sẵn. Trong `.brush` chúng tự
+   thành nét bút. Không tạo kiểu nút, thẻ hay ô nhập mới.
+2. Trên trang công khai không dùng `border`, `rounded-*`, `shadow-*`, gradient hay
+   nền màu hình chữ nhật. Phân tách bằng khoảng trắng, rồi mới tới `brush-rule`.
+3. Màu chỉ lấy từ token. Không viết mã hex trong component.
+4. Một khối chỉ có một nút chính. Một trang chỉ có một `h1`.
+5. Trạng thái đặt bằng thuộc tính ARIA; CSS bám vào chính thuộc tính đó.
+6. Chữ có đủ bản `vi` và `en`. Link nội bộ đi qua `withLocale()`.
+7. Không thêm webfont, thư viện UI, thư viện animation hay bộ icon khác.
+8. Kiểm tra ở 360, 768, 1280px, nền sáng và tối, dùng bàn phím, rồi mới báo xong.
 
-  /* Khoảng cách — thang 4/8px */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
+## 2. Tinh thần
 
-  /* Khung nội dung */
-  --width-page: 1120px;
-  --width-article: 720px;
-  --width-wide: 880px; /* bảng, ảnh, code cần rộng hơn cột chữ */
-  --gutter: 20px;
+Blog kỹ thuật cho kỹ sư DevOps, đọc như một cuốn sổ tay được biên tập kỹ và ghi chú
+bằng bút lông.
 
-  /* Góc, cạnh dưới, shadow theo cấp, chuyển động */
-  --radius: 0; /* token radius duy nhất, luôn bằng 0 */
-  --edge: 2px;
-  --shadow-control: 0 4px 14px rgba(28, 28, 26, 0.06);
-  --shadow-control-hover: 0 8px 22px rgba(28, 28, 26, 0.09);
-  --shadow-primary: 0 6px 16px rgba(29, 78, 216, 0.16);
-  --shadow-primary-hover: 0 10px 24px rgba(29, 78, 216, 0.2);
-  --shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.14);
-  --shadow-field-focus: 0 0 0 3px rgba(29, 78, 216, 0.12);
-  --duration-ui: 140ms;
-}
+- **Nội dung là nhân vật chính.** Cỡ chữ, khoảng trắng và thứ bậc làm phần lớn công
+  việc. Nét bút đánh dấu chỗ bấm được và chỗ cần chú ý, không trang trí.
+- **Một màu nhấn.** Xanh `#1d4ed8`. Màu riêng của từng công cụ chỉ nằm trong biểu
+  tượng và vệt của sáu chặng ở trang chủ.
+- **Nét có người vẽ.** Có đầu bút đậm, đuôi xơ, thân uốn cong. Hai nét cạnh nhau
+  phải khác dáng hoặc khác cỡ. Không kéo nét thành thanh thẳng đều.
+- **Nhanh là một phần của thiết kế.** CSS làm được thì không dùng JavaScript.
+- **Tiếng Việt phải đẹp.** Dấu không bị cắt, letter-spacing âm tối đa `-0.015em`
+  hoặc `tracking-tight`.
 
-/* Class .dark trên <html>, do theme toggle điều khiển */
-.dark {
-  --bg: #111110;
-  --surface: #171716;
-  --surface-muted: #1e1e1c;
-  --text: #f4f4f0;
-  --text-muted: #a8a8a0;
-  --text-faint: #8f8f88;
-  --border: #2c2c29;
-  --border-strong: #45453f;
-  --accent: #7aa7ff; /* chữ, viền, gạch chân */
-  --accent-hover: #a8c2ff;
-  --accent-soft: rgba(122, 167, 255, 0.12);
-  --focus: #7aa7ff;
-  --action: #2563eb; /* tối hơn accent để chữ trắng đạt AA */
-  --action-hover: #1d4ed8;
-  --action-edge: #93b4ff;
-  --code-bg: #1e1e1c;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --shadow-control: 0 4px 14px rgba(0, 0, 0, 0.28);
-  --shadow-control-hover: 0 8px 22px rgba(0, 0, 0, 0.36);
-  --shadow-primary: 0 6px 16px rgba(0, 0, 0, 0.32);
-  --shadow-primary-hover: 0 10px 24px rgba(0, 0, 0, 0.4);
-  --shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.5);
-  --shadow-field-focus: 0 0 0 3px rgba(122, 167, 255, 0.2);
-}
+Tránh cảm giác landing page SaaS, dashboard, trang tin dày đặc.
+
+## 3. Màu
+
+Giá trị gốc nằm ở `app/globals.css` (token chung) và
+`components/ui/brush/brush.css` (màu nét). Tailwind đã nối sẵn: `text-text`,
+`text-text-muted`, `bg-bg`, `text-accent`, `bg-action`, `text-danger`...
+
+| Token          | Sáng      | Tối       | Dùng cho                                         |
+| -------------- | --------- | --------- | ------------------------------------------------ |
+| `--bg`         | `#fbfbfa` | `#111110` | Nền trang                                        |
+| `--text`       | `#1c1c1a` | `#f4f4f0` | Chữ chính, mực focus                             |
+| `--text-muted` | `#5f5f5a` | `#a8a8a0` | Đoạn dẫn, mô tả                                  |
+| `--text-faint` | `#6f6f69` | `#8f8f88` | Ngày, số đếm, nhãn nhỏ                           |
+| `--accent`     | `#1d4ed8` | `#7aa7ff` | Chữ của link và chuyên mục                       |
+| `--action`     | `#1d4ed8` | `#2563eb` | Nền nút chính và mục đang chọn, đi với chữ trắng |
+| `--success`    | `#166534` | `#4ade80` | Chữ báo thành công                               |
+| `--warning`    | `#92400e` | `#fbbf24` | Chữ cảnh báo                                     |
+| `--danger`     | `#b91c1c` | `#f87171` | Chữ báo lỗi                                      |
+
+`--success` và `--warning` ở bảng là giá trị trong `.brush`; ngoài `.brush` nền sáng
+dùng `#15803d` và `#b45309`.
+
+| Màu nét           | Sáng       | Tối       | Dùng cho                               |
+| ----------------- | ---------- | --------- | -------------------------------------- |
+| `--brush-wash`    | `#a9c0ff`  | `#2347a8` | Hover, tô tiêu đề, dòng menu           |
+| `--brush-soft`    | `#d3defc`  | `#1f3468` | Nút đăng nhập, hover nút phụ và icon   |
+| `--brush-neutral` | `#e4e5e0`  | `#2b2c2a` | Nút phụ, chip, vạch ngăn               |
+| `--brush-panel`   | `#e9effe`  | `#1a2542` | Tấm sơn: form, bộ lọc, trạng thái rỗng |
+| `--brush-popover` | `#dae4fd`  | `#223155` | Menu nổi, thông báo cookie             |
+| `--brush-code`    | `#eeefeb`  | `#1f201e` | Khối code                              |
+| `--brush-edge`    | trong suốt | `#2f55b8` | Lớp sơn lót ló ra sau ảnh              |
+
+- Chữ trắng chỉ đặt trên `--action`, không đặt trên `--accent`: ở nền tối accent là
+  màu sáng.
+- Chữ thường đạt tương phản 4.5:1, chữ lớn và phần bấm được 3:1, cả hai nền.
+- Không truyền đạt trạng thái chỉ bằng màu; luôn có chữ.
+
+## 4. Chữ
+
+Font hệ thống (`--font-sans`, `--font-mono`), không tải webfont.
+
+| Vai trò                  | Class hoặc giá trị                                                  |
+| ------------------------ | ------------------------------------------------------------------- |
+| H1 trang chủ             | `text-[clamp(2.375rem,5vw,3.5rem)] font-bold leading-[1.12]`        |
+| H1 trang giới thiệu      | `text-[clamp(1.875rem,4vw,2.625rem)] font-bold leading-[1.18]`      |
+| H1 danh sách, chính sách | `text-[clamp(1.875rem,4vw,2.5rem)] font-bold leading-[1.18]`        |
+| H1 bài viết              | `text-[clamp(1.875rem,4.5vw,2.625rem)] font-bold leading-[1.2]`     |
+| H1 trang một việc        | `text-2xl font-bold leading-tight sm:text-[1.75rem]`                |
+| H2 mục trang chủ         | `text-xl font-bold tracking-tight sm:text-2xl` (`SectionHeading`)   |
+| H2 trong trang           | `text-lg` hoặc `text-xl`, `font-semibold tracking-tight`            |
+| Đoạn dẫn                 | `max-w-[58ch] text-base leading-[1.7] text-text-muted`              |
+| Mô tả ngắn               | `text-sm leading-relaxed text-text-muted`                           |
+| Ngày, thời gian đọc      | `text-xs text-text-faint tabular-nums`                              |
+| Nhãn nhỏ                 | `text-xs font-semibold uppercase tracking-[0.06em] text-text-faint` |
+| Thân bài viết            | `1.0625rem`, dòng 1.75; mobile `1rem`. Nằm trong `.article-copy`    |
+
+- Căn trái, không justify. Dòng chữ dài tối đa khoảng 65 ký tự.
+- Nhãn nhỏ viết hoa dùng cho tên cột phụ và chuyên mục, không đặt trên mọi mục.
+- Thứ tự heading theo cấu trúc nội dung, không chọn vì cỡ chữ.
+
+## 5. Bố cục
+
+- Khung trang `1120px`, lề `20px` mobile và `32px` từ tablet. Nội dung bên trong
+  `max-w-[1056px]`, cột chữ `max-w-[720px]`, ảnh hoặc bảng rộng tối đa `880px`.
+- Header cao `64px`, dính trên đầu. Neo và phần tử `sticky` phải chừa khoảng này.
+- Khoảng cách theo thang 4, 8, 12, 16, 24, 32, 48, 64, 96px. Các khối trong một
+  trang cách nhau `gap-12`; các mục của trang chủ cách `gap-20 md:gap-24`.
+- Nét bút lấn ra ngoài phần tử: nút khoảng 9–13px, tấm sơn 12–22px, menu nổi
+  14–18px. Hai nút cạnh nhau cách ít nhất `gap-6`, hai tấm sơn ít nhất `gap-12`.
+- Danh sách là trục chính, cột phụ đứng sau trong HTML nên tự xếp xuống dưới trên
+  mobile. Không dựng lưới thẻ dày cho mọi thứ.
+- Không đặt hai vạch ngăn liền nhau. Tiêu đề đã có vạch thì bỏ vạch giữa hai khối.
+- Bảng và code dài cuộn trong khung của nó; trang không bao giờ cuộn ngang.
+
+## 6. Nét bút hoạt động thế nào
+
+Mỗi phần bấm được là một hình SVG dùng làm `mask` trên `::before`, tô bằng biến màu.
+Bốn biến điều khiển tất cả:
+
+| Biến      | Ý nghĩa                                                             |
+| --------- | ------------------------------------------------------------------- |
+| `--ink`   | Màu nét, ví dụ `var(--brush-wash)`                                  |
+| `--shape` | Dáng nét, ví dụ `var(--stroke-dab)`                                 |
+| `--at`    | Vị trí nét so với phần tử, viết như `inset`; số âm là lấn ra ngoài  |
+| `--cut`   | `100%` là chưa vẽ, `0%` là vẽ đủ. Hover đưa về `0%` nên nét quét ra |
+
+Muốn chỉnh tại chỗ thì đổi biến bằng `style`, và chỉ với phần tử không bấm được:
+
+```tsx
+<span
+  className="brush-note pl-3 text-xs text-accent"
+  style={{ "--at": "2px -4px" } as React.CSSProperties}
+>
+  Docker
+</span>
 ```
 
-Quy tắc màu:
+- Class kiểu `[--at:2px_-4px]` không có tác dụng vì `.brush .brush-note` ưu tiên cao
+  hơn. Phần tử bấm được mà đặt `--ink` bằng `style` thì mất luôn màu hover và focus;
+  trường hợp đó viết luật trong `brush.css`.
+- Toàn bộ luật nằm trong `components/ui/brush/brush.css` và chỉ có hiệu lực bên
+  trong `.brush`. Các file `strokes.css` và `*.svg` do script sinh, không sửa tay.
+- `.brush` đã gắn ở `app/(main)/layout.tsx`, các trang đăng nhập và đăng ký,
+  `not-found.tsx` và bảng tìm kiếm. Trang trong `app/(main)` không gắn lại.
+- Phần tử nằm ngoài cây của `.brush`, như hộp thoại render ra `body`, phải tự có
+  class `brush` ở phần tử ngoài cùng.
+- `ui-popover` phải có `absolute` hoặc `fixed`, nếu không mảng sơn phủ cả trang.
+- `<input>` không có `::before`, nên ô nhập vẽ nét bằng nền (`--ink-line`,
+  `--ink-active`, `--ink-error`).
+- Thêm primitive mới: thêm tên class vào các danh sách `:is(...)` ở phần “Cơ chế
+  chung” của `brush.css`, rồi khai báo bốn biến. Không chép lại đoạn mask.
 
-- Accent chỉ dùng cho link, mục đang active, focus ring, nút chính và điểm
-  nhấn rất nhỏ. Không dùng accent làm nền cho cả section lớn.
-- Phân tách bằng khoảng trắng và đường viền 1px `--border` trước khi nghĩ
-  tới shadow. Shadow chỉ dùng theo ba cấp: `control` (nút phụ, control),
-  `primary` (nút chính) và `panel` (menu, dropdown, modal, toast, cookie
-  banner). Không tự viết giá trị shadow trong component.
-- Không đặt chữ trắng trên `--accent` ở dark mode; nền đi với chữ trắng luôn
-  là `--action`.
-- Không gradient. Không màu trang trí thứ hai. Màu success/warning/danger
-  chỉ cho trạng thái và callout có nghĩa.
-- Mọi cặp chữ/nền phải đạt tương phản WCAG AA: chữ thường ≥ 4.5:1, chữ lớn
-  và thành phần giao diện ≥ 3:1.
+## 7. Thành phần
 
-Quy tắc góc vuông:
+Đoạn mã đầy đủ ở [`components.md`](docs/design/components.md).
 
-- Radius của toàn bộ UI là 0: nút, input, chip, tag, badge, card, panel,
-  modal, dropdown, toast, avatar, thumbnail, checkbox, radio, switch, thanh
-  tiến trình, skeleton, spinner, code block.
-- `tailwind.config.js` chỉ còn `rounded` và `rounded-none`, đều bằng 0; các
-  class `rounded-md`, `rounded-full`... không còn sinh CSS. Không thêm lại, không
-  dùng giá trị tùy ý kiểu `rounded-[12px]`.
-- Không che lỗi bằng `* { border-radius: 0 !important }`. Sửa tại token,
-  primitive hoặc component.
-- Ngoại lệ: nét cong bên trong logo, favicon, icon, ảnh; captcha/iframe của
-  bên thứ ba; control native không style được.
+| Việc                     | Dùng                                                      | Khi chọn, bật hoặc lỗi        |
+| ------------------------ | --------------------------------------------------------- | ----------------------------- |
+| Hành động chính          | `<Button>` / `ui-btn ui-btn-primary`                      | `loading`, `disabled`         |
+| Hành động phụ            | `<Button variant="outline">` / `ui-btn-secondary`         |                               |
+| Hành động nhẹ            | `<Button variant="ghost">` / `ui-btn-ghost`               |                               |
+| Xóa, không hoàn tác      | `<Button variant="destructive">`, `ui-btn-danger-outline` |                               |
+| Nút icon                 | `ui-icon-btn`, `ui-icon-btn-bordered`                     | `aria-label`, `aria-expanded` |
+| Link                     | `ui-link`, `ui-link-quiet`, `ui-link-title`               |                               |
+| Điều hướng, chuyên mục   | `a.ui-tab`                                                | `aria-current="page"`         |
+| Bộ lọc, sắp xếp          | `button.ui-tab`                                           | `aria-pressed`                |
+| Tag, phân trang          | `ui-chip`                                                 | `aria-current="page"`         |
+| Nhãn chỉ để đọc          | `<Badge>`                                                 |                               |
+| Ô nhập, select, textarea | `<Input>`, `ui-field`                                     | `aria-invalid`                |
+| Công tắc                 | `ui-switch` với `role="switch"`                           | `aria-checked`                |
+| Lời nhắn trong trang     | `brush-note` kèm class màu chữ                            | `role="alert"` / `"status"`   |
+| Form, trạng thái rỗng    | `ui-panel`                                                |                               |
+| Menu nổi                 | `ui-popover` chứa `ui-item`                               | `aria-checked`                |
+| Vạch ngăn                | `brush-rule`, `brush-rule-top`, `hr`                      |                               |
+| Ảnh bài viết             | `photoShape(i)`, `brush-photo brush-photo-cover`          |                               |
+| Ảnh đại diện, chấm icon  | `brush-blob`                                              |                               |
+| Danh sách bài            | `<PostCard variant="row">`, `variant="card"`              |                               |
+| Bản tin                  | `<NewsletterSignupForm>`                                  |                               |
+| Đang tải                 | `<Skeleton>`                                              | `aria-busy` ở khối cha        |
 
-## 3. Typography
+- Vùng bấm tối thiểu 40px trên desktop, 44px trên mobile; các class trên đã đủ.
+- Hover quét nét trong 240ms và không đẩy bố cục. Không nâng thẻ, không phóng ảnh.
+- Focus bàn phím là vệt mực đậm nhất và chữ đảo màu, đã có sẵn. Không tắt.
+- Nút đang tải giữ nguyên kích thước.
+- Không dùng `components/home/hero-shell.tsx`, `components/blog/header.tsx`,
+  `components/blog/footer.tsx`: bản cũ, không trang nào còn gọi.
 
-Ưu tiên font hệ thống để nhanh và hiển thị dấu tiếng Việt ổn định. Chỉ thêm
-webfont khi có lý do thương hiệu rõ ràng, self-host, subset tiếng Việt,
-`font-display: swap` và đo lại LCP/CLS.
-
-| Vai trò        | Cỡ chữ                           | Line-height | Weight  | Ghi chú                                   |
-| -------------- | -------------------------------- | ----------- | ------- | ----------------------------------------- |
-| H1 trang chủ   | clamp(2rem, 5vw, 3rem)           | 1.15        | 700     | Ngắn, không khẩu hiệu dài                 |
-| H1 bài viết    | clamp(1.875rem, 4.5vw, 2.625rem) | 1.2         | 700     | Tối đa khoảng 3 dòng desktop              |
-| H2             | 1.5rem                           | 1.3         | 650–700 | Margin trên lớn hơn margin dưới           |
-| H3             | 1.25rem                          | 1.35        | 650     |                                           |
-| H4             | 1.0625rem                        | 1.4         | 650     |                                           |
-| Body bài viết  | 1.0625rem–1.125rem               | 1.75        | 400     | Cột tối đa 720px                          |
-| Body giao diện | 1rem                             | 1.6         | 400     |                                           |
-| Meta/caption   | 0.875rem                         | 1.5         | 400–500 | Màu `--text-muted`                        |
-| Label/eyebrow  | 0.75rem                          | 1.4         | 600     | Uppercase, letter-spacing 0.06em, dùng ít |
-| Code inline    | 0.925em                          | —           | 400     | Font mono, nền `--code-bg`                |
-| Code block     | 0.875rem–0.9375rem               | 1.65        | 400     | Cuộn ngang, không bẻ dòng lệnh            |
-
-- Không căn đều hai bên (justify) cho bài viết; căn trái, ragged right.
-- Đoạn văn cách nhau bằng margin, không thụt đầu dòng.
-- Link trong bài: màu accent, gạch chân offset rõ ràng; hover đậm hơn,
-  không chỉ đổi màu. Link đã thăm có thể giữ nguyên để tránh nhiễu thị giác.
-- Số liệu, ngày tháng, thời gian đọc dùng tabular numbers nếu font hỗ trợ.
-
-## 4. Layout
-
-- Khung trang tối đa `1120px`, gutter `20px` mobile và `32px` từ tablet trở
-  lên. Nội dung không chạm mép màn hình.
-- Trang bài viết: một cột chữ `720px` căn giữa. Ảnh, bảng, code block dài
-  có thể mở rộng tới `880px` nhưng không vượt khung trang.
-- Trang chủ/category: danh sách bài là trục chính. Sidebar chỉ giữ nếu nó
-  giúp điều hướng thật; trên mobile sidebar xếp xuống dưới nội dung chính,
-  không chen trước danh sách bài.
-- Khoảng trắng dọc theo thang token. Section lớn cách nhau 64–96px desktop,
-  48px mobile. Không nén mọi thứ vào card.
-- Ưu tiên danh sách có đường kẻ phân tách hơn lưới card dày đặc. Card chỉ
-  dùng khi nội dung thật sự là một đơn vị độc lập cần đóng khung.
-- Header gọn: logo/tên site, điều hướng chính, search. Header không cao quá
-  64px desktop, không chứa banner quảng cáo hay nhiều nút kêu gọi.
-- Footer tối giản: mô tả một dòng, link category chính, RSS/liên hệ nếu có,
-  copyright. Không lặp lại toàn bộ sitemap.
-
-## 5. Thành phần
-
-### Nét bút lông (mọi trang công khai)
-
-Trang công khai và bảng tìm kiếm không có viền, không khung, không bo góc; phần
-bấm được là một nét bút lông. Khu quản trị giữ góc vuông. Khi một mục khác của
-tài liệu này nói tới viền, cạnh dưới 2px hay shadow, mục đó chỉ mô tả khu quản
-trị; trang công khai theo mục này.
-
-- Mọi luật nằm trong `components/ui/brush/brush.css` và chỉ có hiệu lực bên trong
-  class `.brush`. Class này vẽ lại chính các primitive `ui-*`, nên component không
-  cần biến thể mới. File được nạp ở `app/layout.tsx` vì Next không gắn CSS riêng
-  của `not-found.tsx`. `.brush` được gắn ở `app/(main)/layout.tsx`, từng trang đăng
-  nhập và đăng ký, `not-found.tsx` và bảng tìm kiếm. Không gắn trong `app/(admin)`.
-- Nét là SVG dùng làm `mask`, màu lấy từ biến. Nét phải uốn cong, có đầu bút đậm
-  và đuôi xơ; các nét cạnh nhau phải khác dáng hoặc khác cỡ. Không kéo một nét
-  thành thanh thẳng đều.
-- Không vẽ tay SVG: sửa thông số trong `scripts/brush-art.py` rồi chạy lại. Script
-  sinh toàn bộ `strokes.css`, `photo-*.svg`, `tool-*.svg`, `flat-*.svg`,
-  `pipeline.svg` và `models.json`.
-- Ngoài các `ui-*`, dùng thêm: `brush-rule`, `brush-rule-top` và `hr` cho vạch ngăn;
-  `brush-note` cho lời nhắn hoặc khối phụ, tự pha từ màu chữ; `brush-blob` cho ảnh
-  đại diện và icon; `brush-photo` cho ảnh bài viết, `brush-photo-cover` cho ảnh bìa.
-- `ui-panel`, trích dẫn và khối code là một tấm sơn ghép từ ba mảnh, thân lặp theo
-  chiều dọc nên cao bao nhiêu cũng không méo nét.
-- Không đặt hai vạch ngăn liền nhau; tiêu đề đã có vạch thì bỏ vạch giữa hai khối.
-
-| Màu nét           | Sáng      | Tối       | Dùng cho                              |
-| ----------------- | --------- | --------- | ------------------------------------- |
-| `--action`        | `#1d4ed8` | `#2563eb` | Nút chính, mục đang chọn, ô đang nhập |
-| `--brush-wash`    | `#a9c0ff` | `#2347a8` | Hover, vệt tô tiêu đề, dòng kẻ ô nhập |
-| `--brush-soft`    | `#d3defc` | `#1f3468` | Đăng nhập, hover của nút phụ và icon  |
-| `--brush-neutral` | `#e4e5e0` | `#2b2c2a` | Nút phụ, nút icon, nhãn công cụ       |
-| `--brush-panel`   | `#e9effe` | `#1a2542` | Tấm sơn: form, bộ lọc, bảng tìm kiếm  |
-| `--brush-popover` | `#dae4fd` | `#223155` | Menu nổi, thông báo cookie            |
-| `--brush-code`    | `#eeefeb` | `#1f201e` | Khối code                             |
-| `--brush-edge`    | không     | `#2f55b8` | Lớp sơn lót ló ra sau ảnh ở nền tối   |
-
-- Hover quét nét từ trái sang phải trong 240ms bằng `clip-path`, không đẩy layout.
-- Focus bàn phím: nét mực đậm nhất (`--text`) và chữ đảo màu; tiêu đề và link trong
-  dòng chỉ gạch chân mực. Chế độ tương phản cao trả lại outline chuẩn.
-- Ảnh bài viết: khung 3:2 nằm trong một vệt to, bốn dáng thay phiên; ảnh bìa đầu
-  bài giữ 16:9. Vệt cắt mép ảnh, nên ảnh bìa mới không đặt chữ sát mép.
+## 8. Các loại trang
 
 ### Trang chủ
 
-- Thứ tự: hero → bài viết → chuyên mục → đọc nhiều nhất → công cụ → newsletter.
-- Hero: `h1` cố định của trang, hai nút, cảnh pipeline và hàng sáu chặng. Mỗi chặng
-  ghi tên công cụ bằng chữ và link tới một chuyên mục có thật.
-- Bài viết: một bài nổi bật, rồi lưới 3 cột (2 cột tablet, 1 cột mobile), tối
-  đa 6 bài có ảnh; các bài tiếp theo chỉ có chữ để giữ link mà không tải thêm ảnh.
-- Số liệu (số bài, lượt xem) lấy từ dữ liệu thật, không đặt số minh họa.
-- Trang chủ nằm trong chunk riêng (`home-entry.tsx`): JS và CSS nét bút không được
-  lọt vào các trang khác.
+Hero, bài viết, chuyên mục, đọc nhiều nhất, công cụ, bản tin, theo đúng thứ tự đó.
+Một bài nổi bật, rồi lưới tối đa sáu bài có ảnh; các bài sau chỉ có chữ. Số liệu lấy
+từ dữ liệu thật. JavaScript của trang chủ nằm trong chunk riêng (`home-entry.tsx`),
+không import nó từ trang khác.
 
-### Thành phần 3D (three.js)
+### Bài viết
 
-Chỉ có hai: cảnh pipeline ở hero và biểu tượng của từng ô chuyên mục. Hình do
-`scripts/brush-art.py` sinh một lần cho cả SVG tĩnh lẫn three.js; bố cục và góc nhìn
-nằm trong `components/blog/home/scene/models.ts`.
+Chuyên mục, H1, đoạn dẫn, tác giả và ngày, ảnh bìa 16:9, thân bài, tag, bài liên
+quan, bình luận. Mục lục dính ở cột phải trên desktop, thu gọn trước nội dung trên
+mobile. Kiểu của thân bài nằm trong `.article-copy` ở `blog-detail-client.tsx`: code
+và trích dẫn là tấm sơn, inline code có vệt nền, bảng có dòng kẻ mảnh và cuộn ngang.
 
-- Mỗi khối phải là biểu tượng nhận ra được của một công cụ thật (Git, Docker,
-  SonarQube, Argo CD, Kubernetes, Grafana, Ansible), dựng bằng nét cọ đùn dày, có
-  màu riêng và có tên bằng chữ. Không dùng khối trừu tượng, không dùng bệ vuông.
-- Màu công cụ khai báo trong `scripts/brush-art.py`, chỉ dùng cho hình và vệt của
-  sáu chặng. Nút, link và trạng thái đang chọn vẫn chỉ dùng accent.
-- Nút hình khối trên header trang chủ bật/tắt chế độ 3D, nhớ trong
-  `localStorage.scene3d`. Khi tắt, thẻ `html` có class `no-3d`: trang dùng biểu
-  tượng phẳng và không tải three.js.
-- Lần vẽ đầu dùng SVG cùng góc nhìn. Trang phải đủ nội dung và đẹp khi không
-  có three.js; lỗi WebGL thì giữ nguyên SVG.
-- `scene/stage.ts` là file duy nhất import `three` và `models.json`, chỉ được nạp
-  bằng `import()`. Tự tải khi người dùng bắt đầu rê chuột, cuộn hoặc bấm phím, và:
-  chế độ 3D đang bật, màn hình ≥ 1024px có chuột, không bật giảm chuyển động hay
-  tiết kiệm dữ liệu, trang đã tải xong và luồng chính rảnh.
-  Trên mobile chỉ tải khi người dùng bấm “Chạy pipeline”.
-- Một WebGL context cho cả trang. Không có vòng lặp thường trực: chuyển động
-  chạy một lần dưới 5 giây rồi dừng `requestAnimationFrame`.
-- Hình 3D luôn `aria-hidden`; mọi thông tin và link có bản HTML đi kèm.
+### Tìm kiếm và danh sách
+
+Ô tìm có nhãn cho trình đọc màn hình. Đang tải, có kết quả, rỗng và lỗi phải khác
+nhau rõ; không hiện “0 bài viết” khi dữ liệu chưa về. Từ khóa trùng dùng `ui-mark`.
+
+### Hình 3D
+
+Chỉ có ở trang chủ: cảnh pipeline và biểu tượng từng chuyên mục.
+
+- Mỗi khối là biểu tượng nhận ra được của một công cụ thật, có tên bằng chữ bên cạnh.
+  Không dùng khối trừu tượng.
+- Trang phải đủ và đẹp khi không có three.js: lần vẽ đầu dùng SVG cùng góc nhìn, hình
+  luôn `aria-hidden`.
+- `scene/stage.ts` là file duy nhất import `three`, chỉ nạp bằng `import()`. Tự nạp
+  sau khi người dùng rê chuột, cuộn hoặc bấm phím, trên màn hình từ 1024px có chuột,
+  không bật giảm chuyển động hay tiết kiệm dữ liệu. Mobile chỉ nạp khi bấm “Chạy
+  pipeline”.
+- Một WebGL context cho cả trang, chuyển động chạy một lần dưới 5 giây rồi dừng.
+- Nút trên header trang chủ bật tắt chế độ 3D (`localStorage.scene3d`, class `no-3d`
+  trên `html`). Khi tắt, trang dùng biểu tượng phẳng.
 - Thêm cảnh 3D mới phải bỏ một cảnh cũ hoặc được chủ repo duyệt.
 
-### Danh sách bài viết
+## 9. Ảnh, icon, chuyển động, hiệu năng
 
-Mỗi mục gồm, theo thứ tự ưu tiên: category (label nhỏ), tiêu đề, mô tả ngắn
-1–2 dòng nếu có, meta (ngày, thời gian đọc). Ảnh thumbnail là tùy chọn;
-nếu dùng, tỉ lệ cố định 16:9 hoặc 4:3, góc vuông, không phóng to khi hover
-gây nhảy layout.
+- Ảnh có `width`, `height`, `alt` có nghĩa. Dưới màn hình đầu thì `loading="lazy"`;
+  ảnh bìa đầu trang thì không lazy. Vệt cắt vào mép, nên ảnh mới không đặt chữ sát viền.
+- Icon giao diện: `lucide-react`, cỡ 16–20px, `strokeWidth={1.75}`, `aria-hidden`.
+  Không dùng emoji làm icon.
+- Chuyển động chỉ giải thích trạng thái: màu trong 140ms, nét quét 240ms. Không hiện
+  dần khi cuộn, không parallax, không lặp vô hạn. `prefers-reduced-motion` đã xử lý ở
+  tầng base.
+- Mặt nạ của ảnh lớn nhất màn hình đầu phải viết thẳng trong luật CSS. Đặt trong biến
+  CSS hoặc file SVG riêng làm ảnh hiện trễ: trên bài viết, sửa điểm này đưa LCP từ
+  khoảng 1,2 giây xuống 0,5 giây trong phép đo giới hạn băng thông.
+- `strokes.css` nặng khoảng 43 KB, 8 KB sau nén, và nạp ở mọi trang. Thêm nét mới chỉ
+  khi các dáng có sẵn không dùng được.
+- Mục tiêu: LCP ≤ 2,5s, INP ≤ 200ms, CLS ≤ 0,1. Đo trước và sau khi sửa trang chủ
+  hoặc bài viết.
 
-- Tiêu đề là link chính, vùng bấm đủ lớn; không biến toàn bộ card thành link
-  nếu bên trong còn link khác.
-- Hover đổi màu và gạch chân tiêu đề; card có khung được tăng viền và thêm
-  `--shadow-control`. Không nâng card, không scale ảnh.
-- Bài nổi bật đầu trang chủ được nhấn bằng cỡ chữ và khoảng trắng, không
-  bằng nền màu lớn hay badge lòe loẹt.
+## 10. Khu quản trị
 
-### Trang bài viết
+`app/(admin)` giữ phong cách góc vuông và dùng chung các class `ui-*`, nhưng nhận
+kiểu gốc từ `app/globals.css`. Không gắn `.brush`, không dùng `brush-*` ở đây.
 
-- Mở đầu: category, H1, mô tả ngắn (standfirst) màu muted, meta, ảnh bìa
-  nếu có kèm caption/credit.
-- Mục lục cho bài dài: danh sách link tĩnh, rõ cấp bậc; trên desktop có thể
-  đặt cạnh cột chữ nếu không làm hẹp cột đọc, trên mobile đặt trước nội dung
-  và thu gọn được.
-- Code block: nền `--code-bg`, viền 1px, góc vuông; header phẳng có đường kẻ
-  dưới, nhãn ngôn ngữ bên trái, nút Copy dạng gạch chân bên phải. Không dùng theme syntax màu mè; tối đa
-  vài màu trầm và vẫn đọc được ở dark mode.
-- Bảng: viền ngang nhẹ, header weight 600, cuộn ngang trên mobile, số căn
-  phải khi là số liệu.
-- Callout (lưu ý/cảnh báo/kết luận): viền trái 3px theo màu trạng thái,
-  nền muted rất nhẹ, tiêu đề ngắn. Không dùng icon lớn trang trí.
-- Cuối bài: tag dạng chip vuông, bài liên quan dạng danh sách gọn, newsletter
-  chỉ một khối duy nhất.
+- Mọi góc bằng 0. `tailwind.config.js` chỉ còn `rounded` và `rounded-none`, đều bằng 0.
+  Không viết `rounded-[12px]`, không dùng `* { border-radius: 0 !important }`.
+- Phần bấm được có viền 1px `--border` và cạnh dưới 2px `--border-strong` hoặc
+  accent. Hover: nền `--accent-soft`, cạnh dưới accent.
+- Shadow chỉ có ba cấp: `--shadow-control` cho nút phụ, `--shadow-primary` cho nút
+  chính, `--shadow-panel` cho menu, hộp thoại và toast. Không tự viết giá trị shadow.
+- Focus là outline vuông 2px `--focus`, cách 2px.
+- `ui-check`, `ui-radio`, `ui-peer-switch` hiện chỉ dùng ở khu này.
 
-### Search
+## 11. Không làm
 
-- Ô search rõ ràng, có label cho screen reader, focus ring accent 2px.
-- Trạng thái đang tải, không có kết quả và có kết quả phải phân biệt rõ;
-  tuyệt đối không hiện “0 bài viết” tạm thời khi dữ liệu chưa tải xong.
-- Kết quả dùng cùng mẫu danh sách bài viết; từ khóa được nhấn nhẹ, không
-  bôi vàng toàn bộ.
+- Không hero toàn màn hình, carousel, popup bản tin hay thanh thông báo che nội dung.
+- Không gradient, glassmorphism, neon, glow, bóng đổ đậm, bo góc.
+- Không badge nhiều màu, không số liệu minh họa.
+- Không vẽ tay SVG nét bút; sửa `scripts/brush-art.py` rồi chạy lại.
+- Không đổi URL, canonical, robots, sitemap hay cache trong một thay đổi giao diện.
 
-### Newsletter
+## 12. Checklist
 
-- Một khối yên tĩnh cuối trang chủ/cuối bài: tiêu đề một dòng, mô tả một
-  câu, một ô email và một nút. Không popup, không đếm ngược, không hứa hẹn
-  quá mức.
-- Trạng thái thành công/lỗi hiện ngay tại form, đọc được bằng screen reader
-  (`aria-live`).
-
-### Nút, link và form
-
-Primitive nằm trong `app/globals.css` (`ui-*`) và `components/ui`. Component
-mới dùng lại chúng thay vì tự ghép class.
-
-| Loại                    | Class                                       | Dấu hiệu bấm được                                            | Hover / active                                       |
-| ----------------------- | ------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
-| Nút chính               | `ui-btn ui-btn-primary`                     | Nền `--action`, chữ trắng, cạnh dưới đậm, `--shadow-primary` | Đậm hơn, nhấc 1px; bấm thì hạ xuống                  |
-| Nút phụ                 | `ui-btn ui-btn-secondary`                   | Viền 1px, cạnh dưới 2px, `--shadow-control`                  | Nền `--accent-soft`, cạnh dưới accent, nhấc 1px      |
-| Nút chữ                 | `ui-btn ui-btn-ghost`                       | Gạch chân 1px                                                | Gạch chân accent 2px                                 |
-| Nút nguy hiểm           | `ui-btn-danger[-outline]`                   | Như nút chính/phụ với màu danger                             | Như nút chính/phụ                                    |
-| Nút icon                | `ui-icon-btn[-bordered]`                    | Ô vuông 40px, 44px trên mobile, có `aria-label` và `title`   | Nền `--accent-soft`, cạnh dưới accent                |
-| Link                    | `ui-link`, `ui-link-quiet`, `ui-link-title` | Gạch chân mảnh hoặc ẩn tới khi hover                         | Chữ và gạch chân accent                              |
-| Input, select           | `ui-field`                                  | Viền 1px, cạnh dưới 2px, cao 44px                            | Viền accent, `--shadow-field-focus`                  |
-| Chip, tag               | `ui-chip`                                   | Viền 1px, cạnh dưới 2px                                      | Nền `--accent-soft`; đang chọn: chữ đậm, viền accent |
-| Tab, bộ lọc             | `ui-tab`                                    | Chữ, cao 44px                                                | Đang chọn: chữ đậm, gạch dưới accent 2px             |
-| Dòng menu               | `ui-item`                                   | Trải hết chiều ngang vùng chứa                               | Nền `--accent-soft`, thanh trái accent               |
-| Badge thông tin         | `ui-badge`                                  | Không: chỉ viền mảnh, không shadow, không hover              | Không có                                             |
-| Panel, popover          | `ui-panel`, `ui-popover`                    | Panel: hairline. Popover: hairline và `--shadow-panel`       | Không có                                             |
-| Checkbox, radio, switch | `ui-check`, `ui-radio`, `ui-switch`         | Ô vuông; radio có ô vuông nhỏ bên trong; thumb vuông         | Nền `--action` khi bật                               |
-
-- Nút cao tối thiểu 44px; biến thể `-sm` cao 40px trên desktop và 44px trên
-  mobile. Chỉ một nút chính trong một khối.
-- Trạng thái đang chọn luôn có `aria-pressed`, `aria-current`, `aria-checked`
-  hoặc `aria-selected`; CSS bám vào chính thuộc tính đó.
-- Loading giữ nguyên kích thước và đặt `aria-busy`. Disabled bỏ shadow, bỏ nhấc,
-  `cursor: not-allowed`.
-- Input có label thật, placeholder không thay label. Lỗi gồm cạnh dưới danger,
-  thông báo bằng chữ, `aria-invalid` và `aria-describedby`.
-- Focus: outline vuông 2px `--focus`, cách 2px, đặt một lần ở tầng base. Không
-  tắt outline trong component.
-
-## 6. Hình ảnh và icon
-
-- Ảnh bìa phục vụ đúng kích thước hiển thị bằng `srcset`/`sizes`, định dạng
-  WebP/AVIF, có `width`/`height` hoặc `aspect-ratio` để không gây CLS.
-  Ảnh đầu trang không lazy-load nếu là LCP; ảnh dưới fold lazy-load.
-- Không dùng ảnh stock trang trí không liên quan nội dung kỹ thuật. Sơ đồ,
-  screenshot terminal/dashboard phải đọc được ở kích thước hiển thị; nếu
-  chữ trong ảnh quá nhỏ, thay bằng bảng/code/text.
-- Icon: một bộ icon đường nét nhất quán, cỡ 16–20px, stroke mảnh. Không
-  dùng emoji làm icon giao diện. Icon trang trí phải `aria-hidden`.
-
-## 7. Chuyển động
-
-- Chuyển động chỉ để giải thích thay đổi trạng thái: mở menu, mở mục lục,
-  hover/focus. Thời lượng 120–160ms (`--duration-ui`), easing đơn giản, chỉ
-  cho màu, viền, shadow, gạch chân và transform.
-- Không parallax, không scroll-triggered reveal cho nội dung chính, không
-  animation chạy vô hạn, không hiệu ứng gõ chữ ở hero.
-- Tôn trọng `prefers-reduced-motion: reduce`: tắt animation/transition
-  không thiết yếu.
-
-## 8. Responsive và accessibility
-
-- Kiểm tra tại 360px, 768px và 1280px. Không tràn ngang ở bất kỳ trang nào,
-  kể cả bài có bảng/code dài.
-- Vùng bấm tối thiểu 40×40px trên desktop và 44×44px trên mobile cho điều
-  hướng, nút, nút icon, tab, chip và phân trang.
-- Toàn bộ thao tác chính dùng được bằng bàn phím; thứ tự tab logic; focus
-  ring luôn nhìn thấy; có skip link tới nội dung chính nếu header dài.
-- Heading đúng thứ bậc, landmark rõ (`header`, `nav`, `main`, `footer`),
-  label đầy đủ cho form và nút icon.
-- Không truyền đạt thông tin chỉ bằng màu sắc; trạng thái lỗi/thành công
-  phải có text.
-
-## 9. Việc không làm
-
-- Không hero toàn màn hình, khẩu hiệu lớn chiếm hết fold đầu tiên.
-- Không gradient, glassmorphism, neon, glow, shadow đậm, bo góc.
-- Không lưới card dày đặc cho mọi nội dung; không badge/tag màu mè.
-- Không carousel, popup newsletter, thanh thông báo cố định che nội dung.
-- Không thêm thư viện animation/UI chỉ cho một hiệu ứng nhỏ. three.js chỉ dùng
-  trong phạm vi ở mục “Thành phần 3D”.
-- Không sao chép nguyên xi nhận diện của một blog/sản phẩm khác; học nguyên
-  tắc, không lấy brand.
-
-## 10. Checklist duyệt thiết kế
-
-Trước khi merge một thay đổi giao diện, tự trả lời:
-
-- [ ] Bỏ màu accent đi, trang còn rõ thứ bậc nhờ chữ và khoảng trắng không?
-- [ ] Người đọc quét 5 giây có biết trang này về gì và đọc tiếp ở đâu không?
-- [ ] Bài viết dài có đọc thoải mái trên mobile, dấu tiếng Việt có rõ không?
-- [ ] Code block, bảng, ảnh và callout có tràn hoặc gây nhảy layout không?
-- [ ] Light/dark mode, focus bàn phím và reduced motion đã kiểm tra chưa?
-- [ ] Phần bấm được có nhận ra khi không hover không? Badge thông tin có bị
-      nhầm thành nút không?
-- [ ] LCP/INP/CLS và dung lượng trang có giữ hoặc tốt hơn baseline không?
-- [ ] Có thành phần nào chỉ để trang trí mà bỏ đi vẫn không mất thông tin
-      không? Nếu có, bỏ nó.
+- [ ] Đặt ảnh chụp trang mới cạnh [trang chủ](docs/design/images/page-home.webp) và
+      [liên hệ](docs/design/images/page-contact.webp): có cùng một site không?
+- [ ] Không còn viền, bo góc, bóng đổ, nền chữ nhật hay mã hex tự viết trong phần mới?
+- [ ] Bỏ màu nhấn đi, thứ bậc còn rõ không? Khi không hover, chỗ bấm được có nhận ra
+      không?
+- [ ] 360, 768, 1280px không cuộn ngang, nét bút không đè lên chữ bên cạnh?
+- [ ] Nền tối, focus bàn phím, giảm chuyển động đều ổn?
+- [ ] Đủ trạng thái tải, rỗng, lỗi; đủ bản tiếng Việt và tiếng Anh?
+- [ ] `npm run lint`, `npx tsc --noEmit`, `npm run build` không có lỗi mới?
+- [ ] LCP, CLS và dung lượng trang không tệ hơn trước?
+- [ ] Thêm hoặc đổi thành phần, nét, token thì đã cập nhật tài liệu và ảnh mẫu?
