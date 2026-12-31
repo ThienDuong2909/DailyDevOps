@@ -210,4 +210,43 @@ test.describe("Public smoke", () => {
     await expect(page.getByLabel("Email Address")).toBeVisible();
     await expect(page.getByLabel("Password")).toBeVisible();
   });
+
+  test("floating contact button opens the channel list and closes with Escape", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "devopsdaily-cookie-consent",
+        JSON.stringify({
+          consentId: "e2e",
+          status: "essential-only",
+          preferences: { essential: true, analytics: false, marketing: false },
+        }),
+      );
+    });
+    await page.goto("/contact");
+
+    const button = page.locator(".contact-fab-button");
+    const links = page.locator(".contact-fab-list a");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await button.click();
+
+    await expect(links).toHaveCount(5);
+    await expect(links.first()).toBeVisible();
+    await expect(links.nth(1)).toHaveAttribute(
+      "href",
+      "https://zalo.me/0342143475",
+    );
+    await expect(links.nth(2)).toHaveAttribute(
+      "href",
+      "mailto:dhthien.work@gmail.com",
+    );
+
+    await page.keyboard.press("Escape");
+    await expect(links.first()).toBeHidden();
+    await expect(button).toBeFocused();
+
+    // The attention loop resumes after the list is closed
+    await expect(page.locator(".contact-fab-beat")).toBeVisible();
+  });
 });

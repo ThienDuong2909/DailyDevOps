@@ -202,6 +202,7 @@ Muốn chỉnh tại chỗ thì đổi biến bằng `style`, và chỉ với ph
 | Danh sách bài            | `<PostCard variant="row">`, `variant="card"`              |                               |
 | Bản tin                  | `<NewsletterSignupForm>`                                  |                               |
 | Đang tải                 | `<Skeleton>`                                              | `aria-busy` ở khối cha        |
+| Nút liên hệ nổi          | `<ContactFab>`, đã gắn sẵn ở `app/(main)/layout.tsx`      | `aria-expanded`               |
 
 - Vùng bấm tối thiểu 40px trên desktop, 44px trên mobile; các class trên đã đủ.
 - Hover quét nét trong 240ms và không đẩy bố cục. Không nâng thẻ, không phóng ảnh.
@@ -257,11 +258,21 @@ Chỉ có ở trang chủ: cảnh pipeline và biểu tượng từng chuyên m�
 - Chuyển động chỉ giải thích trạng thái: màu trong 140ms, nét quét 240ms. Không hiện
   dần khi cuộn, không parallax, không lặp vô hạn. `prefers-reduced-motion` đã xử lý ở
   tầng base.
+- Ngoại lệ duy nhất được lặp là nút liên hệ nổi, theo yêu cầu của chủ repo: bập bềnh
+  nhẹ liên tục, cứ 3 giây lại diễn một lượt 5,6 giây (mực chạy hết vòng ∞, gật, ba giọt
+  mực lượn sóng như đang gõ), chỉ dừng khi bảng đang mở. Không thêm chuyển động lặp
+  thứ hai.
+- Nút này cũng là phần duy nhất trên trang công khai có bóng đổ (`--cast`, cùng hình nét
+  bút), vì nó nổi trên nội dung. Không dùng bóng này cho thành phần khác.
+- Chuyển động chạy lâu chỉ dùng `transform` và `opacity`, mỗi phần tử một hoạt ảnh
+  `transform`. Hai hoạt ảnh `transform` trên cùng phần tử thì GPU không nhận.
 - Mặt nạ của ảnh lớn nhất màn hình đầu phải viết thẳng trong luật CSS. Đặt trong biến
   CSS hoặc file SVG riêng làm ảnh hiện trễ: trên bài viết, sửa điểm này đưa LCP từ
   khoảng 1,2 giây xuống 0,5 giây trong phép đo giới hạn băng thông.
 - `strokes.css` nặng khoảng 43 KB, 8 KB sau nén, và nạp ở mọi trang. Thêm nét mới chỉ
   khi các dáng có sẵn không dùng được.
+- Phần phụ nạp sau, như nút liên hệ nổi, dùng `import()` có bắt lỗi khi trang rảnh.
+  `next/dynamic` với `ssr: false` làm cả trang thành trang lỗi nếu chunk tải hỏng.
 - Mục tiêu: LCP ≤ 2,5s, INP ≤ 200ms, CLS ≤ 0,1. Đo trước và sau khi sửa trang chủ
   hoặc bài viết.
 

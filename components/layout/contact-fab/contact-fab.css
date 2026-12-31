@@ -1,0 +1,573 @@
+/* Nút liên hệ nổi (DESIGN.md §7). Bong bóng mực mang vòng lặp ∞ của DevOps; mở ra
+   là một pipeline vẽ bằng cọ, mỗi kênh liên hệ là một chặng. Hình trong ink.json
+   do scripts/brush-art.py sinh. */
+
+.contact-fab {
+  position: fixed;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 20;
+}
+
+@media (min-width: 640px) {
+  .contact-fab {
+    right: 24px;
+    bottom: 24px;
+  }
+}
+
+/* Banner cookie nằm cùng góc và cần được trả lời trước */
+.brush:has([data-consent-banner]) .contact-fab {
+  display: none;
+}
+
+/* ── Nút ─────────────────────────────────────────────────────────────────── */
+
+.contact-fab-button {
+  position: relative;
+  display: block;
+  width: 80px;
+  height: 67px;
+}
+
+.contact-fab-button :is(span, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Bấm luôn trúng nút, kể cả khi hình bên trong đang chuyển động */
+  pointer-events: none;
+}
+
+.contact-fab-button:focus-visible {
+  outline: none;
+}
+
+.contact-fab-bubble,
+.contact-fab-shake {
+  transform-origin: 22% 97%;
+}
+
+.contact-fab-bubble {
+  transition: transform var(--brush-sweep) ease-out;
+}
+
+.contact-fab-button:hover .contact-fab-bubble {
+  transform: rotate(-4deg);
+}
+
+.contact-fab-body {
+  fill: var(--action);
+  /* Mép cùng màu nền để bong bóng tách khỏi chữ phía sau */
+  stroke: var(--bg);
+  stroke-width: 10;
+  paint-order: stroke;
+  transition: fill var(--duration-ui) ease;
+}
+
+.contact-fab-button:hover .contact-fab-body {
+  fill: var(--action-hover);
+}
+
+/* ── Độ nổi và sóng mực ─────────────────────────────────────────────────────
+   Bóng đổ cùng hình nét bút, rồi hai lớp mực sáng viền sau bong bóng. Các lớp trôi
+   liên tục với chu kỳ lệch nhau nên mép mực không bao giờ lặp y hệt. Chỉ dùng
+   transform và opacity; độc lập với lượt chuyển động bên dưới nên không bị khựng. */
+
+.contact-fab {
+  --tide-back: var(--brush-wash);
+  --tide-front: color-mix(in srgb, var(--action) 52%, var(--brush-wash));
+  --cast: rgb(23 47 134 / 0.42);
+}
+
+.dark .contact-fab {
+  --tide-back: color-mix(in srgb, var(--accent) 62%, var(--bg));
+  --tide-front: color-mix(in srgb, var(--accent) 88%, var(--action));
+  --cast: rgb(0 0 0 / 0.75);
+}
+
+.contact-fab-shadow {
+  fill: var(--cast);
+  filter: blur(5px);
+  transform: translate(3px, 9px);
+  animation: contact-fab-cast 4400ms ease-in-out infinite;
+}
+
+.contact-fab-float {
+  transform-origin: 30% 90%;
+  animation: contact-fab-float 4400ms ease-in-out infinite;
+}
+
+.contact-fab-tides,
+.contact-fab-tide {
+  transform-origin: 48% 46%;
+}
+
+.contact-fab-tide:first-child {
+  fill: var(--tide-back);
+  /* Vị trí nghỉ, dùng khi máy bật giảm chuyển động */
+  transform: translate(4px, 1px) rotate(-1deg) scale(1.16, 1.07) skewX(-4deg);
+  animation: contact-fab-tide-back 5800ms ease-in-out infinite;
+}
+
+.contact-fab-tide:last-child {
+  fill: var(--tide-front);
+  transform: translate(3.5px, 2px) rotate(-4deg) scale(1.04, 1.08) skewX(-3deg);
+  animation: contact-fab-tide-front 3700ms ease-in-out infinite;
+}
+
+.contact-fab-loop > svg {
+  transform-origin: 46.2% 41%;
+  animation: contact-fab-sway 3700ms ease-in-out infinite;
+}
+
+/* Đang mở thì nằm yên để dễ bấm đóng */
+.contact-fab[data-open="true"]
+  :is(.contact-fab-shadow, .contact-fab-float, .contact-fab-tide) {
+  animation-play-state: paused;
+}
+
+@keyframes contact-fab-float {
+  0%,
+  100% {
+    transform: translate(0, 1px) rotate(-1.6deg) skewX(0.8deg);
+  }
+  28% {
+    transform: translate(-0.8px, -1.6px) rotate(0.4deg) skewX(-1.6deg);
+  }
+  55% {
+    transform: translate(0.4px, -3.2px) rotate(2deg) skewX(-0.6deg);
+  }
+  80% {
+    transform: translate(0.9px, -0.8px) rotate(0.2deg) skewX(1.8deg);
+  }
+}
+
+/* Bong bóng lên cao thì bóng lùi xa và nhạt đi */
+@keyframes contact-fab-cast {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translate(2px, 7px) scale(0.98);
+  }
+  55% {
+    opacity: 0.72;
+    transform: translate(4px, 12px) scale(1.04);
+  }
+}
+
+@keyframes contact-fab-tide-back {
+  0%,
+  100% {
+    transform: translate(2.5px, 2px) rotate(-7deg) scale(1.13, 1.1);
+  }
+  35% {
+    transform: translate(4px, 1px) rotate(-1deg) scale(1.16, 1.07) skewX(-4deg);
+  }
+  68% {
+    transform: translate(1px, 3.5px) rotate(4deg) scale(1.1, 1.15) skewX(3deg);
+  }
+}
+
+@keyframes contact-fab-tide-front {
+  0%,
+  100% {
+    transform: translate(2px, 1.5px) rotate(4deg) scale(1.05, 1.06);
+  }
+  40% {
+    transform: translate(1px, 3px) rotate(-1deg) scale(1.08, 1.03) skewX(3deg);
+  }
+  72% {
+    transform: translate(3.5px, 2px) rotate(-4deg) scale(1.04, 1.08)
+      skewX(-3deg);
+  }
+}
+
+@keyframes contact-fab-sway {
+  0%,
+  100% {
+    transform: rotate(-2.4deg) skewX(2deg);
+  }
+  50% {
+    transform: translateY(0.8px) rotate(2.4deg) skewX(-3deg);
+  }
+}
+
+/* Focus: mực đậm nhất, hình đảo màu, như mọi control khác */
+.contact-fab-button:focus-visible .contact-fab-body {
+  fill: var(--text);
+}
+
+.contact-fab-button:focus-visible :is(.contact-fab-dry, .contact-fab-close) {
+  fill: var(--bg);
+}
+
+.contact-fab-button:focus-visible .contact-fab-ink {
+  stroke: var(--bg);
+}
+
+.contact-fab-dry,
+.contact-fab-close {
+  fill: #fff;
+}
+
+.contact-fab-ink {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 56;
+  stroke-dasharray: 1 1;
+}
+
+.contact-fab-dry {
+  opacity: 0;
+}
+
+.contact-fab-loop,
+.contact-fab-close {
+  transform-origin: 46.2% 41%;
+  transition:
+    opacity var(--duration-ui) ease,
+    transform var(--brush-sweep) ease-out;
+}
+
+.contact-fab-close,
+.contact-fab[data-open="true"] .contact-fab-loop {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.6);
+}
+
+.contact-fab[data-open="true"] .contact-fab-close {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Một lượt chuyển động, 5,6 giây ─────────────────────────────────────────
+      0 – 1500  mực rút hết vòng lặp rồi chạy lại từ đầu
+   1300 – 1900  bong bóng gật một nhịp, hai lớp mực phía sau bung ra
+   1900 – 2350  mực gom lại thành ba giọt
+   2350 – 5050  ba giọt lượn sóng như đang gõ, bong bóng rung theo từng giọt
+   5050 – 5550  ba giọt chảy về thành vòng lặp
+   Mực trong vòng lặp phải vẽ lại từng khung nên chia thành đoạn ngắn, để lúc lượn
+   sóng chỉ còn transform và opacity do GPU lo. */
+
+.contact-fab-beat {
+  --beat: 5600ms;
+  --wave: 900ms;
+}
+
+.contact-fab-beat .contact-fab-ink {
+  animation:
+    contact-fab-run 1500ms ease-in-out,
+    contact-fab-drain 450ms ease-in-out 1900ms forwards,
+    contact-fab-refill 500ms ease-in-out 5050ms forwards;
+}
+
+.contact-fab-beat .contact-fab-dry {
+  animation: contact-fab-dry 1500ms linear;
+}
+
+.contact-fab-beat .contact-fab-tides {
+  animation: contact-fab-flare 900ms ease-in-out 1250ms;
+}
+
+.contact-fab-beat .contact-fab-bubble {
+  animation: contact-fab-nod 600ms ease-in-out 1300ms;
+}
+
+/* Lớp riêng: hai hoạt ảnh transform trên cùng một phần tử thì GPU không nhận */
+.contact-fab-beat .contact-fab-shake {
+  animation: contact-fab-tremble var(--wave) ease-in-out 2350ms 3;
+}
+
+.contact-fab-dot {
+  --from: translate(-5px, -3px);
+  --lag: 0ms;
+  --center: 28.3% 41%;
+  fill: #fff;
+  opacity: 0;
+  transform-origin: var(--center);
+}
+
+.contact-fab-dot svg {
+  transform-origin: var(--center);
+}
+
+.contact-fab-dot:nth-of-type(2) {
+  --from: translate(0, 0);
+  --lag: 130ms;
+  --center: 46.2% 41%;
+}
+
+.contact-fab-dot:nth-of-type(3) {
+  --from: translate(5px, 3px);
+  --lag: 260ms;
+  --center: 64.2% 41%;
+}
+
+.contact-fab-button:focus-visible .contact-fab-dot {
+  fill: var(--bg);
+}
+
+.contact-fab-beat .contact-fab-dot {
+  animation: contact-fab-gather var(--beat) ease-in-out;
+}
+
+.contact-fab-beat .contact-fab-dot svg {
+  animation: contact-fab-wave var(--wave) ease-in-out calc(2350ms + var(--lag))
+    3;
+}
+
+@keyframes contact-fab-run {
+  from {
+    stroke-dashoffset: 0;
+  }
+  40% {
+    stroke-dashoffset: -1;
+  }
+  40.01% {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes contact-fab-drain {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes contact-fab-refill {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes contact-fab-dry {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 0.38;
+  }
+}
+
+@keyframes contact-fab-flare {
+  40% {
+    transform: translate(2px, 1px) rotate(5deg) scale(1.16);
+  }
+}
+
+@keyframes contact-fab-nod {
+  35% {
+    transform: rotate(-10deg) scale(1.05);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+
+/* Đỉnh ở 30%, 44%, 59% trùng lúc từng giọt lên cao nhất */
+@keyframes contact-fab-tremble {
+  30% {
+    transform: translate(-0.5px, -0.8px) rotate(-3.2deg);
+  }
+  37% {
+    transform: translate(0.2px, 0.5px) rotate(0.6deg);
+  }
+  44% {
+    transform: translate(0, -1.3px) rotate(-0.4deg) scale(1.02);
+  }
+  51% {
+    transform: translate(-0.2px, 0.5px) rotate(-0.8deg);
+  }
+  59% {
+    transform: translate(0.5px, -0.8px) rotate(3deg);
+  }
+  74% {
+    transform: rotate(-0.8deg);
+  }
+}
+
+@keyframes contact-fab-gather {
+  0%,
+  34.5% {
+    opacity: 0;
+    transform: var(--from) scale(0.5);
+  }
+  37% {
+    opacity: 1;
+  }
+  42%,
+  90.2% {
+    opacity: 1;
+    transform: none;
+  }
+  96% {
+    opacity: 1;
+  }
+  99%,
+  100% {
+    opacity: 0;
+    transform: var(--from) scale(0.5);
+  }
+}
+
+@keyframes contact-fab-wave {
+  30% {
+    transform: translateY(-6.6px) scale(1.06);
+  }
+  56% {
+    transform: translateY(2.3px) scale(0.94, 0.9);
+  }
+  76%,
+  100% {
+    transform: none;
+  }
+}
+
+/* ── Các kênh ────────────────────────────────────────────────────────────── */
+
+/* Mảng sơn của .ui-popover lấn ra ngoài 14–18px, nên chừa chỗ ở mép màn hình */
+.contact-fab .contact-fab-list {
+  position: absolute;
+  right: 6px;
+  bottom: calc(100% + 18px);
+  animation: contact-fab-sheet 220ms ease-out;
+}
+
+/* Vệt pipeline đi từ nút lên, xuyên qua các biểu tượng */
+.contact-fab-trail {
+  position: absolute;
+  right: 26px;
+  bottom: -30px;
+  width: 24px;
+  height: calc(100% + 14px);
+  fill: var(--brush-wash);
+  animation: contact-fab-trail 420ms ease-out;
+}
+
+.contact-fab-list ul {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-fab-list li {
+  animation: contact-fab-stage 260ms ease-out backwards;
+}
+
+/* Chặng gần nút hiện trước, theo đầu bút đang đi lên */
+.contact-fab-list li:nth-last-child(1) {
+  animation-delay: 40ms;
+}
+
+.contact-fab-list li:nth-last-child(2) {
+  animation-delay: 100ms;
+}
+
+.contact-fab-list li:nth-last-child(3) {
+  animation-delay: 160ms;
+}
+
+.contact-fab-list li:nth-last-child(4) {
+  animation-delay: 220ms;
+}
+
+.contact-fab-list li:nth-last-child(5) {
+  animation-delay: 280ms;
+}
+
+.contact-fab-list a {
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 4px 0 12px;
+  white-space: nowrap;
+}
+
+/* Hàng có hai dòng chữ nên nét dày hơn menu thường */
+.brush .contact-fab-list .ui-item {
+  --shape: var(--stroke-btn2);
+  --at: -5px -4px -7px -8px;
+}
+
+.contact-fab-list a > svg {
+  width: 60px;
+  height: 50px;
+  flex: none;
+  transition: transform var(--brush-sweep) ease-out;
+}
+
+.contact-fab-list a:hover > svg {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.contact-fab-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+@keyframes contact-fab-sheet {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes contact-fab-trail {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes contact-fab-stage {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+}
+
+/* Màn hình thấp (điện thoại xoay ngang): các kênh xếp một hàng, chỉ còn icon */
+@media (max-height: 440px) {
+  .contact-fab .contact-fab-list {
+    right: calc(100% + 22px);
+    bottom: 4px;
+  }
+
+  .contact-fab-list ul {
+    flex-direction: row;
+  }
+
+  .contact-fab-list a {
+    padding: 0 2px;
+  }
+
+  .contact-fab-trail {
+    display: none;
+  }
+
+  .contact-fab-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

@@ -119,6 +119,7 @@ export function CookieConsentBanner() {
   return (
     <aside
       ref={bannerRef}
+      data-consent-banner
       aria-label={isVi ? "Tùy chọn Cookie" : "Cookie Consent"}
       className="fixed inset-x-3 bottom-3 z-40 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[400px]"
     >

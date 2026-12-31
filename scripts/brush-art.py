@@ -9,6 +9,7 @@ thành đường vector. Kết quả ghi vào components/ui/brush/ (mọi trang 
 và components/blog/home/brush/ (riêng trang chủ):
 - pipeline.svg, tool-*.svg   hình 3D tĩnh, flat-*.svg   biểu tượng khi tắt 3D
 - models.json       cùng các hình đó cho three.js (scene/stage.ts)
+và components/layout/contact-fab/ink.json   nút liên hệ và biểu tượng từng kênh
 """
 import json
 import math
@@ -18,7 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent / "components"
-SHARED, HOME = ROOT / "ui/brush", ROOT / "blog/home/brush"
+SHARED, HOME, FAB = ROOT / "ui/brush", ROOT / "blog/home/brush", ROOT / "layout/contact-fab"
 
 # ── Mô phỏng nét bút ─────────────────────────────────────────────────────────
 
@@ -540,6 +541,67 @@ def model(parts, eps=0.011):
     return [{**{k: (round(b[k], 3) if isinstance(b[k], float) else b[k]) for k in keep if k in b}, "shapes": shapes(b["rings"], eps * (1.5 if b["tone"].endswith("Hair") else 1))} for b in parts]
 
 
+# ── Nút liên hệ ──────────────────────────────────────────────────────────────
+# Mỗi kênh là một giọt mực màu thương hiệu, biểu tượng trắng vẽ đè lên. Vệt 120x100, biểu tượng 100x100.
+
+CONTACT = dict(facebook="#1469e0", zalo="#0068ff", email="#d7263d", linkedin="#0a66c2", telegram="#1c86bd")
+DAUB = dict(N=18, fin=0.04, fout=0.08, dry=0.35, dry_from=0.8, wob=0.04, head=0.1, pr=pressure((0, 0.86), (0.2, 1), (0.6, 0.92), (1, 0.74)))
+
+
+def daub(jobs, size=(100, 100), **k):
+    return stroke(size, [dict(spine=spline(p), hw=hw, seed=sd, **{**DAUB, **(o[0] if o else {})}) for p, hw, sd, *o in jobs], eps=0.55, minarea=6, **k)
+
+
+def swipe(points, hw, seed, **k):
+    """Một cú quệt ngắn, bản rộng: đầu bút tròn, đuôi xơ."""
+    return (points, hw, seed, {**dict(N=40, fin=0.06, fout=0.24, dry=0.8, dry_from=0.72, head=0.16, wob=0.03, pr=pressure((0, 0.78), (0.2, 1), (0.6, 0.95), (1, 0.66))), **k})
+
+
+def lemniscate(cx, cy, a, b, n=90, start=0.0):
+    t = np.linspace(start, start + 2 * np.pi, n)
+    d = 1 + np.sin(t) ** 2
+    return [(cx + a * math.cos(x) / k, cy + b * math.sin(x) * math.cos(x) / k) for x, k in zip(t, d)]
+
+
+LOOP = lemniscate(50, 30, 40, 44, start=0.9)
+
+
+def contact():
+    even = pressure((0, 0.8), (0.12, 1), (0.5, 0.84), (0.8, 1), (1, 0.7))
+    glyphs = dict(
+        facebook=[([(66, 24), (54, 22), (47, 32), (47, 50), (46, 80)], 7.6, 311), ([(33, 48), (48, 47), (65, 45)], 6.2, 312)],
+        zalo=[([(28, 33), (48, 29), (71, 31)], 7, 321), ([(69, 33), (52, 51), (31, 70)], 6.6, 322), ([(30, 71), (50, 73), (74, 68)], 7, 323)],
+        email=[([(23, 35), (24, 52), (23, 69)], 4.8, 331), ([(22, 34), (50, 31), (78, 34)], 4.8, 332), ([(77, 34), (78, 52), (76, 69)], 4.8, 333), ([(23, 69), (50, 71), (77, 68)], 4.8, 334), ([(24, 37), (38, 49), (50, 56), (62, 48), (76, 36)], 4.6, 335)],
+        linkedin=[([(31, 45), (32, 58), (31, 74)], 6.2, 341), ([(47, 45), (48, 58), (47, 74)], 6.2, 342), ([(48, 54), (56, 45), (68, 48), (70, 60), (69, 74)], 6, 343)],
+        telegram=[([(77, 27), (50, 38), (23, 50)], 5, 351), ([(76, 28), (71, 52), (65, 74)], 5, 352), ([(23, 50), (34, 54), (42, 58)], 5, 353), ([(65, 74), (54, 66), (44, 59)], 5, 354), ([(75, 29), (58, 44), (43, 58), (43, 74)], 4.4, 355)],
+    )
+    shapes = dict(
+        bubble=daub([swipe([(14, 44), (42, 39), (76, 45), (110, 38)], 35, 306, fout=0.2), ([(46, 66), (36, 82), (17, 96)], 13, 302, dict(pr=TAPER, fout=0.08, dry=0))], (120, 100)),
+        loop=daub([(LOOP, 5.6, 303, dict(N=16, fin=0.01, fout=0.03, head=0.02, dry=0.2, dry_from=0.9, pr=even))], (100, 60)),
+        trail=daub([([(20, 388), (25, 280), (15, 150), (21, 10)], 9, 306, dict(N=16, pr=pressure((0, 1), (0.3, 0.7), (0.65, 1), (1, 0.3)), fout=0.2, dry=0.8, dry_from=0.6))], (40, 400)),
+        close=daub([([(26, 27), (48, 50), (75, 73)], 6.4, 304), ([(74, 25), (52, 48), (27, 76)], 6.4, 305)]),
+    )
+    drops = dict(
+        facebook=swipe([(14, 54), (44, 48), (72, 54), (106, 44)], 37, 366, dry_from=0.86),
+        zalo=swipe([(16, 44), (46, 52), (74, 46), (108, 54)], 35, 372, fout=0.3),
+        email=swipe([(106, 46), (76, 54), (44, 47), (14, 55)], 37, 368, fout=0.16, dry_from=0.86),
+        linkedin=swipe([(15, 57), (46, 53), (76, 48), (106, 42)], 36, 364, fout=0.18),
+        telegram=swipe([(16, 47), (44, 46), (76, 54), (108, 50)], 35, 385, fout=0.3),
+    )
+    out = {n: smooth_path(r, 4) for n, r in shapes.items()}
+    # Đường tâm để mực chạy dọc theo vòng lặp
+    out["loopSpine"] = "M" + "L".join(f"{x * 4:.0f} {y * 4:.0f}" for x, y in LOOP[::3] + LOOP[-1:])
+    # Ba giọt mực "đang gõ", cùng hệ toạ độ với vòng lặp
+    out["dots"] = [smooth_path([dot(x, 30, r, sd, 1.08)], 4) for x, r, sd in ((20, 9.6, 391), (50, 10.4, 392), (80, 9.2, 395))]
+    out["channels"] = {}
+    for n, jobs in glyphs.items():
+        g = daub(jobs)
+        if n == "linkedin":
+            g.append(np.c_[31 + 6.6 * np.cos(np.linspace(0, 2 * np.pi, 13)[:-1]), 30 + 6 * np.sin(np.linspace(0, 2 * np.pi, 13)[:-1])])
+        out["channels"][n] = dict(color=CONTACT[n], drop=smooth_path(daub([drops[n]], (120, 100)), 4), mark=smooth_path(g, 4))
+    return out
+
+
 # ── Ghi file ─────────────────────────────────────────────────────────────────
 
 
@@ -559,7 +621,7 @@ def write(name, text, to=HOME):
 
 
 def main():
-    for folder in (SHARED, HOME):
+    for folder in (SHARED, HOME, FAB):
         folder.mkdir(parents=True, exist_ok=True)
     rows = [f"  --stroke-{n}: {data_uri(n)};" for n in UI]
     # Ảnh bìa có chữ: bỏ các khe trắng trong ruột, chỉ giữ mép xơ
@@ -598,6 +660,7 @@ def main():
     flat = lambda rings: shapes([np.c_[r[:, 0], -r[:, 1]] for r in rings], 0.016)
     data = dict(colors=COLOR, tools={n: model(I[n]) for n in TOOL_ORDER}, drop=model(drop()), route=flat(route), pools={n: flat(p) for n, p in pools.items()})
     write("models.json", json.dumps(data, separators=(",", ":")) + "\n")
+    write("ink.json", json.dumps(contact(), indent=2) + "\n", FAB)
 
 
 if __name__ == "__main__":

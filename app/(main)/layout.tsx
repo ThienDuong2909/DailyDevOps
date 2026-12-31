@@ -2,6 +2,7 @@ import { AuthBootstrap } from "@/components/auth/auth-bootstrap";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { BlogFooter } from "@/components/layout/blog-footer";
 import { BlogHeader } from "@/components/layout/blog-header";
+import { ContactFab } from "@/components/layout/contact-fab";
 import { CookieConsentBanner } from "@/components/layout/cookie-consent-banner";
 import { getRequestLocale } from "@/lib/i18n/server";
 
@@ -32,6 +33,7 @@ export default async function MainLayout({
         >
           {children}
         </main>
+        <ContactFab />
         <CookieConsentBanner />
         <div className="relative z-10">
           <BlogFooter />

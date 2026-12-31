@@ -132,7 +132,8 @@ export function BlogFooter() {
             © {COPYRIGHT_YEAR} Daily DevOps.{" "}
             {dictionary.footer.allRightsReserved}
           </p>
-          <p className="text-text-faint">
+          {/* Chừa chỗ cho nút liên hệ nổi ở góc phải */}
+          <p className="text-text-faint sm:pr-20 xl:pr-0">
             {dictionary.footer.madeForCommunity}
           </p>
         </div>
