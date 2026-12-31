@@ -81,6 +81,25 @@ import { ToolArt } from "@/components/blog/home/scene/tool-art";
 File còn lại trong thư mục: `pipeline.svg` là ảnh tĩnh của cảnh hero, `models.json`
 là cùng các hình đó cho three.js.
 
+## Nút liên hệ và biểu tượng kênh
+
+[Ảnh mẫu](images/contact-fab.webp). Nằm trong `components/layout/contact-fab/`, hiện ở
+mọi trang thuộc `app/(main)`, tự ẩn khi banner cookie đang mở.
+
+| Hình trong `ink.json`                               | Ý nghĩa                                            |
+| --------------------------------------------------- | -------------------------------------------------- |
+| `bubble`, `loop`                                    | Bong bóng thoại chứa vòng lặp ∞ của DevOps         |
+| `dots`                                              | Ba giọt mực lượn sóng như đang gõ                  |
+| `trail`                                             | Vệt pipeline nối các kênh về nút                   |
+| `close`                                             | Dấu đóng khi bảng đang mở                          |
+| `facebook`, `zalo`, `email`, `linkedin`, `telegram` | Biểu tượng trắng trên một vệt quệt màu thương hiệu |
+
+- Nút gồm bốn lớp cùng hình `bubble`: bóng đổ `--cast`, hai lớp mực `--tide-back` và
+  `--tide-front` trôi lệch nhịp, rồi bong bóng. Màu khai báo đầu `contact-fab.css`.
+- Sửa địa chỉ: mảng `CHANNELS` trong `contact-fab.tsx`.
+- Thêm kênh: thêm màu vào `CONTACT`, nét vào `glyphs` và `drops` trong hàm `contact()`
+  của `scripts/brush-art.py`, chạy script, rồi thêm một dòng vào `CHANNELS`.
+
 ## Nhận diện
 
 | File                                                                | Cỡ        | Dùng cho                     |
@@ -119,7 +138,7 @@ Kết quả là biến `--stroke-<tên>`.
 3. Trong `components/blog/home/scene/tool-art.tsx`: import hai file SVG mới, thêm vào
    `SOLID` và `FLAT`.
 
-Hình phải nhận ra được khi rộng 84px và không lẫn với các công cụ có sẵn.
+Biểu tượng công cụ phải nhận ra được khi rộng 84px và không lẫn với các công cụ có sẵn.
 
 ## Cập nhật ảnh mẫu
 
